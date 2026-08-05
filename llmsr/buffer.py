@@ -137,7 +137,7 @@ class ExperienceBuffer:
             program.global_sample_nums = global_sample_nums
             program.sample_time = sample_time
             program.evaluate_time = evaluate_time
-            profiler.register_function(program)
+            profiler.register_function(program, metadata=kwargs)
 
 
     def register_program(

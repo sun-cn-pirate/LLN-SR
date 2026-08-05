@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import dataclasses
 from typing import Type
-import os
 
 from llmsr import sampler
 from llmsr import evaluator
@@ -62,6 +61,14 @@ class Config:
     evaluate_timeout_seconds: int = 30  
     use_api: bool = False
     api_model: str = "gpt-3.5-turbo"
+    api_base_url: str = "https://api.openai.com/v1"
+    api_key_env: str = "API_KEY"
+    api_temperature: float = 0.8
+    api_max_tokens: int = 512
+    api_timeout_seconds: int = 120
+    api_max_retries: int = 5
+    api_parallel_requests: int = 1
+    api_disable_thinking: bool = False
 
 
 @dataclasses.dataclass()

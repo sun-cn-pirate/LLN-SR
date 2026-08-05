@@ -16,6 +16,8 @@
 """ Class for sampling new program skeletons. """
 from __future__ import annotations
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
+import dataclasses
 
 from typing import Collection, Sequence, Type
 import numpy as np
@@ -26,9 +28,26 @@ from llmsr import buffer
 from llmsr import config as config_lib
 import requests
 import json
-import http.client
 import os
 
+
+
+@dataclasses.dataclass(frozen=True)
+class LLMSample:
+    """One model response and the accounting metadata returned with it."""
+
+    code: str
+    raw_response: str
+    usage: dict
+    request_time: float
+
+
+class APIRequestError(RuntimeError):
+    """A bounded API failure with an optional HTTP status code."""
+
+    def __init__(self, message: str, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class LLM(ABC):
@@ -40,7 +59,8 @@ class LLM(ABC):
         raise NotImplementedError('Must provide a language model.')
 
     @abstractmethod
-    def draw_samples(self, prompt: str) -> Collection[str]:
+    def draw_samples(
+            self, prompt: str, config: config_lib.Config) -> Collection[LLMSample]:
         """ Return multiple predicted continuations of `prompt`. """
         return [self._draw_sample(prompt) for _ in range(self._samples_per_prompt)]
 
@@ -48,8 +68,6 @@ class LLM(ABC):
 
 class Sampler:
     """ Node that samples program skeleton continuations and sends them for analysis. """
-    _global_samples_nums: int = 1 
-
     def __init__(
             self,
             database: buffer.ExperienceBuffer,
@@ -65,43 +83,55 @@ class Sampler:
         self._llm = llm_class(samples_per_prompt)
         self._max_sample_nums = max_sample_nums
         self.config = config
+        self._sample_count = 0
 
     
-    def sample(self, **kwargs):
-        """ Continuously gets prompts, samples programs, sends them for analysis. """
-        while True:
-            # stop the search process if hit global max sample nums
-            if self._max_sample_nums and self.__class__._global_samples_nums >= self._max_sample_nums:
-                break
-            
-            prompt = self._database.get_prompt()
-            
-            reset_time = time.time()
-            samples = self._llm.draw_samples(prompt.code,self.config)
-            sample_time = (time.time() - reset_time) / self._samples_per_prompt
+    def draw_round(self) -> tuple[buffer.Prompt, list[LLMSample]]:
+        """Generate exactly one prompt batch without evaluating it."""
+        prompt = self._database.get_prompt()
+        samples = list(self._llm.draw_samples(prompt.code, self.config))
+        return prompt, samples
 
-            # This loop can be executed in parallel on remote evaluator machines.
-            for sample in samples:
-                self._global_sample_nums_plus_one()
-                cur_global_sample_nums = self._get_global_sample_nums()
-                chosen_evaluator: evaluator.Evaluator = np.random.choice(self._evaluators)
-                chosen_evaluator.analyse(
-                    sample,
-                    prompt.island_id,
-                    prompt.version_generated,
-                    **kwargs,
-                    global_sample_nums=cur_global_sample_nums,
-                    sample_time=sample_time
-                )
+    def evaluate_samples(
+            self,
+            prompt: buffer.Prompt,
+            samples: Sequence[LLMSample],
+            round_number: int,
+            **kwargs,
+    ) -> None:
+        """Evaluate a previously generated batch (including a resumed batch)."""
+        for sample in samples:
+            if self._max_sample_nums is not None and self._sample_count >= self._max_sample_nums:
+                break
+            self._sample_count += 1
+            chosen_evaluator: evaluator.Evaluator = np.random.choice(self._evaluators)
+            chosen_evaluator.analyse(
+                sample.code,
+                prompt.island_id,
+                prompt.version_generated,
+                **kwargs,
+                global_sample_nums=self._sample_count,
+                sample_time=sample.request_time,
+                round_number=round_number,
+                island_id_generated=prompt.island_id,
+                raw_response=sample.raw_response,
+                usage=sample.usage,
+            )
+
+    def sample_round(self, round_number: int, **kwargs) -> list[LLMSample]:
+        """Generate and evaluate exactly one prompt batch."""
+        prompt, samples = self.draw_round()
+        self.evaluate_samples(prompt, samples, round_number, **kwargs)
+        return samples
 
     def _get_global_sample_nums(self) -> int:
-        return self.__class__._global_samples_nums
+        return self._sample_count
 
     def set_global_sample_nums(self, num):
-        self.__class__._global_samples_nums = num
+        self._sample_count = num
 
     def _global_sample_nums_plus_one(self):
-        self.__class__._global_samples_nums += 1
+        self._sample_count += 1
 
 
 
@@ -179,7 +209,7 @@ class LocalLLM(LLM):
         self._trim = trim
 
 
-    def draw_samples(self, prompt: str, config: config_lib.Config) -> Collection[str]:
+    def draw_samples(self, prompt: str, config: config_lib.Config) -> Collection[LLMSample]:
         """Returns multiple equation program skeleton hypotheses for the given `prompt`."""
         if config.use_api:
             return self._draw_samples_api(prompt, config)
@@ -187,7 +217,7 @@ class LocalLLM(LLM):
             return self._draw_samples_local(prompt, config)
 
 
-    def _draw_samples_local(self, prompt: str, config: config_lib.Config) -> Collection[str]:    
+    def _draw_samples_local(self, prompt: str, config: config_lib.Config) -> Collection[LLMSample]:
         # instruction
         prompt = '\n'.join([self._instruction_prompt, prompt])
         while True:
@@ -204,52 +234,84 @@ class LocalLLM(LLM):
                         all_samples.append(response)
 
                 # trim equation program skeleton body from samples
-                if self._trim:
-                    all_samples = [_extract_body(sample, config) for sample in all_samples]
-                
-                return all_samples
+                return [
+                    LLMSample(
+                        code=_extract_body(sample, config) if self._trim else sample,
+                        raw_response=sample,
+                        usage={},
+                        request_time=0.0,
+                    )
+                    for sample in all_samples
+                ]
             except Exception:
                 continue
 
 
-    def _draw_samples_api(self, prompt: str, config: config_lib.Config) -> Collection[str]:
-        all_samples = []
+    def _draw_samples_api(self, prompt: str, config: config_lib.Config) -> Collection[LLMSample]:
         prompt = '\n'.join([self._instruction_prompt, prompt])
-        
-        for _ in range(self._samples_per_prompt):
-            while True:
-                try:
-                    conn = http.client.HTTPSConnection("api.openai.com")
-                    payload = json.dumps({
-                        "max_tokens": 512,
-                        "model": config.api_model,
-                        "messages": [
-                            {
-                                "role": "user",
-                                "content": prompt
-                            }
-                        ]
-                    })
-                    headers = {
-                        'Authorization': f"Bearer {os.environ['API_KEY']}",
-                        'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
-                        'Content-Type': 'application/json'
-                    }
-                    conn.request("POST", "/v1/chat/completions", payload, headers)
-                    res = conn.getresponse()
-                    data = json.loads(res.read().decode("utf-8"))
-                    response = data['choices'][0]['message']['content']
-                    
-                    if self._trim:
-                        response = _extract_body(response, config)
-                    
-                    all_samples.append(response)
-                    break
 
-                except Exception:
-                    continue
-        
-        return all_samples
+        api_key = os.environ.get(config.api_key_env)
+        if not api_key:
+            raise APIRequestError(
+                f"API key environment variable {config.api_key_env!r} is not set."
+            )
+
+        def request_one(_: int) -> LLMSample:
+            payload = {
+                "max_tokens": config.api_max_tokens,
+                "model": config.api_model,
+                "temperature": config.api_temperature,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+            if config.api_disable_thinking:
+                payload["thinking"] = {"type": "disabled"}
+            headers = {
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            }
+            endpoint = f"{config.api_base_url.rstrip('/')}/chat/completions"
+            last_error: Exception | None = None
+            last_status: int | None = None
+            for attempt in range(config.api_max_retries):
+                started = time.monotonic()
+                try:
+                    response = requests.post(
+                        endpoint,
+                        json=payload,
+                        headers=headers,
+                        timeout=config.api_timeout_seconds,
+                    )
+                    last_status = response.status_code
+                    if response.status_code in (401, 402):
+                        raise APIRequestError(
+                            f"DeepSeek API rejected the request ({response.status_code}).",
+                            response.status_code,
+                        )
+                    response.raise_for_status()
+                    data = response.json()
+                    raw_response = data["choices"][0]["message"]["content"]
+                    return LLMSample(
+                        code=_extract_body(raw_response, config) if self._trim else raw_response,
+                        raw_response=raw_response,
+                        usage=data.get("usage", {}),
+                        request_time=time.monotonic() - started,
+                    )
+                except APIRequestError:
+                    raise
+                except (requests.RequestException, KeyError, ValueError) as exc:
+                    last_error = exc
+                    if attempt + 1 < config.api_max_retries:
+                        time.sleep(min(2 ** attempt, 10))
+            raise APIRequestError(
+                f"API request failed after {config.api_max_retries} attempts",
+                last_status,
+            ) from last_error
+
+        workers = max(1, min(config.api_parallel_requests, self._samples_per_prompt))
+        if workers == 1:
+            return [request_one(i) for i in range(self._samples_per_prompt)]
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            return list(executor.map(request_one, range(self._samples_per_prompt)))
     
     
     def _do_request(self, content: str) -> str:
@@ -277,4 +339,3 @@ class LocalLLM(LLM):
             response = response.json()["content"]
             
             return response if self._batch_inference else response[0]
-

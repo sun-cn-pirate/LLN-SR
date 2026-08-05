@@ -116,7 +116,7 @@ class Sandbox(ABC):
             test_input: str, 
             timeout_seconds: int,
             **kwargs
-    ) -> tuple[Any, bool]:
+    ) -> tuple[Any, bool, str | None]:
         """ Return `function_to_run(test_input)` and whether execution succeeded. """
         raise NotImplementedError(
             'Must provide a sandbox for executing untrusted code.')
@@ -163,7 +163,7 @@ class LocalSandbox(Sandbox):
         if process.is_alive():
             process.terminate()
             process.join()
-            results = None, False
+            results = None, False, 'evaluation_timeout'
         else:
             results = self._get_results(result_queue)
         
@@ -178,7 +178,7 @@ class LocalSandbox(Sandbox):
             if not queue.empty():
                 return queue.get_nowait()
             time.sleep(0.1)
-        return None, False
+        return None, False, 'worker_returned_no_result'
 
 
     def _print_evaluation_details(self, program, results, **kwargs):
@@ -206,14 +206,14 @@ class LocalSandbox(Sandbox):
             results = function_to_run(dataset)
             
             if not isinstance(results, (int, float)):
-                result_queue.put((None, False))
+                result_queue.put((None, False, 'score_is_not_numeric'))
                 return
-            result_queue.put((results, True))
+            result_queue.put((results, True, None))
             
         # if raise any exception, execution is failed
         except Exception as e:
             print(f"Execution Error: {e}")
-            result_queue.put((None, False))
+            result_queue.put((None, False, f'{type(e).__name__}: {e}'))
 
 
 
@@ -262,7 +262,7 @@ class Evaluator:
         time_reset = time.time()
         
         for current_input in self._inputs:
-            test_output, runs_ok = self._sandbox.run(
+            test_output, runs_ok, error_reason = self._sandbox.run(
                 program, self._function_to_run, self._function_to_evolve, self._inputs, current_input,
                 self._timeout_seconds
             )
@@ -293,4 +293,7 @@ class Evaluator:
                 new_function.score = None
                 new_function.sample_time = sample_time
                 new_function.evaluate_time = evaluate_time
-                profiler.register_function(new_function)
+                profiler.register_function(
+                    new_function,
+                    metadata={**kwargs, 'error_reason': error_reason or 'evaluation_failed'},
+                )
