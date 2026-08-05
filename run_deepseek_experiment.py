@@ -50,7 +50,7 @@ def command(problem: str, root: Path, stop_after_round: int | None) -> list[str]
         '--api-max-retries', '5',
         '--samples-per-prompt', '4',
         '--base-rounds', '250',
-        '--max-rounds', '500',
+        '--max-rounds', '1000',
         '--checkpoint-interval', '25',
         '--improvement-threshold', '0.01',
         '--min-valid-ratio', '0.20',
@@ -134,7 +134,7 @@ def main() -> None:
     manifest = {
         'model': 'deepseek-v4-flash',
         'base_rounds': 250,
-        'max_rounds': 500,
+        'max_rounds': 1000,
         'samples_per_prompt': 4,
         'problems': list(PROBLEMS),
         'started_at_epoch': time.time(),

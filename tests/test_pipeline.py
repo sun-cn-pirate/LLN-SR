@@ -109,3 +109,10 @@ def test_force_max_rounds_resumes_a_finished_base_run(tmp_path):
     assert forced['completed_rounds'] == 3
     assert forced['sample_count'] == 12
     assert forced['extension_reason'] == 'extended: forced_max_rounds_by_user'
+
+    expanded = dict(common)
+    expanded['max_rounds'] = 4
+    expanded['max_sample_nums'] = 16
+    expanded_run = pipeline.main(**expanded, force_max_rounds=True)
+    assert expanded_run['completed_rounds'] == 4
+    assert expanded_run['sample_count'] == 16

@@ -49,8 +49,15 @@ def _check_resume_compatibility(
         raise ValueError(
             f'Checkpoint is for {state.problem_name!r}, not {problem_name!r}.'
         )
-    if state.config_fingerprint != fingerprint:
+    previous = dict(state.config_fingerprint)
+    requested = dict(fingerprint)
+    previous_max = int(previous.pop('max_rounds'))
+    requested_max = int(requested.pop('max_rounds'))
+    if previous != requested:
         raise ValueError('Checkpoint configuration does not match this run.')
+    if requested_max < previous_max:
+        raise ValueError('Checkpoint maximum rounds may only be increased.')
+    state.config_fingerprint = fingerprint
 
 
 def main(

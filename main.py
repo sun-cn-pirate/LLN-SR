@@ -32,7 +32,7 @@ def build_parser() -> ArgumentParser:
     parser.add_argument('--api-disable-thinking', action=BooleanOptionalAction, default=True)
     parser.add_argument('--samples-per-prompt', type=int, default=4)
     parser.add_argument('--base-rounds', type=int, default=250)
-    parser.add_argument('--max-rounds', type=int, default=500)
+    parser.add_argument('--max-rounds', type=int, default=1000)
     parser.add_argument('--checkpoint-interval', type=int, default=25)
     parser.add_argument('--improvement-threshold', type=float, default=0.01)
     parser.add_argument('--min-valid-ratio', type=float, default=0.20)
