@@ -75,6 +75,7 @@ def main(
     max_timeout = float(kwargs.get('max_timeout_seconds', 14 * 60 * 60))
     resume = bool(kwargs.get('resume', True))
     stop_after_round = kwargs.get('stop_after_round')
+    force_max_rounds = bool(kwargs.get('force_max_rounds', False))
 
     function_to_evolve, function_to_run = _extract_function_names(specification)
     template = code_manipulation.text_to_program(specification)
@@ -89,7 +90,12 @@ def main(
         state, database, numpy_state = loaded
         _check_resume_compatibility(state, problem_name, fingerprint)
         np.random.set_state(numpy_state)
-        if state.finished:
+        if state.finished and force_max_rounds and state.completed_rounds < max_rounds:
+            state.finished = False
+            state.extended = True
+            state.stop_reason = None
+            state.extension_reason = 'extended: forced_max_rounds_by_user'
+        elif state.finished:
             return dataclasses.asdict(state)
 
     profiler = profile.Profiler(str(log_dir))
@@ -185,7 +191,15 @@ def main(
             new_mse = state.best_mse_by_round[base_rounds]
             relative_improvement = (old_mse - new_mse) / max(abs(old_mse), 1e-12)
             valid_ratio = state.valid_count / max(state.sample_count, 1)
-            if valid_ratio < min_valid_ratio:
+            if force_max_rounds:
+                state.extended = True
+                state.extension_reason = 'extended: forced_max_rounds_by_user'
+                target_rounds = max_rounds
+                active_target = (
+                    min(target_rounds, int(stop_after_round))
+                    if stop_after_round else target_rounds
+                )
+            elif valid_ratio < min_valid_ratio:
                 state.extension_reason = (
                     f'not_extended: valid_ratio={valid_ratio:.6f} < {min_valid_ratio:.6f}'
                 )

@@ -87,3 +87,25 @@ def test_checkpoint_resume_and_adaptive_extension(tmp_path):
     assert FakeLLM.draw_calls == 5
     assert len(list((tmp_path / 'samples').glob('sample_*.json'))) == 21
     assert (tmp_path / 'checkpoints' / 'round_0005.pkl').exists()
+
+
+def test_force_max_rounds_resumes_a_finished_base_run(tmp_path):
+    FakeLLM.draw_calls = 0
+    runtime_config = config.Config(samples_per_prompt=4, evaluate_timeout_seconds=5)
+    classes = config.ClassConfig(llm_class=FakeLLM, sandbox_class=evaluator.LocalSandbox)
+    dataset = {'data': {'inputs': np.arange(4.0).reshape(-1, 1),
+                        'outputs': np.arange(4.0)}}
+    common = dict(
+        specification=SPECIFICATION, inputs=dataset, config=runtime_config,
+        max_sample_nums=12, class_config=classes, problem_name='forced',
+        log_dir=str(tmp_path), base_rounds=2, max_rounds=3,
+        checkpoint_interval=1, improvement_threshold=1.0, min_valid_ratio=0.2,
+        base_timeout_seconds=60, max_timeout_seconds=60, resume=True,
+    )
+    base = pipeline.main(**common)
+    assert base['completed_rounds'] == 2
+    assert base['finished'] is True
+    forced = pipeline.main(**common, force_max_rounds=True)
+    assert forced['completed_rounds'] == 3
+    assert forced['sample_count'] == 12
+    assert forced['extension_reason'] == 'extended: forced_max_rounds_by_user'

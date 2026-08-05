@@ -58,6 +58,7 @@ def command(problem: str, root: Path, stop_after_round: int | None) -> list[str]
         '--base-timeout-hours', '8',
         '--max-timeout-hours', '14',
         '--resume',
+        '--force-max-rounds',
         '--problem-name', problem,
         '--spec-path', f'specs/specification_{problem}_numpy.txt',
         '--log-path', str(result_dir),
@@ -141,8 +142,13 @@ def main() -> None:
     }
     atomic_json(args.results_root / 'run_manifest.json', manifest)
 
-    smoke_codes = run_stage(args.results_root, environment, stop_after_round=1)
-    validate_smoke(args.results_root, smoke_codes)
+    existing_states = [
+        args.results_root / problem / 'checkpoints' / 'state.json'
+        for problem in PROBLEMS
+    ]
+    if not all(path.exists() for path in existing_states):
+        smoke_codes = run_stage(args.results_root, environment, stop_after_round=1)
+        validate_smoke(args.results_root, smoke_codes)
     full_codes = run_stage(args.results_root, environment, stop_after_round=None)
     manifest['finished_at_epoch'] = time.time()
     manifest['exit_codes'] = full_codes

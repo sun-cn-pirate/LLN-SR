@@ -41,6 +41,7 @@ def build_parser() -> ArgumentParser:
     parser.add_argument('--max-timeout-hours', type=float, default=14.0)
     parser.add_argument('--resume', action=BooleanOptionalAction, default=True)
     parser.add_argument('--stop-after-round', type=int)
+    parser.add_argument('--force-max-rounds', action='store_true')
     parser.add_argument('--spec-path', required=True)
     parser.add_argument('--log-path', required=True)
     parser.add_argument('--problem-name', required=True)
@@ -114,6 +115,7 @@ def run(args) -> dict:
         max_timeout_seconds=args.max_timeout_hours * 60 * 60,
         resume=args.resume,
         stop_after_round=args.stop_after_round,
+        force_max_rounds=args.force_max_rounds,
     )
     _atomic_json(log_path / 'final_state.json', result)
     return result
