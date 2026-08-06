@@ -30,6 +30,9 @@ def build_parser() -> ArgumentParser:
     parser.add_argument('--api-max-retries', type=int, default=5)
     parser.add_argument('--api-parallel-requests', type=int, default=4)
     parser.add_argument('--api-disable-thinking', action=BooleanOptionalAction, default=True)
+    parser.add_argument('--prompt-profile', default='legacy')
+    parser.add_argument('--format-retries', type=int, default=0)
+    parser.add_argument('--num-evaluators', type=int, default=1)
     parser.add_argument('--samples-per-prompt', type=int, default=4)
     parser.add_argument('--base-rounds', type=int, default=250)
     parser.add_argument('--max-rounds', type=int, default=1000)
@@ -79,6 +82,11 @@ def run(args) -> dict:
     dataset = {'data': {'inputs': inputs, 'outputs': outputs}}
 
     config = config_lib.Config(
+        experience_buffer=config_lib.ExperienceBufferConfig(
+            strip_non_executable_prompt_text=(
+                args.prompt_profile == 'deepseek-compact-v2'),
+        ),
+        num_evaluators=args.num_evaluators,
         samples_per_prompt=args.samples_per_prompt,
         evaluate_timeout_seconds=args.evaluate_timeout_seconds,
         use_api=args.use_api,
@@ -91,6 +99,8 @@ def run(args) -> dict:
         api_max_retries=args.api_max_retries,
         api_parallel_requests=args.api_parallel_requests,
         api_disable_thinking=args.api_disable_thinking,
+        api_prompt_profile=args.prompt_profile,
+        api_format_retries=args.format_retries,
     )
     public_config = vars(args).copy()
     _atomic_json(log_path / 'run_config.json', public_config)

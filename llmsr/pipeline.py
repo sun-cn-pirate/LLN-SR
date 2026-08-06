@@ -37,6 +37,9 @@ def _fingerprint(config: config_lib.Config, base_rounds: int, max_rounds: int) -
         'max_rounds': max_rounds,
         'temperature': config.api_temperature,
         'max_tokens': config.api_max_tokens,
+        'prompt_profile': config.api_prompt_profile,
+        'format_retries': config.api_format_retries,
+        'num_evaluators': config.num_evaluators,
     }
 
 

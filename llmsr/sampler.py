@@ -18,6 +18,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 import dataclasses
+import ast
+import re
 
 from typing import Collection, Sequence, Type
 import numpy as np
@@ -40,6 +42,79 @@ class LLMSample:
     raw_response: str
     usage: dict
     request_time: float
+    finish_reason: str | None = None
+    system_fingerprint: str | None = None
+    format_status: str = 'unchecked'
+    attempts: tuple[dict, ...] = ()
+
+
+COMPACT_SYSTEM_PROMPT = """You are a Python function-body completion engine for symbolic regression.
+Return only the indented body of the final function shown in the user prompt.
+
+Strict output contract:
+- Output Python code only. Do not use Markdown or code fences.
+- Do not explain, restate the problem, repeat the function signature, or add imports.
+- Do not write docstrings or comments.
+- Use no more than 20 executable Python statements.
+- Use only the variables already present in the function signature, np, and params[0] through params[9].
+- Produce a complete function body with an explicit return statement.
+- The response must begin with an indented Python statement and end after the return expression.
+"""
+
+
+def _normalize_body(code: str) -> str:
+    """Extract and consistently indent one generated Python function body."""
+    text = code.strip()
+    fenced = re.search(r'```(?:python)?\s*(.*?)```', text, flags=re.DOTALL | re.IGNORECASE)
+    if fenced:
+        text = fenced.group(1).strip()
+    lines = text.splitlines()
+    definition_index = next(
+        (index for index, line in enumerate(lines) if re.match(r'^\s*def\s+\w+\s*\(', line)),
+        None,
+    )
+    if definition_index is not None:
+        lines = lines[definition_index + 1:]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if not lines:
+        return ''
+    positive_indents = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
+    common_indent = min(positive_indents) if positive_indents else 0
+    normalized = []
+    for line in lines:
+        stripped_indent = line[common_indent:] if len(line) >= common_indent else line.lstrip()
+        normalized.append(f'    {stripped_indent}' if stripped_indent.strip() else '')
+    return '\n'.join(normalized) + '\n'
+
+
+def _validate_body(body: str) -> str | None:
+    """Return a retryable format error, or None for a complete function body."""
+    if not body.strip():
+        return 'empty_body'
+    if '```' in body:
+        return 'markdown_fence'
+    try:
+        tree = ast.parse(f'def _candidate():\n{body}')
+    except (SyntaxError, IndentationError):
+        return 'syntax_incomplete'
+    function = tree.body[0]
+    if any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) for node in ast.walk(function) if node is not function):
+        return 'nested_function_definition'
+    if not any(isinstance(node, ast.Return) for node in ast.walk(function)):
+        return 'missing_return'
+    return None
+
+
+def _aggregate_usage(attempts: list[dict]) -> dict:
+    totals: dict[str, int] = {}
+    for attempt in attempts:
+        for key, value in (attempt.get('usage') or {}).items():
+            if isinstance(value, int):
+                totals[key] = totals.get(key, 0) + value
+    return totals
 
 
 class APIRequestError(RuntimeError):
@@ -100,15 +175,32 @@ class Sampler:
             **kwargs,
     ) -> None:
         """Evaluate a previously generated batch (including a resumed batch)."""
-        for sample in samples:
-            if self._max_sample_nums is not None and self._sample_count >= self._max_sample_nums:
-                break
+        remaining = (
+            len(samples) if self._max_sample_nums is None
+            else max(0, self._max_sample_nums - self._sample_count)
+        )
+        selected_samples = list(samples[:remaining])
+        if not selected_samples:
+            return
+        workers = max(1, min(len(self._evaluators), len(selected_samples)))
+
+        def evaluate_index(index: int):
+            worker = self._evaluators[index % len(self._evaluators)]
+            return worker.evaluate(selected_samples[index].code, prompt.version_generated)
+
+        if workers == 1:
+            evaluated = [evaluate_index(index) for index in range(len(selected_samples))]
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                evaluated = list(executor.map(evaluate_index, range(len(selected_samples))))
+
+        # Buffer mutations and logs stay ordered even though BFGS ran concurrently.
+        for index, (sample, result) in enumerate(zip(selected_samples, evaluated)):
             self._sample_count += 1
-            chosen_evaluator: evaluator.Evaluator = np.random.choice(self._evaluators)
-            chosen_evaluator.analyse(
-                sample.code,
+            chosen_evaluator = self._evaluators[index % len(self._evaluators)]
+            chosen_evaluator.register_result(
+                result,
                 prompt.island_id,
-                prompt.version_generated,
                 **kwargs,
                 global_sample_nums=self._sample_count,
                 sample_time=sample.request_time,
@@ -116,6 +208,11 @@ class Sampler:
                 island_id_generated=prompt.island_id,
                 raw_response=sample.raw_response,
                 usage=sample.usage,
+                finish_reason=sample.finish_reason,
+                system_fingerprint=sample.system_fingerprint,
+                format_status=sample.format_status,
+                attempts=sample.attempts,
+                api_request_count=max(1, len(sample.attempts)),
             )
 
     def sample_round(self, round_number: int, **kwargs) -> list[LLMSample]:
@@ -159,6 +256,8 @@ def _extract_body(sample: str, config: config_lib.Config) -> str:
     ------------------------------------------------------------------------------------------------------------------
     If no function definition is found, returns the original sample.
     """
+    if config.api_prompt_profile == 'deepseek-compact-v2':
+        return _normalize_body(sample)
     lines = sample.splitlines()
     func_body_lineno = 0
     find_def_declaration = False
@@ -248,7 +347,8 @@ class LocalLLM(LLM):
 
 
     def _draw_samples_api(self, prompt: str, config: config_lib.Config) -> Collection[LLMSample]:
-        prompt = '\n'.join([self._instruction_prompt, prompt])
+        compact = config.api_prompt_profile == 'deepseek-compact-v2'
+        user_prompt = prompt if compact else '\n'.join([self._instruction_prompt, prompt])
 
         api_key = os.environ.get(config.api_key_env)
         if not api_key:
@@ -257,55 +357,103 @@ class LocalLLM(LLM):
             )
 
         def request_one(_: int) -> LLMSample:
-            payload = {
-                "max_tokens": config.api_max_tokens,
-                "model": config.api_model,
-                "temperature": config.api_temperature,
-                "messages": [{"role": "user", "content": prompt}],
-            }
-            if config.api_disable_thinking:
-                payload["thinking"] = {"type": "disabled"}
-            headers = {
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            }
-            endpoint = f"{config.api_base_url.rstrip('/')}/chat/completions"
-            last_error: Exception | None = None
-            last_status: int | None = None
-            for attempt in range(config.api_max_retries):
-                started = time.monotonic()
-                try:
-                    response = requests.post(
-                        endpoint,
-                        json=payload,
-                        headers=headers,
-                        timeout=config.api_timeout_seconds,
-                    )
-                    last_status = response.status_code
-                    if response.status_code in (401, 402):
-                        raise APIRequestError(
-                            f"DeepSeek API rejected the request ({response.status_code}).",
-                            response.status_code,
+            attempts: list[dict] = []
+            total_request_time = 0.0
+            selected_body = ''
+            selected_raw = ''
+            selected_finish: str | None = None
+            selected_fingerprint: str | None = None
+            selected_error: str | None = None
+            for format_attempt in range(config.api_format_retries + 1):
+                messages = []
+                if compact:
+                    messages.append({"role": "system", "content": COMPACT_SYSTEM_PROMPT})
+                messages.append({"role": "user", "content": user_prompt})
+                if format_attempt:
+                    messages.append({
+                        "role": "user",
+                        "content": (
+                            f"The previous response was rejected because: {selected_error}. "
+                            "Return a much shorter, complete function body now. Code only; end with return."
+                        ),
+                    })
+                payload = {
+                    "max_tokens": config.api_max_tokens,
+                    "model": config.api_model,
+                    "temperature": config.api_temperature,
+                    "messages": messages,
+                }
+                if config.api_disable_thinking:
+                    payload["thinking"] = {"type": "disabled"}
+                headers = {
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                }
+                endpoint = f"{config.api_base_url.rstrip('/')}/chat/completions"
+                last_error: Exception | None = None
+                last_status: int | None = None
+                for transport_attempt in range(config.api_max_retries):
+                    started = time.monotonic()
+                    try:
+                        response = requests.post(
+                            endpoint,
+                            json=payload,
+                            headers=headers,
+                            timeout=config.api_timeout_seconds,
                         )
-                    response.raise_for_status()
-                    data = response.json()
-                    raw_response = data["choices"][0]["message"]["content"]
-                    return LLMSample(
-                        code=_extract_body(raw_response, config) if self._trim else raw_response,
-                        raw_response=raw_response,
-                        usage=data.get("usage", {}),
-                        request_time=time.monotonic() - started,
-                    )
-                except APIRequestError:
-                    raise
-                except (requests.RequestException, KeyError, ValueError) as exc:
-                    last_error = exc
-                    if attempt + 1 < config.api_max_retries:
-                        time.sleep(min(2 ** attempt, 10))
-            raise APIRequestError(
-                f"API request failed after {config.api_max_retries} attempts",
-                last_status,
-            ) from last_error
+                        last_status = response.status_code
+                        if response.status_code in (401, 402):
+                            raise APIRequestError(
+                                f"DeepSeek API rejected the request ({response.status_code}).",
+                                response.status_code,
+                            )
+                        response.raise_for_status()
+                        data = response.json()
+                        choice = data["choices"][0]
+                        selected_raw = choice["message"]["content"] or ''
+                        selected_finish = choice.get('finish_reason')
+                        selected_fingerprint = data.get('system_fingerprint')
+                        elapsed = time.monotonic() - started
+                        total_request_time += elapsed
+                        selected_body = (
+                            _extract_body(selected_raw, config) if self._trim else selected_raw)
+                        selected_error = (
+                            'finish_reason_length'
+                            if selected_finish == 'length'
+                            else _validate_body(selected_body) if compact else None
+                        )
+                        attempts.append({
+                            'raw_response': selected_raw,
+                            'finish_reason': selected_finish,
+                            'system_fingerprint': selected_fingerprint,
+                            'format_error': selected_error,
+                            'usage': data.get('usage', {}),
+                            'request_time_seconds': elapsed,
+                        })
+                        break
+                    except APIRequestError:
+                        raise
+                    except (requests.RequestException, KeyError, ValueError) as exc:
+                        last_error = exc
+                        if transport_attempt + 1 < config.api_max_retries:
+                            time.sleep(min(2 ** transport_attempt, 10))
+                else:
+                    raise APIRequestError(
+                        f"API request failed after {config.api_max_retries} attempts",
+                        last_status,
+                    ) from last_error
+                if selected_error is None:
+                    break
+            return LLMSample(
+                code=selected_body,
+                raw_response=selected_raw,
+                usage=_aggregate_usage(attempts),
+                request_time=total_request_time,
+                finish_reason=selected_finish,
+                system_fingerprint=selected_fingerprint,
+                format_status='complete' if selected_error is None else selected_error,
+                attempts=tuple(attempts),
+            )
 
         workers = max(1, min(config.api_parallel_requests, self._samples_per_prompt))
         if workers == 1:

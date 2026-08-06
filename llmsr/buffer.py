@@ -20,7 +20,9 @@ import profile
 from collections.abc import Mapping, Sequence
 import copy
 import dataclasses
+import io
 import time
+import tokenize
 from typing import Any, Tuple, Mapping
 
 from absl import logging
@@ -94,7 +96,8 @@ class ExperienceBuffer:
             self._islands.append(
                 Island(template, function_to_evolve, config.functions_per_prompt,
                        config.cluster_sampling_temperature_init,
-                       config.cluster_sampling_temperature_period))
+                       config.cluster_sampling_temperature_period,
+                       config.strip_non_executable_prompt_text))
         self._best_score_per_island: list[float] = (
                 [-float('inf')] * config.num_islands)
         self._best_program_per_island: list[code_manipulation.Function | None] = (
@@ -175,7 +178,8 @@ class ExperienceBuffer:
                 self._function_to_evolve,
                 self._config.functions_per_prompt,
                 self._config.cluster_sampling_temperature_init,
-                self._config.cluster_sampling_temperature_period)
+                self._config.cluster_sampling_temperature_period,
+                self._config.strip_non_executable_prompt_text)
             self._best_score_per_island[island_id] = -float('inf')
             founder_island_id = np.random.choice(keep_islands_ids)
             founder = self._best_program_per_island[founder_island_id]
@@ -193,6 +197,7 @@ class Island:
             functions_per_prompt: int,
             cluster_sampling_temperature_init: float,
             cluster_sampling_temperature_period: int,
+            strip_non_executable_prompt_text: bool,
     ) -> None:
         self._template: code_manipulation.Program = template
         self._function_to_evolve: str = function_to_evolve
@@ -200,6 +205,7 @@ class Island:
         self._cluster_sampling_temperature_init = cluster_sampling_temperature_init
         self._cluster_sampling_temperature_period = (
             cluster_sampling_temperature_period)
+        self._strip_non_executable_prompt_text = strip_non_executable_prompt_text
 
         self._clusters: dict[Signature, Cluster] = {}
         self._num_programs: int = 0
@@ -258,10 +264,13 @@ class Island:
         # Format the names and docstrings of functions to be included in the prompt.
         versioned_functions: list[code_manipulation.Function] = []
         for i, implementation in enumerate(implementations):
+            if self._strip_non_executable_prompt_text:
+                implementation.docstring = None
+                implementation.body = _strip_comments(implementation.body)
             new_function_name = f'{self._function_to_evolve}_v{i}'
             implementation.name = new_function_name
             # Update the docstring for all subsequent functions after `_v0`.
-            if i >= 1:
+            if i >= 1 and not self._strip_non_executable_prompt_text:
                 implementation.docstring = (
                     f'Improved version of `{self._function_to_evolve}_v{i - 1}`.')
             # If the function is recursive, replace calls to itself with its new name.
@@ -277,8 +286,10 @@ class Island:
             implementations[-1],
             name=new_function_name,
             body='',
-            docstring=('Improved version of '
-                       f'`{self._function_to_evolve}_v{next_version - 1}`.'),
+            docstring=(
+                None if self._strip_non_executable_prompt_text else
+                'Improved version of '
+                f'`{self._function_to_evolve}_v{next_version - 1}`.'),
         )
         versioned_functions.append(header)
 
@@ -286,6 +297,16 @@ class Island:
         prompt = dataclasses.replace(self._template, functions=versioned_functions)
         
         return str(prompt)
+
+
+def _strip_comments(body: str) -> str:
+    """Remove comments only from the prompt copy, preserving executable tokens."""
+    try:
+        tokens = tokenize.generate_tokens(io.StringIO(body).readline)
+        kept = [token for token in tokens if token.type != tokenize.COMMENT]
+        return tokenize.untokenize(kept).strip('\n')
+    except (tokenize.TokenError, IndentationError):
+        return body
 
 
 class Cluster:

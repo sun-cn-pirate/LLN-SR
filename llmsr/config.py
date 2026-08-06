@@ -40,6 +40,7 @@ class ExperienceBufferConfig:
     reset_period: int = 4 * 60 * 60
     cluster_sampling_temperature_init: float = 0.1
     cluster_sampling_temperature_period: int = 30_000
+    strip_non_executable_prompt_text: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -69,6 +70,8 @@ class Config:
     api_max_retries: int = 5
     api_parallel_requests: int = 1
     api_disable_thinking: bool = False
+    api_prompt_profile: str = "legacy"
+    api_format_retries: int = 0
 
 
 @dataclasses.dataclass()
