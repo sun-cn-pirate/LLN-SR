@@ -60,6 +60,7 @@ def write_trajectory(path: Path, elapsed: float, row: pd.Series, configured_eval
         writer = csv.DictWriter(
             handle,
             fieldnames=("elapsed_seconds", "configured_max_evals", "complexity", "best_train_mse"),
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerow({

@@ -105,7 +105,7 @@ def deepseek_rows(repository: Path) -> list[dict]:
 
 def write_csv(path: Path, rows: list[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -133,6 +133,80 @@ def plot_comparison(path: Path, rows: list[dict]) -> None:
     plt.close(figure)
 
 
+def read_numeric_csv(path: Path, *columns: str) -> dict[str, list[float]]:
+    values = {column: [] for column in columns}
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            try:
+                parsed = {column: float(row[column]) for column in columns}
+            except (KeyError, TypeError, ValueError):
+                continue
+            if all(np.isfinite(value) for value in parsed.values()):
+                for column, value in parsed.items():
+                    values[column].append(value)
+    return values
+
+
+def plot_convergence(path: Path, repository: Path, results_root: Path, rows: list[dict]) -> None:
+    """Compare trends on normalized native budgets, without equating search units."""
+    row_index = {(row["method"], row["problem"]): row for row in rows}
+    colors = {"deepseek-llm-sr": "#4C78A8", "pysr": "#F58518", "udsr": "#54A24B"}
+    figure, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
+    for axis, problem in zip(axes.flat, PROBLEMS):
+        deep_summary = read_json(repository / "results" / "deepseek-v4-flash" / problem / "summary.json")
+        deep_trace = repository / "results" / "deepseek-v4-flash" / problem / "trajectory.csv"
+        train = (deep_summary.get("metrics") or {}).get("train", {})
+        mse, nmse = train.get("mse"), train.get("nmse")
+        variance = mse / nmse if mse and nmse and nmse > 0 else None
+        if deep_trace.exists() and variance and variance > 0:
+            trace = read_numeric_csv(deep_trace, "candidates", "best_train_mse")
+            if trace["candidates"]:
+                budget = max(trace["candidates"])
+                axis.plot(
+                    np.asarray(trace["candidates"]) / budget,
+                    np.asarray(trace["best_train_mse"]) / variance,
+                    label="DeepSeek LLM-SR",
+                    color=colors["deepseek-llm-sr"],
+                    linewidth=1.7,
+                )
+
+        native_files = [
+            item for item in (results_root / "udsr" / problem / "seed_1" / "raw").glob("*/dso_*.csv")
+            if not item.name.endswith(("_all_info.csv", "_hof.csv", "_pf.csv"))
+        ]
+        if len(native_files) == 1:
+            trace = read_numeric_csv(native_files[0], "nevals", "r_best")
+            nevals = np.asarray(trace["nevals"])
+            rewards = np.asarray(trace["r_best"])
+            valid = (nevals > 0) & (rewards > 0)
+            if np.any(valid):
+                # DSO's regression reward is 1 / (1 + sqrt(NMSE)).
+                axis.plot(
+                    nevals[valid] / np.max(nevals[valid]),
+                    np.square(1.0 / rewards[valid] - 1.0),
+                    label="uDSR",
+                    color=colors["udsr"],
+                    linewidth=1.4,
+                )
+
+        pysr_nmse = row_index.get(("pysr", problem), {}).get("train_nmse")
+        if pysr_nmse is not None and pysr_nmse > 0:
+            axis.scatter(
+                [1.0], [pysr_nmse], marker="D", s=40,
+                label="PySR (final only)", color=colors["pysr"], zorder=5,
+            )
+        axis.set_title(problem)
+        axis.set_yscale("log")
+        axis.set_xlim(0, 1.02)
+        axis.grid(which="both", alpha=0.22)
+        axis.set_xlabel("Fraction of each method's native search budget")
+        axis.set_ylabel("Best training NMSE")
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    figure.legend(handles, labels, loc="outside upper center", ncols=3, fontsize=9)
+    figure.savefig(path, dpi=180)
+    plt.close(figure)
+
+
 def fmt(value) -> str:
     if value is None:
         return "—"
@@ -150,7 +224,7 @@ def write_report(path: Path, rows: list[dict], root: Path) -> None:
         "",
         "## 本地结果",
         "",
-        "| 方法 | 问题 | 状态 | 复杂度 | Train NMSE | ID NMSE | OOD NMSE | 墙钟秒 | 配置预算 | 原生搜索量 |",
+        "| 方法 | 问题 | 状态 | 复杂度 | Train NMSE | ID NMSE | OOD NMSE | 墙钟秒 | 配置预算 | 记录搜索量/上限 |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in rows:
@@ -158,6 +232,18 @@ def write_report(path: Path, rows: list[dict], root: Path) -> None:
             **{key: fmt(value) for key, value in row.items()}
         ))
     lines.extend([
+        "",
+        "## 运行环境",
+        "",
+        "- PySR：Python 3.11.15、PySR 0.18.4、Julia 1.12.6、SymbolicRegression.jl 0.24.4、NumPy 1.26.4。",
+        "- uDSR：官方 DSO v3.0.0（commit `2069d4e`）、Python 3.7.16、TensorFlow 1.14.0 CPU、NumPy 1.19.5。",
+        "- 主机：Linux x86_64、14 个逻辑 CPU；每个 benchmark 限制 3 个 CPU 核，四项并行。",
+        "",
+        "## 初步观察",
+        "",
+        "- 没有一种方法在四项 OOD 上全面占优：uDSR 在 oscillator1 最好，DeepSeek LLM-SR 在 oscillator2、bactgrow 和 stressstrain 最好。",
+        "- uDSR 的 oscillator1 训练/ID 拟合最强；bactgrow 的 OOD NMSE 却达到 9.399，说明单次训练拟合优势不能直接外推为 OOD 优势。",
+        "- 这些结论只描述本次 seed 1；不能替代多随机种子统计。",
         "",
         "## Baseline 最佳方程",
         "",
@@ -184,12 +270,15 @@ def write_report(path: Path, rows: list[dict], root: Path) -> None:
         "",
         "## 解释限制",
         "",
-        "- LLM-SR 的 1000 轮/4000 个 LLM 候选、PySR 的表达式评估数和 uDSR 的采样表达式数不是同一种计算单位；图表只比较最终冻结方程的指标。",
-        "- PySR 与 uDSR 的原生迭代轨迹和停止机制不同，不把原生 `iteration` 直接对齐。",
+        "- LLM-SR 的 1000 轮/4000 个 LLM 候选、PySR 的表达式评估数和 uDSR 的采样表达式数不是同一种计算单位。收敛图横轴只表示各方法自身预算完成比例，不能解释为等计算量。",
+        "- uDSR 的 801,328 是原生累计 `nevals`；PySR 0.18.4 未在结果对象中暴露最终评估计数，表中 800,000 对 PySR 表示传入的 `max_evals` 上限，不声称精确实际值。",
+        "- uDSR 曲线由原生每轮 `r_best` 按其 `1/(1+sqrt(NMSE))` 定义还原；PySR 0.18.4 未保留完整原生评估轨迹，因此只标最终点，不把原生 `iteration` 直接对齐。",
         "- uDSR 使用官方 DSO v3.0.0 的 TensorFlow 1.x CPU 路径；若环境不兼容，失败状态和日志保留在结果目录，不用其他重构版替代。",
         "- 测试集预测非法时保留失败，不回退选择另一条方程。",
         "",
         "![最终 ID/OOD 对照](comparison_metrics.png)",
+        "",
+        "![训练误差趋势（归一化原生预算）](convergence_trajectories.png)",
         "",
     ])
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -205,6 +294,7 @@ def main() -> None:
     rows = deepseek_rows(repository) + baseline_rows(args.results_root, args.seed)
     write_csv(args.results_root / "summary.csv", rows)
     plot_comparison(args.results_root / "comparison_metrics.png", rows)
+    plot_convergence(args.results_root / "convergence_trajectories.png", repository, args.results_root, rows)
     write_report(args.results_root / "REPORT.zh-CN.md", rows, args.results_root)
 
 
