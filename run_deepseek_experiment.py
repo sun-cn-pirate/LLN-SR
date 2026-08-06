@@ -15,7 +15,7 @@ import time
 from llmsr import results
 
 
-DEFAULT_PROBLEMS = ('oscillator1', 'bactgrow', 'stressstrain')
+DEFAULT_PROBLEMS = ('oscillator1', 'oscillator2', 'bactgrow', 'stressstrain')
 GLOBAL_FAILURE_CODES = {41, 42}
 THREAD_LIMIT_ENV = {
     'OMP_NUM_THREADS': '1',

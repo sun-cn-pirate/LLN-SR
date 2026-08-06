@@ -199,7 +199,7 @@ def main() -> None:
     parser.add_argument('--results-root', type=Path, required=True)
     parser.add_argument('--legacy-root', type=Path, default=Path('results/deepseek-v4-flash'))
     parser.add_argument('--data-root', type=Path, default=Path('data'))
-    parser.add_argument('--problems', default='oscillator1,bactgrow,stressstrain')
+    parser.add_argument('--problems', default='oscillator1,oscillator2,bactgrow,stressstrain')
     parser.add_argument('--seeds', default='1')
     args = parser.parse_args()
     problems = parse_csv(args.problems)
