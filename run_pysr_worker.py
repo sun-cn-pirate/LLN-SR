@@ -29,6 +29,7 @@ from llmsr.baseline_eval import (
 
 def julia_metadata() -> dict:
     executable = os.environ.get("PYTHON_JULIAPKG_EXE", "julia")
+    project = os.environ.get("PYTHON_JULIAPKG_PROJECT")
     try:
         julia = subprocess.run(
             [executable, "--startup-file=no", "--version"],
@@ -39,7 +40,19 @@ def julia_metadata() -> dict:
         ).stdout.strip()
     except Exception as exc:
         julia = f"unavailable: {type(exc).__name__}: {exc}"
-    return {"julia": julia, "symbolic_regression_jl": "recorded by PySR in process.log"}
+    try:
+        project_argument = [f"--project={project}"] if project else []
+        script = 'using Pkg; for d in values(Pkg.dependencies()); d.name == "SymbolicRegression" && println(d.version); end'
+        symbolic_regression = subprocess.run(
+            [executable, *project_argument, "--startup-file=no", "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        ).stdout.strip()
+    except Exception as exc:
+        symbolic_regression = f"unavailable: {type(exc).__name__}: {exc}"
+    return {"julia": julia, "symbolic_regression_jl": symbolic_regression}
 
 
 def write_trajectory(path: Path, elapsed: float, row: pd.Series, configured_evals: int) -> None:

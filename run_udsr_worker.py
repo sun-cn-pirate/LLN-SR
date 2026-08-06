@@ -7,6 +7,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import shutil
 import time
 import traceback
 
@@ -42,7 +43,7 @@ def dso_config(args, train_path, output):
         "units": "minutes",
         "save_on_done": True,
     }
-    checkpoints = sorted((output / "raw" / ("%s_seed_%d" % (args.problem, args.seed)) / "checkpoint").glob("checkpoint_*"))
+    checkpoints = checkpoint_directories(output, args.problem, args.seed)
     if args.resume and checkpoints:
         checkpoint["load_path"] = str(checkpoints[-1])
     return {
@@ -79,6 +80,7 @@ def dso_config(args, train_path, output):
             "train_n": 50,
             "mutate_tree_max": 3,
             "parallel_eval": True,
+            "n_cores": args.cpus,
             "crossover_operator": "cxOnePoint",
             "mutation_operator": "multi_mutate",
         },
@@ -89,6 +91,17 @@ def dso_config(args, train_path, output):
         },
         "checkpoint": checkpoint,
     }
+
+
+def checkpoint_directories(output, problem, seed):
+    root = output / "raw" / ("%s_seed_%d" % (problem, seed)) / "checkpoint"
+    return sorted(root.glob("checkpoint_*"))
+
+
+def retain_latest_checkpoint(output, problem, seed):
+    checkpoints = checkpoint_directories(output, problem, seed)
+    for obsolete in checkpoints[:-1]:
+        shutil.rmtree(str(obsolete))
 
 
 def run(args):
@@ -108,7 +121,17 @@ def run(args):
 
     started = time.monotonic()
     optimizer = DeepSymbolicOptimizer(config)
-    result = optimizer.train()
+    try:
+        result = optimizer.train()
+    except BaseException:
+        # A controller-only SIGINT leaves the evaluator pool available long
+        # enough to create one fresh, resumable official checkpoint.
+        try:
+            optimizer.save()
+            retain_latest_checkpoint(output, args.problem, args.seed)
+        except Exception:
+            pass
+        raise
     elapsed = time.monotonic() - started
     program = result.get("program")
     if program is None:
@@ -150,6 +173,8 @@ def run(args):
         "stop_reason": "sample_budget_completed",
         "search": {
             "configured_samples": args.samples,
+            "actual_native_samples": result.get("n_samples"),
+            "native_cached_programs": result.get("n_cached"),
             "configured_timeout_seconds": args.timeout_seconds,
             "batch_size": 512,
             "learning_rate": 0.0005,
@@ -161,6 +186,7 @@ def run(args):
         "runtime": runtime_manifest({"numpy": np, "pandas": pd, "tensorflow": tf, "dso": dso}),
     }
     atomic_json(output / "summary.json", payload)
+    retain_latest_checkpoint(output, args.problem, args.seed)
     return payload
 
 

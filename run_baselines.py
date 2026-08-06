@@ -160,7 +160,9 @@ def run_method(method: str, problems: list[str], args) -> dict[str, int | None]:
                 code = task.process.poll()
                 elapsed = now - task.started
                 if code is None and elapsed >= args.timeout_seconds and task.interrupt_sent is None:
-                    os.killpg(task.process.pid, signal.SIGINT)
+                    # Interrupt the controller only so it can checkpoint while its
+                    # worker pool remains alive; TERM/KILL below still target the group.
+                    task.process.send_signal(signal.SIGINT)
                     task.interrupt_sent = now
                 elif code is None and task.interrupt_sent is not None and now - task.interrupt_sent >= 30:
                     os.killpg(task.process.pid, signal.SIGTERM)
@@ -214,32 +216,44 @@ def main() -> None:
         args.results_root = args.results_root / "smoke"
     args.results_root.mkdir(parents=True, exist_ok=True)
 
+    manifest_path = args.results_root / "run_manifest.json"
+    previous = {}
+    if args.resume and manifest_path.exists():
+        try:
+            previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            previous = {}
     manifest = {
-        "methods": methods,
-        "problems": problems,
+        "methods": list(dict.fromkeys((previous.get("methods") or []) + methods)),
+        "problems": list(dict.fromkeys((previous.get("problems") or []) + problems)),
         "seed": args.seed,
         "timeout_seconds": args.timeout_seconds,
         "udsr_samples": args.udsr_samples,
         "pysr_evals": args.pysr_evals,
         "cpus_per_task": args.cpus_per_task,
         "smoke": args.smoke,
-        "started_at_epoch": time.time(),
+        "started_at_epoch": previous.get("started_at_epoch", time.time()),
         "remote_push_performed": False,
-        "exit_codes": {},
+        "exit_codes": previous.get("exit_codes") or {},
+        "invocations": (previous.get("invocations") or []) + [{
+            "methods": methods,
+            "problems": problems,
+            "started_at_epoch": time.time(),
+        }],
     }
-    atomic_json(args.results_root / "run_manifest.json", manifest)
+    atomic_json(manifest_path, manifest)
     for method in methods:  # Methods sequential; four problems parallel within each.
         executable = Path(args.pysr_python if method == "pysr" else args.udsr_python)
         if not executable.is_file():
             manifest["exit_codes"][method] = {problem: None for problem in problems}
             manifest.setdefault("environment_errors", {})[method] = f"Missing interpreter: {executable}"
-            atomic_json(args.results_root / "run_manifest.json", manifest)
+            atomic_json(manifest_path, manifest)
             continue
         codes = run_method(method, problems, args)
         manifest["exit_codes"][method] = codes
-        atomic_json(args.results_root / "run_manifest.json", manifest)
+        atomic_json(manifest_path, manifest)
     manifest["finished_at_epoch"] = time.time()
-    atomic_json(args.results_root / "run_manifest.json", manifest)
+    atomic_json(manifest_path, manifest)
 
     failed = {
         method: values for method, values in manifest["exit_codes"].items()

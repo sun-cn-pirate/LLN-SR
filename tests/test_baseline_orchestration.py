@@ -6,6 +6,7 @@ import subprocess
 import pytest
 
 import run_baselines
+import run_udsr_worker
 from llmsr.baseline_eval import atomic_json
 
 
@@ -83,3 +84,21 @@ def test_watchdog_source_contains_graceful_then_forceful_signals():
     assert "signal.SIGINT" in source
     assert "signal.SIGTERM" in source
     assert "signal.SIGKILL" in source
+
+
+def test_udsr_config_uses_requested_dataset_budget_and_gp(tmp_path):
+    options = Namespace(
+        seed=1,
+        problem="bactgrow",
+        samples=1024,
+        cpus=3,
+        resume=False,
+        timeout_seconds=60,
+    )
+    train_path = tmp_path / "train_headerless.csv"
+    config = run_udsr_worker.dso_config(options, train_path, tmp_path)
+    assert config["task"]["dataset"] == str(train_path)
+    assert config["training"]["n_samples"] == 1024
+    assert config["training"]["batch_size"] == 512
+    assert config["gp_meld"]["run_gp_meld"] is True
+    assert "poly" in config["task"]["function_set"]

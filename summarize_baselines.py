@@ -49,6 +49,7 @@ def baseline_rows(root: Path, seed: int) -> list[dict]:
             paper_id, paper_ood = PAPER_NMSE[method][problem]
             search = summary.get("search") or {}
             budget = search.get("configured_max_evals", search.get("configured_samples"))
+            actual_search = search.get("actual_native_samples", budget)
             rows.append({
                 "method": method,
                 "problem": problem,
@@ -64,6 +65,7 @@ def baseline_rows(root: Path, seed: int) -> list[dict]:
                 "ood_nmse": metric(summary, "ood", "nmse"),
                 "elapsed_seconds": summary.get("elapsed_seconds"),
                 "configured_search_budget": budget,
+                "actual_search_quantity": actual_search,
                 "stop_reason": summary.get("stop_reason"),
                 "paper_id_nmse": paper_id,
                 "paper_ood_nmse": paper_ood,
@@ -92,6 +94,7 @@ def deepseek_rows(repository: Path) -> list[dict]:
             "ood_nmse": metric(summary, "ood", "nmse"),
             "elapsed_seconds": summary.get("elapsed_seconds"),
             "configured_search_budget": summary.get("candidates"),
+            "actual_search_quantity": summary.get("candidates"),
             "stop_reason": "1000 rounds completed" if summary else None,
             "paper_id_nmse": None,
             "paper_ood_nmse": None,
@@ -147,11 +150,11 @@ def write_report(path: Path, rows: list[dict], root: Path) -> None:
         "",
         "## 本地结果",
         "",
-        "| 方法 | 问题 | 状态 | 复杂度 | Train NMSE | ID NMSE | OOD NMSE | 墙钟秒 | 搜索预算 |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| 方法 | 问题 | 状态 | 复杂度 | Train NMSE | ID NMSE | OOD NMSE | 墙钟秒 | 配置预算 | 原生搜索量 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in rows:
-        lines.append("| {method} | {problem} | {status} | {complexity} | {train_nmse} | {id_nmse} | {ood_nmse} | {elapsed_seconds} | {configured_search_budget} |".format(
+        lines.append("| {method} | {problem} | {status} | {complexity} | {train_nmse} | {id_nmse} | {ood_nmse} | {elapsed_seconds} | {configured_search_budget} | {actual_search_quantity} |".format(
             **{key: fmt(value) for key, value in row.items()}
         ))
     lines.extend([
