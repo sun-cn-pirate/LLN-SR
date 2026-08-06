@@ -1,0 +1,22 @@
+{
+  "sample_order": 591,
+  "round": 148,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved stress model with better physical representation\"\"\"\n    \n    # Physical constants (reference temperature ~293K)\n    T_ref = 293.0\n    \n    # Temperature-dependent Young's modulus (linear decrease with temp)\n    # E(T) = E_0 * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - T_ref))\n    \n    # Temperature-dependent yield stress\n    # σ_y(T) = σ_y0 * (1 - alpha_y * (T - T_ref))\n    yield_stress = params[2] * (1 - params[3] * (temp - T_ref))\n    \n    # Strain hardening coefficient (temperature-dependent)\n    K = params[4] * (1 - params[5] * (temp - T_ref))\n    \n    # Strain hardening exponent (can be temperature-dependent)\n    n = params[6] * (1 - params[7] * (temp - T_ref))\n    \n    # Yield strain (temperature-dependent)\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (Ramberg-Osgood type model)\n    # σ = σ_y + K * (ε - ε_y)^n\n    # Ensure we don't take negative values to power n\n    plastic_excess = np.maximum(strain - yield_strain, 0)\n    plastic_stress = yield_stress + K * np.power(plastic_excess, n)\n    \n    # Smooth transition using hyperbolic tangent (better than sigmoid for stress)\n    # Sharpness controlled by parameter\n    transition_width = params[8] * yield_strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E(T) × ε, where E decreases with temperature\n2. **Plastic region**: Stress follows power-law hardening: σ = K(T) × ε^n\n3. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n\nLet me improve the model to better capture the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved stress model with better physical representation\"\"\"\n    \n    # Physical constants (reference temperature ~293K)\n    T_ref = 293.0\n    \n    # Temperature-dependent Young's modulus (linear decrease with temp)\n    # E(T) = E_0 * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - T_ref))\n    \n    # Temperature-dependent yield stress\n    # σ_y(T) = σ_y0 * (1 - alpha_y * (T - T_ref))\n    yield_stress = params[2] * (1 - params[3] * (temp - T_ref))\n    \n    # Strain hardening coefficient (temperature-dependent)\n    K = params[4] * (1 - params[5] * (temp - T_ref))\n    \n    # Strain hardening exponent (can be temperature-dependent)\n    n = params[6] * (1 - params[7] * (temp - T_ref))\n    \n    # Yield strain (temperature-dependent)\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (Ramberg-Osgood type model)\n    # σ = σ_y + K * (ε - ε_y)^n\n    # Ensure we don't take negative values to power n\n    plastic_excess = np.maximum(strain - yield_strain, 0)\n    plastic_stress = yield_stress + K * np.power(plastic_excess, n)\n    \n    # Smooth transition using hyperbolic tangent (better than sigmoid for stress)\n    # Sharpness controlled by parameter\n    transition_width = params[8] * yield_strain\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.061002446338534,
+  "evaluate_time_seconds": 0.06696510314941406,
+  "usage": {
+    "prompt_tokens": 993,
+    "completion_tokens": 512,
+    "total_tokens": 1505,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 865
+  }
+}

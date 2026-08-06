@@ -1,0 +1,22 @@
+{
+  "sample_order": 706,
+  "round": 177,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Linear elastic region with temperature-dependent Young's modulus\n    - Power-law plastic hardening with temperature-dependent parameters\n    - Smooth transition using a hyperbolic tangent function\n    - More physically accurate temperature dependence\n    \"\"\"\n    # Temperature normalization (reference at 300K)\n    T_ref = 300.0\n    T_norm = (temp - T_ref) / T_ref\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - α_E * (T - T_ref)/T_ref)\n    E = params[0] * (1.0 - params[1] * T_norm)\n    \n    # Temperature-dependent yield strength (linear decrease with temperature)\n    # σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref)/T_ref)\n    yield_stress = params[2] * (1.0 - params[3] * T_norm)\n    \n    # Temperature-dependent hardening coefficient\n    # K(T) = K0 * (1 - α_K * (T - T_ref)/T_ref)\n    K = params[4] * (1.0 - params[5] * T_norm)\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[6] + params[7] * T_norm\n    \n    # Yield strain (temperature dependent)\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (linear region)\n    elastic_stress = E * strain\n    \n    # Plastic stress using Ramberg-Osgood type relationship\n    # σ = σ_y + K * (ε - ε_y)^n\n    # Use smooth max to handle negative plastic strain\n    plastic_strain = np.maximum",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: σ = E·ε (Hooke's law)\n2. **Plastic region**: Power-law hardening relationship\n3. **Temperature effects**: Material properties (E, yield strength) typically decrease with temperature\n\nThe current v1 model has good structure but could be improved. Let me create a more physically accurate version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Linear elastic region with temperature-dependent Young's modulus\n    - Power-law plastic hardening with temperature-dependent parameters\n    - Smooth transition using a hyperbolic tangent function\n    - More physically accurate temperature dependence\n    \"\"\"\n    # Temperature normalization (reference at 300K)\n    T_ref = 300.0\n    T_norm = (temp - T_ref) / T_ref\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - α_E * (T - T_ref)/T_ref)\n    E = params[0] * (1.0 - params[1] * T_norm)\n    \n    # Temperature-dependent yield strength (linear decrease with temperature)\n    # σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref)/T_ref)\n    yield_stress = params[2] * (1.0 - params[3] * T_norm)\n    \n    # Temperature-dependent hardening coefficient\n    # K(T) = K0 * (1 - α_K * (T - T_ref)/T_ref)\n    K = params[4] * (1.0 - params[5] * T_norm)\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[6] + params[7] * T_norm\n    \n    # Yield strain (temperature dependent)\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (linear region)\n    elastic_stress = E * strain\n    \n    # Plastic stress using Ramberg-Osgood type relationship\n    # σ = σ_y + K * (ε - ε_y)^n\n    # Use smooth max to handle negative plastic strain\n    plastic_strain = np.maximum",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.250331167131662,
+  "evaluate_time_seconds": 0.06671667098999023,
+  "usage": {
+    "prompt_tokens": 647,
+    "completion_tokens": 512,
+    "total_tokens": 1159,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 7
+  }
+}

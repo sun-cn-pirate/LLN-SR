@@ -1,0 +1,22 @@
+{
+  "sample_order": 382,
+  "round": 96,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with biological constraints.\n    \n    Args:\n        b: Population density observations\n        s: Substrate concentration observations  \n        temp: Temperature observations\n        pH: pH level observations\n        params: [mu_max, K_s, T_opt, T_width, pH_opt, pH_width, K_d, n]\n        \n    Returns:\n        Growth rate array\n    \"\"\"\n    \n    # Unpack parameters with biological meaning\n    mu_max = np.abs(params[0])      # Maximum specific growth rate (1/hour)\n    K_s = np.abs(params[1]) + 1e-6  # Half-saturation constant (g/L)\n    T_opt = 35 + 5 * np.tanh(params[2])  # Optimal temp ~35°C (bounded)\n    T_width = np.abs(params[3]) + 0.1   # Temperature sensitivity\n    pH_opt = 7 + 2 * np.tanh(params[4])  # Optimal pH ~7 (bounded)\n    pH_width = np.abs(params[5]) + 0.1   # pH sensitivity  \n    K_d = np.abs(params[6]) + 1e-6       # Density inhibition constant\n    n = 1 + np.abs(params[7])            # Hill coefficient for density effect\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (K_s + s)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key biological relationships are:\n\n1. **Population density (b)**: Growth typically follows logistic patterns with density-dependent inhibition\n2. **Substrate concentration (s)**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Enzyme activity follows Arrhenius-like behavior with optimal temperature\n4. **pH level**: Enzymes have optimal pH ranges, with growth decreasing away from optimum\n\nThe `equation_v0` already captures these biological relationships well. Let me provide an improved version that's more robust:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with biological constraints.\n    \n    Args:\n        b: Population density observations\n        s: Substrate concentration observations  \n        temp: Temperature observations\n        pH: pH level observations\n        params: [mu_max, K_s, T_opt, T_width, pH_opt, pH_width, K_d, n]\n        \n    Returns:\n        Growth rate array\n    \"\"\"\n    \n    # Unpack parameters with biological meaning\n    mu_max = np.abs(params[0])      # Maximum specific growth rate (1/hour)\n    K_s = np.abs(params[1]) + 1e-6  # Half-saturation constant (g/L)\n    T_opt = 35 + 5 * np.tanh(params[2])  # Optimal temp ~35°C (bounded)\n    T_width = np.abs(params[3]) + 0.1   # Temperature sensitivity\n    pH_opt = 7 + 2 * np.tanh(params[4])  # Optimal pH ~7 (bounded)\n    pH_width = np.abs(params[5]) + 0.1   # pH sensitivity  \n    K_d = np.abs(params[6]) + 1e-6       # Density inhibition constant\n    n = 1 + np.abs(params[7])            # Hill coefficient for density effect\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (cardinal temperature model)\n    # Using a modified Arrhenius-like function that's more robust\n    temp_term = np.exp(-((temp - T_opt) **",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.6510483818128705,
+  "evaluate_time_seconds": 0.06626176834106445,
+  "usage": {
+    "prompt_tokens": 706,
+    "completion_tokens": 512,
+    "total_tokens": 1218,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 66
+  }
+}

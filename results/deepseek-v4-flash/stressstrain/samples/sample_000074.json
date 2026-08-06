@@ -1,0 +1,22 @@
+{
+  "sample_order": 74,
+  "round": 19,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` incorporating elastic-plastic behavior with temperature effects.\n    \n    The model combines:\n    - Elastic region: σ = E(T)·ε (linear)\n    - Plastic region: σ = K(T)·ε^n (power-law hardening)\n    - Temperature dependence: E and K decrease with temperature\n    \"\"\"\n    \n    # Temperature in Kelvin (assume room temp ~300K as reference)\n    T_ref = 300.0\n    temp_ratio = temp / T_ref\n    \n    # Young's modulus temperature dependence (typical for aluminum)\n    E = params[0] * (1 - params[1] * (temp_ratio - 1))\n    \n    # Strain hardening parameters\n    K = params[2] * (1 - params[3] * (temp_ratio - 1))  # Strength coefficient\n    n = params[4]  # Strain hardening exponent\n    \n    # Yield stress (temperature dependent)\n    sigma_y = params[5] * (1 - params[6] * (temp_ratio - 1))\n    \n    # Elastic strain at yield\n    epsilon_y = sigma_y / E\n    \n    # Combined elastic-plastic response\n    # For strain below yield: elastic\n    # For strain above yield: elastic + plastic (power law)\n    stress = np.where(\n        strain <= epsilon_y,\n        E * strain,  # Elastic region\n        sigma_y + K * (strain - epsilon_y)**n  # Plastic region\n    )\n    \n    # Additional temperature softening parameter\n    stress = stress * (1 - params[7] * (temp_ratio - 1))\n    \n    return stress",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. \n\nIn the elastic region, stress follows Hooke's law: σ = E·ε, where E is the Young's modulus that typically decreases with temperature.\n\nIn the plastic region, stress-strain behavior is often modeled with power-law hardening: σ = K·ε^n, where n is the strain hardening exponent.\n\nA common model that captures both regions is the Ramberg-Osgood relationship or a combined elastic-plastic model.\n\nHere's an improved equation structure:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` incorporating elastic-plastic behavior with temperature effects.\n    \n    The model combines:\n    - Elastic region: σ = E(T)·ε (linear)\n    - Plastic region: σ = K(T)·ε^n (power-law hardening)\n    - Temperature dependence: E and K decrease with temperature\n    \"\"\"\n    \n    # Temperature in Kelvin (assume room temp ~300K as reference)\n    T_ref = 300.0\n    temp_ratio = temp / T_ref\n    \n    # Young's modulus temperature dependence (typical for aluminum)\n    E = params[0] * (1 - params[1] * (temp_ratio - 1))\n    \n    # Strain hardening parameters\n    K = params[2] * (1 - params[3] * (temp_ratio - 1))  # Strength coefficient\n    n = params[4]  # Strain hardening exponent\n    \n    # Yield stress (temperature dependent)\n    sigma_y = params[5] * (1 - params[6] * (temp_ratio - 1))\n    \n    # Elastic strain at yield\n    epsilon_y = sigma_y / E\n    \n    # Combined elastic-plastic response\n    # For strain below yield: elastic\n    # For strain above yield: elastic + plastic (power law)\n    stress = np.where(\n        strain <= epsilon_y,\n        E * strain,  # Elastic region\n        sigma_y + K * (strain - epsilon_y)**n  # Plastic region\n    )\n    \n    # Additional temperature softening parameter\n    stress = stress * (1 - params[7] * (temp_ratio - 1))\n    \n    return stress\n```\n\nThis model captures:\n1. **Elastic region**:",
+  "score": -0.19712085321587752,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.0162715199403465,
+  "evaluate_time_seconds": 0.8787639141082764,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

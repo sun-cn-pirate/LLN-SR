@@ -1,0 +1,22 @@
+{
+  "sample_order": 10,
+  "round": 3,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating Monod kinetics, temperature and pH effects\"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max growth rate, params[1] = half-saturation constant)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model (params[2] = Tmin, params[3] = Tmax, params[4] = Topt)\n    temp_effect = ((temp - params[2]) * (temp - params[3])) / ((temp - params[2]) * (temp - params[3]) - (temp - params[4])**2)\n    temp_effect = np.clip(temp_effect, 0, None)  # No growth below Tmin or above Tmax\n    \n    # pH effect using bell-shaped curve (params[5] = pH_opt, params[6] = pH_range)\n    pH_effect = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Density-dependent inhibition (logistic term) - params[7] = carrying capacity\n    density_effect = (1 - b/params[7])\n    density_effect = np.clip(density_effect, 0, None)  # No growth if population exceeds carrying capacity\n    \n    # Combine all effects multiplicatively\n    return monod * temp_effect * pH_effect * density_effect",
+  "raw_response": "Looking at this problem, I need to think about what mathematical structure best represents bacterial growth rate. \n\nFrom microbiology knowledge, bacterial growth typically follows:\n1. **Monod kinetics** for substrate limitation: μ = μmax * s/(Ks + s)\n2. **Temperature dependence** following Arrhenius-type or cardinal temperature model\n3. **pH effects** following a bell-shaped curve with optimal pH\n4. **Population density effects** (logistic or inhibition)\n\nThe most physically meaningful model would combine these effects multiplicatively:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating Monod kinetics, temperature and pH effects\"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max growth rate, params[1] = half-saturation constant)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model (params[2] = Tmin, params[3] = Tmax, params[4] = Topt)\n    temp_effect = ((temp - params[2]) * (temp - params[3])) / ((temp - params[2]) * (temp - params[3]) - (temp - params[4])**2)\n    temp_effect = np.clip(temp_effect, 0, None)  # No growth below Tmin or above Tmax\n    \n    # pH effect using bell-shaped curve (params[5] = pH_opt, params[6] = pH_range)\n    pH_effect = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Density-dependent inhibition (logistic term) - params[7] = carrying capacity\n    density_effect = (1 - b/params[7])\n    density_effect = np.clip(density_effect, 0, None)  # No growth if population exceeds carrying capacity\n    \n    # Combine all effects multiplicatively\n    return monod * temp_effect * pH_effect * density_effect\n```\n\nThis structure captures:\n- **Substrate limitation** via Monod kinetics (saturating curve)\n- **Temperature** with minimum, optimal, and maximum (cardinal model)\n- **pH** with optimal value and range (Gaussian)\n-",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.417020013090223,
+  "evaluate_time_seconds": 0.07377338409423828,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

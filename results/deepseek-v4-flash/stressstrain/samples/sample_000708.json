@@ -1,0 +1,22 @@
+{
+  "sample_order": 708,
+  "round": 177,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved stress model for aluminum rod with:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield strength\n    - Power-law hardening in plastic region\n    - Smooth transition between elastic and plastic regions\n    - More physically accurate temperature dependence\n    \"\"\"\n    # Temperature in Kelvin (assuming room temp ~293K as reference)\n    T_ref = 293.0\n    T = temp\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - α_E * (T - T_ref)/T_ref)\n    E = params[0] * (1.0 - params[1] * (T - T_ref) / T_ref)\n    \n    # Temperature-dependent yield strength (decreases with temperature)\n    # σ_y(T) = σ_y0 * (1 - α_y * (T - T_ref)/T_ref)\n    yield_stress = params[2] * (1.0 - params[3] * (T - T_ref) / T_ref)\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic hardening parameters (temperature dependent)\n    K = params[4] * (1.0 - params[5] * (T - T_ref) / T_ref)  # Hardening coefficient\n    n = params[6]  # Strain hardening exponent\n    \n    # Yield strain (temperature dependent)\n    yield_strain = yield_stress / E\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Plastic stress using power law: σ = σ_y + K * ε_p^n\n    plastic_stress = yield_stress + K * np.power(plastic_strain, n)",
+  "raw_response": "Looking at the physical problem of stress in an aluminum rod with temperature dependence, I need to create a more comprehensive model that captures:\n\n1. **Elastic region**: Linear stress-strain relationship (Hooke's law)\n2. **Plastic region**: Nonlinear hardening behavior\n3. **Temperature effects**: Material properties change with temperature\n\nLet me improve the model based on physical principles:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved stress model for aluminum rod with:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield strength\n    - Power-law hardening in plastic region\n    - Smooth transition between elastic and plastic regions\n    - More physically accurate temperature dependence\n    \"\"\"\n    # Temperature in Kelvin (assuming room temp ~293K as reference)\n    T_ref = 293.0\n    T = temp\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - α_E * (T - T_ref)/T_ref)\n    E = params[0] * (1.0 - params[1] * (T - T_ref) / T_ref)\n    \n    # Temperature-dependent yield strength (decreases with temperature)\n    # σ_y(T) = σ_y0 * (1 - α_y * (T - T_ref)/T_ref)\n    yield_stress = params[2] * (1.0 - params[3] * (T - T_ref) / T_ref)\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic hardening parameters (temperature dependent)\n    K = params[4] * (1.0 - params[5] * (T - T_ref) / T_ref)  # Hardening coefficient\n    n = params[6]  # Strain hardening exponent\n    \n    # Yield strain (temperature dependent)\n    yield_strain = yield_stress / E\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Plastic stress using power law: σ = σ_y + K * ε_p^n\n    plastic_stress = yield_stress + K * np.power(plastic_strain, n)\n    \n    # Smooth transition using a smoothstep function (more physically accurate than sigmoid)\n    # Smoothstep: 3x² - ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.914989343844354,
+  "evaluate_time_seconds": 0.06642818450927734,
+  "usage": {
+    "prompt_tokens": 647,
+    "completion_tokens": 512,
+    "total_tokens": 1159,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 7
+  }
+}

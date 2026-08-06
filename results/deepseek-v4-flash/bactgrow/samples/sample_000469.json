@@ -1,0 +1,22 @@
+{
+  "sample_order": 469,
+  "round": 118,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with density-dependent effects\"\"\"\n    \n    # Monod term for substrate limitation\n    monod = s / (params[1] + s)\n    \n    # Gaussian temperature factor\n    temp_factor = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # Gaussian pH factor\n    ph_factor = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Density-dependent factor (logistic growth inhibition)\n    # As population density increases, growth rate decreases\n    K = params[6]  # carrying capacity\n    density_factor = np.maximum(0, 1 - b/K)\n    \n    # Combine all factors\n    growth_rate = params[0] * monod * temp_factor * ph_factor * density_factor\n    \n    return growth_rate",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nThe classic model for bacterial growth is the Monod equation, which relates growth rate to substrate concentration. However, temperature and pH also affect growth, typically following bell-shaped curves with optima.\n\nThe current equations (v0, v1, v2) already capture the key physics:\n- Monod kinetics for substrate limitation\n- Gaussian temperature factor (optimal temperature)\n- Gaussian pH factor (optimal pH)\n\nHowever, I notice that population density (b) isn't used. In real systems, growth rate often depends on population density through logistic growth or other density-dependent effects. Let me improve this by incorporating population density.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with density-dependent effects\"\"\"\n    \n    # Monod term for substrate limitation\n    monod = s / (params[1] + s)\n    \n    # Gaussian temperature factor\n    temp_factor = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # Gaussian pH factor\n    ph_factor = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Density-dependent factor (logistic growth inhibition)\n    # As population density increases, growth rate decreases\n    K = params[6]  # carrying capacity\n    density_factor = np.maximum(0, 1 - b/K)\n    \n    # Combine all factors\n    growth_rate = params[0] * monod * temp_factor * ph_factor * density_factor\n    \n    return growth_rate\n```\n\nThis improved version:\n1. **Monod kinetics** (params[0], params[1]): Captures substrate-limited growth\n2. **Temperature Gaussian** (params[2], params[3]): Models optimal temperature with spread\n3. **pH Gaussian** (params[4], params[5]): Models optimal pH with spread\n4. **Density-dependent factor** (params[6]): Adds logistic growth inhibition - when bacterial density approaches carrying capacity K, growth slows down\n\nThe density factor `max(0, 1 - b/K",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.932505847420543,
+  "evaluate_time_seconds": 0.0736398696899414,
+  "usage": {
+    "prompt_tokens": 618,
+    "completion_tokens": 512,
+    "total_tokens": 1130,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 106
+  }
+}

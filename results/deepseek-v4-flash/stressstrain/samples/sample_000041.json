@@ -1,0 +1,22 @@
+{
+  "sample_order": 41,
+  "round": 11,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` considering:\n    - Temperature-dependent elastic modulus\n    - Transition from elastic to plastic behavior\n    - Power-law hardening in plastic region\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus\n    E = params[0] * (1 - params[1] * temp)  # E decreases with temperature\n    \n    # Yield stress (temperature-dependent)\n    yield_stress = params[2] * (1 - params[3] * temp)\n    \n    # Strain hardening exponent (temperature-dependent)\n    n = params[4] * (1 + params[5] * temp)  # hardening decreases with temperature\n    \n    # Elastic strain limit\n    elastic_limit = yield_stress / E\n    \n    # Calculate stress using piecewise function\n    stress = np.where(\n        strain <= elastic_limit,\n        E * strain,  # Elastic region (Hooke's law)\n        yield_stress * (strain / elastic_limit) ** n  # Plastic region (power-law hardening)\n    )\n    \n    # Add thermal stress contribution (if constrained)\n    thermal_stress = params[6] * temp * (strain > 0)\n    \n    return stress + thermal_stress",
+  "raw_response": "I'll approach this systematically, considering the physics of aluminum rod deformation under stress and temperature.\n\n**Physical Analysis:**\n1. **Elastic region**: Follows Hooke's law: σ = E·ε, where E is Young's modulus (temperature-dependent)\n2. **Plastic region**: Shows nonlinear behavior, often modeled with power-law hardening\n3. **Temperature effects**: Modulus decreases with temperature, and thermal expansion causes additional strain\n\n**Key relationships:**\n- E(T) decreases with temperature: E = E₀ - α·T\n- Elastic limit decreases with temperature\n- Plastic behavior: σ = K·ε^n (power law hardening)\n\nHere's my improved equation:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` considering:\n    - Temperature-dependent elastic modulus\n    - Transition from elastic to plastic behavior\n    - Power-law hardening in plastic region\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus\n    E = params[0] * (1 - params[1] * temp)  # E decreases with temperature\n    \n    # Yield stress (temperature-dependent)\n    yield_stress = params[2] * (1 - params[3] * temp)\n    \n    # Strain hardening exponent (temperature-dependent)\n    n = params[4] * (1 + params[5] * temp)  # hardening decreases with temperature\n    \n    # Elastic strain limit\n    elastic_limit = yield_stress / E\n    \n    # Calculate stress using piecewise function\n    stress = np.where(\n        strain <= elastic_limit,\n        E * strain,  # Elastic region (Hooke's law)\n        yield_stress * (strain / elastic_limit) ** n  # Plastic region (power-law hardening)\n    )\n    \n    # Add thermal stress contribution (if constrained)\n    thermal_stress = params[6] * temp * (strain > 0)\n    \n    return stress + thermal_stress\n```",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.340189756359905,
+  "evaluate_time_seconds": 0.07427358627319336,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 425,
+    "total_tokens": 679,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

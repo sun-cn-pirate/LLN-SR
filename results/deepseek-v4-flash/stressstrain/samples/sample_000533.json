@@ -1,0 +1,22 @@
+{
+  "sample_order": 533,
+  "round": 134,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature-dependent elastic modulus (decreases with temperature)\n    # E(T) = E0 * (1 - α*T) where α is thermal softening coefficient\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent strength coefficient for plastic region\n    # K(T) = K0 * (1 + β*T) where β accounts for thermal effects on hardening\n    K = params[2] * (1 + params[3] * temp)\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[4] * (1 - params[5] * temp)\n    \n    # Yield stress (temperature dependent)\n    sigma_y = params[6] * (1 - params[7] * temp)\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening, offset by yield strain)\n    # Using Ramberg-Osgood type formulation\n    plastic_stress = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using a smoothstep function for better continuity\n    # The transition parameter controls the sharpness of the yield point\n    x = (strain - epsilon_y) / (params[8] * epsilon_y)\n    transition = np.where(x <= 0, 0, np.where(x >= 1, 1, 3*x**2 - 2*x**3))\n    \n    # Combined stress with smooth blending\n    stress = elastic",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that accounts for both elastic and plastic deformation regions, with temperature dependence.\n\nThe key physical relationships are:\n1. **Elastic region**: Follows Hooke's law (σ = E·ε) where E is the elastic modulus\n2. **Plastic region**: Follows power-law hardening (σ = K·ε^n)\n3. **Temperature effects**: Material properties change with temperature\n4. **Transition**: There's a smooth transition between elastic and plastic regions\n\nLet me analyze and improve the equation structure:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature-dependent elastic modulus (decreases with temperature)\n    # E(T) = E0 * (1 - α*T) where α is thermal softening coefficient\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent strength coefficient for plastic region\n    # K(T) = K0 * (1 + β*T) where β accounts for thermal effects on hardening\n    K = params[2] * (1 + params[3] * temp)\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[4] * (1 - params[5] * temp)\n    \n    # Yield stress (temperature dependent)\n    sigma_y = params[6] * (1 - params[7] * temp)\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening, offset by yield strain)\n    # Using Ramberg-Osgood type formulation\n    plastic_stress = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using a smoothstep function for better continuity\n    # The transition parameter controls the sharpness of the yield point\n    x = (strain - epsilon_y) / (params[8] * epsilon_y)\n    transition = np.where(x <= 0, 0, np.where(x >= 1, 1, 3*x**2 - 2*x**3))\n    \n    # Combined stress with smooth blending\n    stress = elastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'elastic' is not defined",
+  "sample_time_seconds": 5.361454212106764,
+  "evaluate_time_seconds": 0.06887626647949219,
+  "usage": {
+    "prompt_tokens": 857,
+    "completion_tokens": 512,
+    "total_tokens": 1369,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 89
+  }
+}

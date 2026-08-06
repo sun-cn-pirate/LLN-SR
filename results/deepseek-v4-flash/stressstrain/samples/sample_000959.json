@@ -1,0 +1,22 @@
+{
+  "sample_order": 959,
+  "round": 240,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress\n    - Power-law hardening in plastic region\n    - Smooth transition using hyperbolic tangent\n    - Physical constraints on parameters\n    \"\"\"\n    \n    # Ensure parameters are positive where needed\n    E0 = np.abs(params[0])  # Young's modulus at reference temperature\n    alpha_E = np.abs(params[1])  # Temperature coefficient for E\n    sigma_y0 = np.abs(params[2])  # Yield stress at reference temperature\n    alpha_y = np.abs(params[3])  # Temperature coefficient for yield stress\n    K0 = np.abs(params[4])  # Hardening coefficient\n    alpha_K = np.abs(params[5])  # Temperature coefficient for K\n    n = np.abs(params[6]) + 0.5  # Hardening exponent (must be > 0.5 for metals)\n    epsilon_0 = params[7]  # Strain at yield point (reference)\n    sharpness = np.abs(params[8]) + 1.0  # Transition sharpness\n    \n    # Temperature-dependent properties (linear decrease with temperature)\n    E = E0 * (1 - alpha_E * temp)\n    sigma_y = sigma_y0 * (1 - alpha_y * temp)\n    K = K0 * (1 - alpha_K * temp)\n    \n    # Ensure properties stay positive\n    E = np.maximum(E, E0 * 0.1)  # Minimum 10% of reference\n    sigma_y = np.maximum(sigma_y, sigma_y0 * 0.1)",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that has both elastic and plastic regions, with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: Follows Hooke's law: σ = E(T) × ε, where E decreases with temperature\n2. **Plastic region**: Follows power-law hardening: σ = σ_y(T) + K(T) × ε^n\n3. **Temperature effects**: Both E and σ_y decrease with temperature\n\nThe key challenge is handling the transition between elastic and plastic regions smoothly. Let me create an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress\n    - Power-law hardening in plastic region\n    - Smooth transition using hyperbolic tangent\n    - Physical constraints on parameters\n    \"\"\"\n    \n    # Ensure parameters are positive where needed\n    E0 = np.abs(params[0])  # Young's modulus at reference temperature\n    alpha_E = np.abs(params[1])  # Temperature coefficient for E\n    sigma_y0 = np.abs(params[2])  # Yield stress at reference temperature\n    alpha_y = np.abs(params[3])  # Temperature coefficient for yield stress\n    K0 = np.abs(params[4])  # Hardening coefficient\n    alpha_K = np.abs(params[5])  # Temperature coefficient for K\n    n = np.abs(params[6]) + 0.5  # Hardening exponent (must be > 0.5 for metals)\n    epsilon_0 = params[7]  # Strain at yield point (reference)\n    sharpness = np.abs(params[8]) + 1.0  # Transition sharpness\n    \n    # Temperature-dependent properties (linear decrease with temperature)\n    E = E0 * (1 - alpha_E * temp)\n    sigma_y = sigma_y0 * (1 - alpha_y * temp)\n    K = K0 * (1 - alpha_K * temp)\n    \n    # Ensure properties stay positive\n    E = np.maximum(E, E0 * 0.1)  # Minimum 10% of reference\n    sigma_y = np.maximum(sigma_y, sigma_y0 * 0.1)\n    K = np.maximum(K, K0 * ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.138325571082532,
+  "evaluate_time_seconds": 0.06622934341430664,
+  "usage": {
+    "prompt_tokens": 624,
+    "completion_tokens": 512,
+    "total_tokens": 1136,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 112
+  }
+}

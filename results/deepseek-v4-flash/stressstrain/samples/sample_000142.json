@@ -1,0 +1,22 @@
+{
+  "sample_order": 142,
+  "round": 36,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminium rod with:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition\n    - Power law hardening in plastic region\n    \"\"\"\n    # Temperature-dependent Young's modulus (decreases with temperature)\n    # Aluminium typically: E(T) = E0 * (1 - α*T) where α ~ 0.0004/°C\n    E_T = params[0] * (1.0 - params[1] * np.maximum(temp, 0))\n    \n    # Yield stress (decreases with temperature)\n    sigma_y = params[2] * (1.0 - params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E_T\n    \n    # Elastic region\n    elastic_stress = E_T * strain\n    \n    # Plastic region with power law hardening\n    # Offset by yield strain to ensure continuity\n    plastic_stress = sigma_y + params[4] * (strain - epsilon_y)**params[5]\n    \n    # Smooth transition using sigmoid function\n    # The transition sharpness is controlled by params[6]\n    transition = 1.0 / (1.0 + np.exp(-params[6] * (strain - epsilon_y)))\n    \n    # Combine elastic and plastic responses\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminium rod under both elastic and plastic deformation with temperature effects. \n\nFor metals:\n- **Elastic region**: Linear relationship (Hooke's law): σ = E·ε, where E is temperature-dependent (decreases with temperature)\n- **Plastic region**: Nonlinear hardening behavior, often modeled with power law\n- **Transition**: Smooth transition between elastic and plastic regions\n\nHere's an improved version that captures these physical behaviors:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminium rod with:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition\n    - Power law hardening in plastic region\n    \"\"\"\n    # Temperature-dependent Young's modulus (decreases with temperature)\n    # Aluminium typically: E(T) = E0 * (1 - α*T) where α ~ 0.0004/°C\n    E_T = params[0] * (1.0 - params[1] * np.maximum(temp, 0))\n    \n    # Yield stress (decreases with temperature)\n    sigma_y = params[2] * (1.0 - params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E_T\n    \n    # Elastic region\n    elastic_stress = E_T * strain\n    \n    # Plastic region with power law hardening\n    # Offset by yield strain to ensure continuity\n    plastic_stress = sigma_y + params[4] * (strain - epsilon_y)**params[5]\n    \n    # Smooth transition using sigmoid function\n    # The transition sharpness is controlled by params[6]\n    transition = 1.0 / (1.0 + np.exp(-params[6] * (strain - epsilon_y)))\n    \n    # Combine elastic and plastic responses\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis model captures the key physical features:\n1. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n2. **Elastic-plastic transition**: Smooth transition via sigmoid function\n3. **Plastic hardening**: Power law relationship beyond yield point\n4. **Continuity**: Ensures smooth stress-strain curve at the transition point\n\nThe parameters control:\n- params",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.445528210140765,
+  "evaluate_time_seconds": 0.07201504707336426,
+  "usage": {
+    "prompt_tokens": 553,
+    "completion_tokens": 512,
+    "total_tokens": 1065,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 41
+  }
+}

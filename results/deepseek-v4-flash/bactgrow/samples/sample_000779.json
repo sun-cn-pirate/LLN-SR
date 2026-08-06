@@ -1,0 +1,22 @@
+{
+  "sample_order": 779,
+  "round": 195,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_sigma = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_sigma = params[5]    # pH sensitivity\n    K_density = params[6]   # Density inhibition constant\n    \n    # Monod kinetics for substrate limitation\n    # Prevents division by zero and handles negative substrate\n    s_clipped = np.maximum(s, 0)\n    substrate_term = s_clipped / (Ks + s_clipped + 1e-10)\n    \n    # Temperature effect - asymmetric bell curve (more realistic for bacteria)\n    # Using two parameters to capture different sensitivities above/below optimal\n    T_diff = temp - T_opt\n    T_sigma_effective = np.where(T_diff > 0, params[7], params[8])  # Different sigma for hot/cold\n    temp_effect = np.exp(-(T_diff ** 2) / (2 * T_sigma_effective ** 2))\n    \n    # pH effect - bell-shaped with optimal range\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff ** 2) / (2 * pH_sigma ** 2))",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe key physical relationships to consider:\n1. **Substrate concentration**: Monod kinetics (saturation curve)\n2. **Temperature**: Optimal temperature with decline on both sides (Gaussian/bell-shaped)\n3. **pH**: Optimal pH with decline on both sides (Gaussian/bell-shaped)\n4. **Population density**: Logistic inhibition (density-dependent effects)\n\nLet me improve upon the existing versions by incorporating more realistic biological relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_sigma = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_sigma = params[5]    # pH sensitivity\n    K_density = params[6]   # Density inhibition constant\n    \n    # Monod kinetics for substrate limitation\n    # Prevents division by zero and handles negative substrate\n    s_clipped = np.maximum(s, 0)\n    substrate_term = s_clipped / (Ks + s_clipped + 1e-10)\n    \n    # Temperature effect - asymmetric bell curve (more realistic for bacteria)\n    # Using two parameters to capture different sensitivities above/below optimal\n    T_diff = temp - T_opt\n    T_sigma_effective = np.where(T_diff > 0, params[7], params[8])  # Different sigma for hot/cold\n    temp_effect = np.exp(-(T_diff ** 2) / (2 * T_sigma_effective ** 2))\n    \n    # pH effect - bell-shaped with optimal range\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff ** 2) / (2 * pH_sigma ** 2))\n    \n    # Density-dependent inhibition (logistic type with carrying capacity)\n    # At high density, growth slows down\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.669606579001993,
+  "evaluate_time_seconds": 0.06975793838500977,
+  "usage": {
+    "prompt_tokens": 879,
+    "completion_tokens": 512,
+    "total_tokens": 1391,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 879
+  }
+}

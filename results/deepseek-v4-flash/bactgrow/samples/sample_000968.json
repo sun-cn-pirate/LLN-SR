@@ -1,0 +1,22 @@
+{
+  "sample_order": 968,
+  "round": 242,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating more realistic biological constraints\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Monod equation for substrate limitation\n    # params[0] = max specific growth rate (umax)\n    # params[1] = half-saturation constant (Ks)\n    # Add small epsilon to avoid division by zero\n    monod_term = params[0] * s / (params[1] + s + 1e-10)\n    \n    # Temperature effect: Cardinal temperature model with minimum, optimum, maximum\n    # params[2] = Tmin (minimum growth temperature)\n    # params[3] = Topt (optimal growth temperature) \n    # params[4] = Tmax (maximum growth temperature)\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - Tmax) * (temp[mask] - Tmin)**2) / \\\n                           ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask] - Topt) - \\\n                           (Topt - Tmax) * (Topt + Tmin - 2*temp[mask])))\n        temp_effect[mask] = np.maximum(temp_effect[mask], 0)  # Ensure non-negative",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on four environmental factors: population density, substrate concentration, temperature, and pH. \n\nThe key biological relationships are:\n1. **Substrate limitation**: Monod kinetics (saturating function)\n2. **Temperature**: Optimal around 37°C with decreasing growth at extremes\n3. **pH**: Optimal around 7 with decreasing growth at extremes\n4. **Population density**: Logistic growth limitation\n\nThe current equations look reasonable but can be improved by adding more realistic biological constraints:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating more realistic biological constraints\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Monod equation for substrate limitation\n    # params[0] = max specific growth rate (umax)\n    # params[1] = half-saturation constant (Ks)\n    # Add small epsilon to avoid division by zero\n    monod_term = params[0] * s / (params[1] + s + 1e-10)\n    \n    # Temperature effect: Cardinal temperature model with minimum, optimum, maximum\n    # params[2] = Tmin (minimum growth temperature)\n    # params[3] = Topt (optimal growth temperature) \n    # params[4] = Tmax (maximum growth temperature)\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - Tmax) * (temp[mask] - Tmin)**2) / \\\n                           ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask] - Topt) - \\\n                           (Topt - Tmax) * (Topt + Tmin - 2*temp[mask])))\n        temp_effect[mask] = np.maximum(temp_effect[mask], 0)  # Ensure non-negative\n    \n    # pH effect: Broader asymmetric curve\n    # params[5]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.291835414711386,
+  "evaluate_time_seconds": 0.07096695899963379,
+  "usage": {
+    "prompt_tokens": 882,
+    "completion_tokens": 512,
+    "total_tokens": 1394,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 370
+  }
+}

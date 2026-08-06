@@ -1,0 +1,22 @@
+{
+  "sample_order": 679,
+  "round": 170,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling of bacterial growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric (Ratkowsky model inspired)\n    # params[1] = optimal temperature, params[2] = lower temperature limit\n    temp_effect = np.where(\n        temp > params[1],\n        np.exp(-((temp - params[1])**2) / (2 * params[3]**2)),  # decay above optimal\n        np.exp(-((temp - params[1])**2) / (2 * params[2]**2))   # decay below optimal  \n    )\n    \n    # pH effect - bell-shaped with optimal pH\n    # params[4] = optimal pH, params[5] = pH tolerance\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Logistic growth term - carrying capacity effect\n    # params[6] = maximum specific growth rate\n    # params[7] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[7])\n    \n    # Combine all effects\n    growth_rate = params[6] * b * monod * temp_effect * ph_effect * logistic\n    \n    # Ensure non-negative growth\n    return np.maximum(0, growth_rate)",
+  "raw_response": "Looking at this bacterial growth rate problem, I need to consider the key biological relationships:\n\n1. **Monod kinetics** for substrate limitation\n2. **Temperature dependence** - typically asymmetric (bacteria grow better above optimal than below)\n3. **pH dependence** - typically bell-shaped with optimal pH\n4. **Biomass dependence** - growth rate increases with population density (but with carrying capacity)\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling of bacterial growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric (Ratkowsky model inspired)\n    # params[1] = optimal temperature, params[2] = lower temperature limit\n    temp_effect = np.where(\n        temp > params[1],\n        np.exp(-((temp - params[1])**2) / (2 * params[3]**2)),  # decay above optimal\n        np.exp(-((temp - params[1])**2) / (2 * params[2]**2))   # decay below optimal  \n    )\n    \n    # pH effect - bell-shaped with optimal pH\n    # params[4] = optimal pH, params[5] = pH tolerance\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Logistic growth term - carrying capacity effect\n    # params[6] = maximum specific growth rate\n    # params[7] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[7])\n    \n    # Combine all effects\n    growth_rate = params[6] * b * monod * temp_effect * ph_effect * logistic\n    \n    # Ensure non-negative growth\n    return np.maximum(0, growth_rate)\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.770046358928084,
+  "evaluate_time_seconds": 0.07719731330871582,
+  "usage": {
+    "prompt_tokens": 686,
+    "completion_tokens": 457,
+    "total_tokens": 1143,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 302
+  }
+}

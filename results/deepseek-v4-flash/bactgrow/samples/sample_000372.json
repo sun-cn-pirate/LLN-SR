@@ -1,0 +1,22 @@
+{
+  "sample_order": 372,
+  "round": 93,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Unpack parameters with safety defaults\n    mu_max = max(params[0], 0.001)      # Maximum specific growth rate (must be positive)\n    Ks = max(params[1], 0.0001)          # Half-saturation constant for substrate\n    Kb = max(params[2], 0.001)           # Carrying capacity for density\n    T_opt = params[3]                     # Optimal temperature\n    T_width = max(params[4], 0.5)         # Temperature tolerance (must be positive)\n    pH_opt = params[5]                    # Optimal pH\n    pH_width = max(params[6], 0.1)        # pH tolerance (must be positive)\n    \n    # Substrate limitation using Monod kinetics (avoid division by zero)\n    eps = 1e-10\n    substrate_term = s / (Ks + s + eps)\n    \n    # Density dependence using logistic growth (ensure positive)\n    density_term = np.maximum(1 - b / (Kb + eps), 0)\n    \n    # Temperature effect using a smooth bell-shaped curve\n    temp_diff = (temp - T_opt) / T_width\n    temp_effect = np.exp(-0.5 * temp_diff**2)\n    \n    # pH effect using a smooth bell-shaped curve\n    ph_diff = (pH - pH_opt) / pH_width\n    ph_effect = np.exp(-0.5 * ph_diff**2)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n- Population density (b) - logistic growth\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - optimal temperature curve\n- pH level - optimal pH curve\n\nThe standard model for bacterial growth combines these factors multiplicatively:\n\n**growth_rate = μ_max × (substrate limitation) × (density inhibition) × (temperature effect) × (pH effect)**\n\nKey improvements for v2:\n1. Better handling of edge cases (avoid division by zero)\n2. More realistic parameter bounds\n3. Smooth transitions between states\n4. Consideration of multiple substrate effects\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Unpack parameters with safety defaults\n    mu_max = max(params[0], 0.001)      # Maximum specific growth rate (must be positive)\n    Ks = max(params[1], 0.0001)          # Half-saturation constant for substrate\n    Kb = max(params[2], 0.001)           # Carrying capacity for density\n    T_opt = params[3]                     # Optimal temperature\n    T_width = max(params[4], 0.5)         # Temperature tolerance (must be positive)\n    pH_opt = params[5]                    # Optimal pH\n    pH_width = max(params[6], 0.1)        # pH tolerance (must be positive)\n    \n    # Substrate limitation using Monod kinetics (avoid division by zero)\n    eps = 1e-10\n    substrate_term = s / (Ks + s + eps)\n    \n    # Density dependence using logistic growth (ensure positive)\n    density_term = np.maximum(1 - b / (Kb + eps), 0)\n    \n    # Temperature effect using a smooth bell-shaped curve\n    temp_diff = (temp - T_opt) / T_width\n    temp_effect = np.exp(-0.5 * temp_diff**2)\n    \n    # pH effect using a smooth bell-shaped curve\n    ph_diff = (pH - pH_opt) / pH_width\n    ph_effect = np.exp(-0.5 * ph_diff**2)\n    \n    # Combine all",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.353472469840199,
+  "evaluate_time_seconds": 0.06680083274841309,
+  "usage": {
+    "prompt_tokens": 977,
+    "completion_tokens": 512,
+    "total_tokens": 1489,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 977
+  }
+}

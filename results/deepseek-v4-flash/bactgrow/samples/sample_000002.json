@@ -1,0 +1,22 @@
+{
+  "sample_order": 2,
+  "round": 1,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\" \n    Bacterial growth rate with Monod kinetics for substrate,\n    and temperature/pH inhibition factors.\n    \"\"\"\n    # Monod term for substrate limitation\n    monod = s / (params[1] + s)\n    \n    # Temperature effect (cardinal model: grows between min and max temps)\n    temp_effect = np.maximum(0, (temp - params[2]) * (params[3] - temp))\n    \n    # pH effect (grows between min and max pH)\n    ph_effect = np.maximum(0, (pH - params[4]) * (params[5] - pH))\n    \n    # Combined growth rate proportional to biomass\n    return params[0] * monod * temp_effect * ph_effect * b",
+  "raw_response": "We need to model bacterial growth rate, which typically follows Monod kinetics for substrate limitation, combined with temperature and pH effects. A common model is:\n\ngrowth = μmax * (s / (Ks + s)) * f(temp) * g(pH) * b\n\nWhere:\n- μmax is the maximum specific growth rate\n- Ks is the half-saturation constant for substrate\n- Temperature typically follows an Arrhenius-type or cardinal temperature model\n- pH follows a cardinal pH model\n\nA flexible form would be:\n\ngrowth = params[0] * (s / (params[1] + s)) * (temp - params[2]) * (params[3] - temp) * (pH - params[4]) * (params[5] - pH) * b / (some normalization)\n\nBut to keep it simpler and still capture the key behaviors:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" \n    Bacterial growth rate with Monod kinetics for substrate,\n    and temperature/pH inhibition factors.\n    \"\"\"\n    # Monod term for substrate limitation\n    monod = s / (params[1] + s)\n    \n    # Temperature effect (cardinal model: grows between min and max temps)\n    temp_effect = np.maximum(0, (temp - params[2]) * (params[3] - temp))\n    \n    # pH effect (grows between min and max pH)\n    ph_effect = np.maximum(0, (pH - params[4]) * (params[5] - pH))\n    \n    # Combined growth rate proportional to biomass\n    return params[0] * monod * temp_effect * ph_effect * b\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.119730438105762,
+  "evaluate_time_seconds": 0.07492494583129883,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 383,
+    "total_tokens": 711,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 328
+  }
+}

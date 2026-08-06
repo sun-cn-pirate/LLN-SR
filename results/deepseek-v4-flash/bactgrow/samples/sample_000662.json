@@ -1,0 +1,22 @@
+{
+  "sample_order": 662,
+  "round": 166,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved model for E. coli growth rate incorporating:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate limitation\n    - Temperature optimum with Gaussian decline\n    - pH optimum with Gaussian decline\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [mu_max, K_s, T_opt, sigma_T, pH_opt, sigma_pH, K_carry]\n    \"\"\"\n    # Unpack parameters\n    mu_max, K_s, T_opt, sigma_T, pH_opt, sigma_pH, K_carry = params\n    \n    # Monod term for substrate (0 to 1)\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian, 0 to 1)\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that models E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nLet me analyze the physical relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - grows when density is low, decreases as it approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics (Michaelis-Menten type) - growth increases with substrate but saturates\n3. **Temperature (temp)**: E. coli has optimal growth around 37°C with decline at both low and high temperatures (Gaussian-like)\n4. **pH**: E. coli grows best near neutral pH (~7) with decline at extremes (Gaussian-like)\n\nThe existing equations have some issues:\n- They multiply by `b` which would give growth rate proportional to population, but we want specific growth rate (per capita)\n- The logistic term `(1 - b/params[6])` can become negative if b > params[6]\n\nLet me create an improved version that better captures the biology:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved model for E. coli growth rate incorporating:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate limitation\n    - Temperature optimum with Gaussian decline\n    - pH optimum with Gaussian decline\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [mu_max, K_s, T_opt, sigma_T, pH_opt, sigma_pH, K_carry]\n    \"\"\"\n    # Unpack parameters\n    mu_max, K_s, T_opt, sigma_T, pH_opt, sigma_pH, K_carry = params\n    \n    # Monod term for substrate (0 to 1)\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian, 0 to 1)\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH effect (Gaussian, 0 to 1)\n    pH_effect = np.exp(-((pH - pH_opt)**2) / (2 * sigma",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: too many values to unpack (expected 7)",
+  "sample_time_seconds": 5.090712263248861,
+  "evaluate_time_seconds": 0.06931161880493164,
+  "usage": {
+    "prompt_tokens": 854,
+    "completion_tokens": 512,
+    "total_tokens": 1366,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 342
+  }
+}

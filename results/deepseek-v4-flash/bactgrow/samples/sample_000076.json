@@ -1,0 +1,22 @@
+{
+  "sample_order": 76,
+  "round": 19,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating population density effects via logistic growth.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_b = params[6]         # Carrying capacity for population density\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian-like)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian-like)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population density effect (logistic growth - decreases as density increases)\n    density_effect = np.maximum(0, 1 - b / K_b)\n    \n    # Combine all effects\n    return mu_max * monod_term * temp_effect * ph_effect * density_effect",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe current equations use Monod kinetics for substrate limitation and Gaussian functions for temperature and pH effects, but they don't incorporate population density effects.\n\nFor bacterial growth, I should consider:\n1. **Substrate limitation**: Monod kinetics (already present)\n2. **Temperature effects**: Gaussian or cardinal temperature model\n3. **pH effects**: Gaussian or cardinal pH model  \n4. **Population density effects**: Logistic growth or crowding effects\n\nLet me create an improved version that incorporates population density effects:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating population density effects via logistic growth.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_b = params[6]         # Carrying capacity for population density\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian-like)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian-like)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population density effect (logistic growth - decreases as density increases)\n    density_effect = np.maximum(0, 1 - b / K_b)\n    \n    # Combine all effects\n    return mu_max * monod_term * temp_effect * ph_effect * density_effect\n```\n\nThis improved version adds:\n- **Density effect**: Uses logistic growth model where growth rate decreases as population density approaches carrying capacity (K_b)\n- **All effects multiplicative**: Each environmental factor independently affects growth rate\n-",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.673651481978595,
+  "evaluate_time_seconds": 0.07457256317138672,
+  "usage": {
+    "prompt_tokens": 850,
+    "completion_tokens": 512,
+    "total_tokens": 1362,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 338
+  }
+}

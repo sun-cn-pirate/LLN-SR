@@ -1,0 +1,22 @@
+{
+  "sample_order": 175,
+  "round": 44,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Complete model combining Monod kinetics, logistic growth, and environmental optima.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    Kb = params[2]          # Carrying capacity (density inhibition)\n    T_opt = params[3]       # Optimal temperature\n    T_width = params[4]     # Temperature tolerance width\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH tolerance width\n    \n    # Monod kinetics for substrate (avoid division by zero)\n    eps = 1e-10\n    substrate_term = s / (Ks + s + eps)\n    \n    # Logistic growth with density dependence\n    density_term = np.maximum(0, 1 - b / (Kb + eps))\n    \n    # Temperature effect using Gaussian profile\n    temp_diff = (temp - T_opt) / T_width\n    temp_effect = np.exp(-temp_diff**2)\n    \n    # pH effect using Gaussian profile  \n    ph_diff = (pH - pH_opt) / pH_width\n    ph_effect = np.exp(-ph_diff**2)\n    \n    # Combine all terms multiplicatively\n    growth_rate = mu_max * substrate_term * density_term * temp_effect * ph_effect",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents bacterial growth rate based on biological principles. The key factors are:\n\n1. **Population density (b)** - Growth typically follows logistic dynamics where growth decreases as population approaches carrying capacity\n2. **Substrate concentration (s)** - Monod kinetics describe how growth rate depends on substrate\n3. **Temperature (temp)** - Microorganisms have optimal temperature ranges\n4. **pH level (pH)** - Microorganisms also have optimal pH ranges\n\nThe most biologically accurate model combines:\n- **Monod kinetics** for substrate dependence: μ(s) = μ_max * s/(Ks + s)\n- **Logistic growth** for density dependence: (1 - b/K)\n- **Gaussian-like temperature and pH optima** curves\n\nHere's my implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Complete model combining Monod kinetics, logistic growth, and environmental optima.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    Kb = params[2]          # Carrying capacity (density inhibition)\n    T_opt = params[3]       # Optimal temperature\n    T_width = params[4]     # Temperature tolerance width\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH tolerance width\n    \n    # Monod kinetics for substrate (avoid division by zero)\n    eps = 1e-10\n    substrate_term = s / (Ks + s + eps)\n    \n    # Logistic growth with density dependence\n    density_term = np.maximum(0, 1 - b / (Kb + eps))\n    \n    # Temperature effect using Gaussian profile\n    temp_diff = (temp - T_opt) / T_width\n    temp_effect = np.exp(-temp_diff**2)\n    \n    # pH effect using Gaussian profile  \n    ph_diff = (pH - pH_opt) / pH_width\n    ph_effect = np.exp(-ph_diff**2)\n    \n    # Combine all terms multiplicatively\n    growth_rate = mu_max * substrate_term * density_term * temp_effect * ph_effect\n    \n    # Ensure non",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.408311287872493,
+  "evaluate_time_seconds": 0.1148214340209961,
+  "usage": {
+    "prompt_tokens": 724,
+    "completion_tokens": 512,
+    "total_tokens": 1236,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 84
+  }
+}

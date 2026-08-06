@@ -1,0 +1,22 @@
+{
+  "sample_order": 23,
+  "round": 6,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model incorporating:\n    - Monod kinetics for substrate limitation\n    - Temperature dependency with optimal temperature\n    - pH inhibition model\n    - Logistic growth limitation with population density\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, K_capacity]\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    mu_substrate = s / (params[1] + s)\n    \n    # Temperature effect (Gaussian-like with optimal temperature)\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect (Gaussian-like with optimal pH)\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Population density limitation (logistic growth)\n    density_effect = 1 - b/params[6]\n    density_effect = np.maximum(density_effect, 0)  # Ensure non-negative\n    \n    # Combine all effects\n    growth_rate = params[0] * mu_substrate * temp_effect * ph_effect * density_effect\n    \n    return growth_rate",
+  "raw_response": "I need to find a mathematical function that models bacterial growth rate, considering the physical relationships between the variables.\n\nFrom microbiology knowledge:\n- Bacterial growth typically follows Monod kinetics: μ = μmax * s/(Ks + s), where s is substrate concentration\n- Temperature affects growth via Arrhenius-type relationships (often with optimal temperature)\n- pH has an optimal range with inhibition at extremes\n- Population density can have logistic or inhibitory effects\n\nLet me create a more physically meaningful model:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model incorporating:\n    - Monod kinetics for substrate limitation\n    - Temperature dependency with optimal temperature\n    - pH inhibition model\n    - Logistic growth limitation with population density\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, K_capacity]\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    mu_substrate = s / (params[1] + s)\n    \n    # Temperature effect (Gaussian-like with optimal temperature)\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect (Gaussian-like with optimal pH)\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Population density limitation (logistic growth)\n    density_effect = 1 - b/params[6]\n    density_effect = np.maximum(density_effect, 0)  # Ensure non-negative\n    \n    # Combine all effects\n    growth_rate = params[0] * mu_substrate * temp_effect * ph_effect * density_effect\n    \n    return growth_rate\n```\n\nThis model captures:\n1. **Substrate limitation** via Monod kinetics (s/(Ks + s))\n2. **Temperature optimum** with Gaussian decay from optimal temperature\n3. **pH optimum** with Gaussian decay from optimal pH\n4. **Population density** as a limiting factor (logistic growth term)\n\nThe parameters would be:\n- params[0]: maximum growth rate (μmax)\n- params[1]:",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.413499231915921,
+  "evaluate_time_seconds": 0.07531523704528809,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

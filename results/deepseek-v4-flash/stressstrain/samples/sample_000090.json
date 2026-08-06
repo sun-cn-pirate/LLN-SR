@@ -1,0 +1,22 @@
+{
+  "sample_order": 90,
+  "round": 23,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physics-based model incorporating:\n    - Hooke's law for elastic region with temperature-dependent modulus\n    - Power-law strain hardening for plastic region\n    - Temperature softening effects\n    - Smooth elastic-plastic transition\n    \n    Physical parameters:\n    params[0]: E_0 - Young's modulus at 0°C (reference temperature)\n    params[1]: α_E - Temperature coefficient for modulus\n    params[2]: K - Strength coefficient\n    params[3]: n - Strain hardening exponent\n    params[4]: σ_y - Yield stress at reference temperature\n    params[5]: α_y - Temperature softening coefficient for yield\n    params[6]: m - Transition sharpness parameter\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[4] * (1 - params[5] * temp)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # σ_plastic = σ_y + K·(ε - ε_y)ⁿ  (offset by yield point)\n    plastic_stress = sigma_y + params[2] * np.power(np.maximum(strain - epsilon_y, 0), params[3])",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature effects. Let me analyze the physics:\n\n1. **Elastic region**: Follows Hooke's law: σ = E·ε, where E (Young's modulus) decreases with temperature\n2. **Plastic region**: Shows strain hardening behavior, typically modeled with power-law: σ = K·εⁿ\n3. **Temperature effects**: \n   - Reduces elastic modulus\n   - Softens material (reduces yield strength)\n   - Affects strain hardening\n\nLet me create a comprehensive model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physics-based model incorporating:\n    - Hooke's law for elastic region with temperature-dependent modulus\n    - Power-law strain hardening for plastic region\n    - Temperature softening effects\n    - Smooth elastic-plastic transition\n    \n    Physical parameters:\n    params[0]: E_0 - Young's modulus at 0°C (reference temperature)\n    params[1]: α_E - Temperature coefficient for modulus\n    params[2]: K - Strength coefficient\n    params[3]: n - Strain hardening exponent\n    params[4]: σ_y - Yield stress at reference temperature\n    params[5]: α_y - Temperature softening coefficient for yield\n    params[6]: m - Transition sharpness parameter\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[4] * (1 - params[5] * temp)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # σ_plastic = σ_y + K·(ε - ε_y)ⁿ  (offset by yield point)\n    plastic_stress = sigma_y + params[2] * np.power(np.maximum(strain - epsilon_y, 0), params[3])\n    \n    # Smooth transition using sigmoid function\n    # Sharpness controlled by params[6]\n    transition = 1 / (1 + np.exp(-params[6] * (strain - epsilon",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.97760087903589,
+  "evaluate_time_seconds": 0.07060432434082031,
+  "usage": {
+    "prompt_tokens": 921,
+    "completion_tokens": 512,
+    "total_tokens": 1433,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 793
+  }
+}

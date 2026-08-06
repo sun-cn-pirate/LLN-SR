@@ -1,0 +1,22 @@
+{
+  "sample_order": 28,
+  "round": 7,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K = params[6]\n    \n    # Monod substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature and pH optima (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Logistic density dependence\n    density_term = np.maximum(0, 1 - b / K)  # avoid negative growth\n    \n    return mu_max * substrate_term * temp_term * pH_term * density_term",
+  "raw_response": "We need a biologically plausible growth rate model. E. coli growth typically follows Monod kinetics for substrate limitation, with temperature and pH effects often modeled as Gaussian-like optima.\n\nA reasonable structure:\n- Monod term: `s / (Ks + s)`\n- Temperature inhibition: `exp(-((temp - T_opt) / sigma_T)^2)`\n- pH inhibition: `exp(-((pH - pH_opt) / sigma_pH)^2)`\n- Population density could modulate via logistic term `(1 - b/K)`\n\nWe'll combine these:\n\n```python\ndef equation_v1(b, s, temp, pH, params):\n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K = params[6]\n    \n    # Monod substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature and pH optima (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Logistic density dependence\n    density_term = np.maximum(0, 1 - b / K)  # avoid negative growth\n    \n    return mu_max * substrate_term * temp_term * pH_term * density_term\n```\n\nThis captures:\n- Growth increases with substrate but saturates (Monod).\n- Optimal temperature and pH with decline away from optima.\n- Density-dependent inhibition at high population.",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.319760765880346,
+  "evaluate_time_seconds": 0.07390761375427246,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 364,
+    "total_tokens": 692,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

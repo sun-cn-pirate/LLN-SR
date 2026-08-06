@@ -1,0 +1,22 @@
+{
+  "sample_order": 868,
+  "round": 217,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε where E decreases with temperature\n    - Plastic region: σ = K(T)·ε^n with power-law hardening\n    - Smooth transition using exponential weighting\n    - Temperature effects on both modulus and strength\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    # E(T) = E₀(1 - α·T) where α is thermal coefficient\n    E = params[0] * (1 - params[1] * temp)\n    E = np.maximum(E, params[8])  # Minimum modulus\n    \n    # Temperature-dependent strength coefficient for plastic region\n    # K(T) = K₀(1 - β·T) where β is thermal softening coefficient\n    K = params[2] * (1 - params[3] * temp)\n    K = np.maximum(K, params[9])  # Minimum strength\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[4] * (1 - params[5] * temp)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = params[6] * (1 - params[7] * temp)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening, offset by yield strain)\n    strain_plastic",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence.\n\nThe physics tells us:\n- **Elastic region**: Stress follows Hooke's law: σ = E·ε, where E (Young's modulus) decreases with temperature\n- **Plastic region**: Stress follows power-law hardening: σ = K·εⁿ, where K is strength coefficient and n is strain hardening exponent\n- **Temperature effects**: Both E and K are temperature-dependent\n\nKey improvements for `equation_v2`:\n1. Use physically accurate temperature dependence (E typically decreases linearly, K also decreases with temperature)\n2. Better yield point definition\n3. Smoother transition between regions\n4. Consider that aluminum shows elastic-perfectly plastic behavior at high temperatures\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε where E decreases with temperature\n    - Plastic region: σ = K(T)·ε^n with power-law hardening\n    - Smooth transition using exponential weighting\n    - Temperature effects on both modulus and strength\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    # E(T) = E₀(1 - α·T) where α is thermal coefficient\n    E = params[0] * (1 - params[1] * temp)\n    E = np.maximum(E, params[8])  # Minimum modulus\n    \n    # Temperature-dependent strength coefficient for plastic region\n    # K(T) = K₀(1 - β·T) where β is thermal softening coefficient\n    K = params[2] * (1 - params[3] * temp)\n    K = np.maximum(K, params[9])  # Minimum strength\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[4] * (1 - params[5] * temp)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = params[6] * (1 - params[7] * temp)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening, offset by yield strain)\n    strain_plastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'strain_plastic' is not defined",
+  "sample_time_seconds": 5.141725441906601,
+  "evaluate_time_seconds": 0.0687096118927002,
+  "usage": {
+    "prompt_tokens": 584,
+    "completion_tokens": 512,
+    "total_tokens": 1096,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 72
+  }
+}

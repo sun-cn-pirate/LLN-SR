@@ -1,0 +1,22 @@
+{
+  "sample_order": 227,
+  "round": 57,
+  "island_id": 2,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # params: [k1, k2, k3, k4, k5, A, omega, phi, C, unused]\n    k1 = params[0]  # linear stiffness\n    k2 = params[1]  # linear damping\n    k3 = params[2]  # cubic stiffness (nonlinearity)\n    k4 = params[3]  # cubic damping\n    k5 = params[4]  # cross term\n    A = params[5]   # driving amplitude\n    omega = params[6]  # driving frequency\n    phi = params[7]  # phase\n    C = params[8]   # constant offset\n    \n    dv = -k1*x - k2*v - k3*x**3 - k4*v**3 - k5*x**2*v + A*np.cos(omega*t + phi) + C\n    return dv",
+  "raw_response": "We need to model a damped nonlinear oscillator with a driving force. The general form is:\n\na = -(ω₀²)x - βv - γx³ + F₀cos(ωt)  (or similar nonlinear terms)\n\nSince we don't know the exact form of nonlinearity, let's include polynomial terms in x and v, plus sinusoidal driving force terms:\n\na = -k₁x - k₂v - k₃x³ - k₄v³ - k₅x²v + A·cos(ωt) + B·sin(ωt) + C\n\nLet's implement this with parameters:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # params: [k1, k2, k3, k4, k5, A, omega, phi, C, unused]\n    k1 = params[0]  # linear stiffness\n    k2 = params[1]  # linear damping\n    k3 = params[2]  # cubic stiffness (nonlinearity)\n    k4 = params[3]  # cubic damping\n    k5 = params[4]  # cross term\n    A = params[5]   # driving amplitude\n    omega = params[6]  # driving frequency\n    phi = params[7]  # phase\n    C = params[8]   # constant offset\n    \n    dv = -k1*x - k2*v - k3*x**3 - k4*v**3 - k5*x**2*v + A*np.cos(omega*t + phi) + C\n    return dv\n```\n\nThis captures:\n- Linear restoring force (-k₁x)\n- Linear damping (-k₂v)\n- Cubic nonlinearity in position (Duffing-like term)\n- Cubic nonlinearity in velocity\n- Cross-coupling term\n- Sinusoidal driving force with adjustable frequency and phase\n- Constant offset\n\nThe physics is: acceleration = net force/mass, with restoring, damping, nonlinear, and driving terms.",
+  "score": -0.02888986097515239,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.689880583900958,
+  "evaluate_time_seconds": 0.8359136581420898,
+  "usage": {
+    "prompt_tokens": 376,
+    "completion_tokens": 459,
+    "total_tokens": 835,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 120
+  }
+}

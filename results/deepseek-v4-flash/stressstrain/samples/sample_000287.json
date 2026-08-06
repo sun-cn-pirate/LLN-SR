@@ -1,0 +1,22 @@
+{
+  "sample_order": 287,
+  "round": 72,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with elastic-plastic behavior.\n    \n    Physical model:\n    - Elastic region: stress = E(T) * strain, where E decreases with temperature\n    - Plastic region: stress follows power-law hardening with temperature effects\n    \"\"\"\n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = params[0] - params[1] * temp\n    \n    # Yield stress (decreases with temperature)\n    yield_stress = params[2] - params[3] * temp\n    \n    # Plastic hardening exponent (increases with temperature)\n    n = params[4] + params[5] * temp\n    \n    # Hardening coefficient\n    K = params[6] - params[7] * temp\n    \n    # Elastic strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Apply elastic-plastic behavior\n    elastic_mask = strain <= yield_strain\n    plastic_mask = ~elastic_mask\n    \n    # Elastic region: linear response\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region: power-law hardening\n    if np.any(plastic_mask):\n        stress[plastic_mask] = yield_stress[plastic_mask] + K[plastic_mask] * (strain[plastic_mask] - yield_strain[plastic_mask])**n[plastic_mask]\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod that exhibits both elastic and plastic deformation regions, with temperature dependence. \n\nIn the elastic region, stress follows Hooke's law (linear relationship with strain), but the elastic modulus decreases with temperature. In the plastic region, the relationship becomes nonlinear.\n\nA more physically accurate model would be:\n\n1. **Elastic region**: Linear stress-strain relationship with temperature-dependent modulus\n2. **Plastic region**: Nonlinear relationship, often modeled with power law or exponential hardening\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with elastic-plastic behavior.\n    \n    Physical model:\n    - Elastic region: stress = E(T) * strain, where E decreases with temperature\n    - Plastic region: stress follows power-law hardening with temperature effects\n    \"\"\"\n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = params[0] - params[1] * temp\n    \n    # Yield stress (decreases with temperature)\n    yield_stress = params[2] - params[3] * temp\n    \n    # Plastic hardening exponent (increases with temperature)\n    n = params[4] + params[5] * temp\n    \n    # Hardening coefficient\n    K = params[6] - params[7] * temp\n    \n    # Elastic strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Apply elastic-plastic behavior\n    elastic_mask = strain <= yield_strain\n    plastic_mask = ~elastic_mask\n    \n    # Elastic region: linear response\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region: power-law hardening\n    if np.any(plastic_mask):\n        stress[plastic_mask] = yield_stress[plastic_mask] + K[plastic_mask] * (strain[plastic_mask] - yield_strain[plastic_mask])**n[plastic_mask]\n    \n    return stress\n```",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 4.543725618161261,
+  "evaluate_time_seconds": 0.07433676719665527,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 456,
+    "total_tokens": 767,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

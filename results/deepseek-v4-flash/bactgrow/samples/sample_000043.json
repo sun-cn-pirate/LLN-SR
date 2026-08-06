@@ -1,0 +1,22 @@
+{
+  "sample_order": 43,
+  "round": 11,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version using Monod kinetics, temperature and pH effects\"\"\"\n    \n    # Monod substrate limitation: s/(Ks + s)\n    Ks = params[0]  # half-saturation constant for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (cardinal temperature model with minimum, optimum, maximum)\n    Tmin = params[1]  # minimum growth temperature (~10°C for E. coli)\n    Topt = params[2]  # optimum growth temperature (~37°C for E. coli)\n    Tmax = params[3]  # maximum growth temperature (~48°C for E. coli)\n    \n    # Cardinal temperature model\n    temp_term = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    if np.any(mask):\n        temp_term[mask] = ((temp[mask] - Tmax) * (temp[mask] - Tmin)**2) / \\\n                         ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask] - Topt) - \n                          (Topt - Tmax) * (Topt + Tmin - 2*temp[mask])))\n        temp_term[mask] = np.maximum(temp_term[mask], 0)  # ensure non-negative\n    \n    # pH effect (Gaussian-like optimal around pH 7)\n    pH_opt = params[4]  # optimal pH (~7 for E. coli)\n    pH_width = params[5]  # pH tolerance width",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)  \n- Temperature (temp)\n- pH level (pH)\n\nFrom microbiology knowledge, bacterial growth typically follows:\n1. **Monod kinetics** for substrate limitation: μ = μmax * s/(Ks + s)\n2. **Temperature dependence** following Arrhenius-type or cardinal temperature models\n3. **pH inhibition** with optimal pH around 7 for E. coli\n4. **Population density effects** (logistic growth or crowding effects)\n\nA more realistic model would be:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version using Monod kinetics, temperature and pH effects\"\"\"\n    \n    # Monod substrate limitation: s/(Ks + s)\n    Ks = params[0]  # half-saturation constant for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (cardinal temperature model with minimum, optimum, maximum)\n    Tmin = params[1]  # minimum growth temperature (~10°C for E. coli)\n    Topt = params[2]  # optimum growth temperature (~37°C for E. coli)\n    Tmax = params[3]  # maximum growth temperature (~48°C for E. coli)\n    \n    # Cardinal temperature model\n    temp_term = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    if np.any(mask):\n        temp_term[mask] = ((temp[mask] - Tmax) * (temp[mask] - Tmin)**2) / \\\n                         ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask] - Topt) - \n                          (Topt - Tmax) * (Topt + Tmin - 2*temp[mask])))\n        temp_term[mask] = np.maximum(temp_term[mask], 0)  # ensure non-negative\n    \n    # pH effect (Gaussian-like optimal around pH 7)\n    pH_opt = params[4]  # optimal pH (~7 for E. coli)\n    pH_width = params[5]  # pH tolerance width\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.673148936126381,
+  "evaluate_time_seconds": 0.07088279724121094,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 512,
+    "total_tokens": 924,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

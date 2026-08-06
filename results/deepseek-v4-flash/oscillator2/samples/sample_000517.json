@@ -1,0 +1,22 @@
+{
+  "sample_order": 517,
+  "round": 130,
+  "island_id": 4,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced version with more general nonlinear oscillator dynamics.\n    \n    Structure: a = -ω²x - γv·|v|^(p-1) - β·x³ + F₀·sin(ω_d·t) + F₁·cos(ω_d·t)\n    \n    Args:\n        t: time array\n        x: position array  \n        v: velocity array\n        params: [ω², γ, β, F₀, F₁, ω_d, p] \n                - spring constant, damping coefficient, nonlinear stiffness,\n                  sine driving amplitude, cosine driving amplitude,\n                  driving frequency, damping exponent\n    \"\"\"\n    # Linear restoring force (spring)\n    a = -params[0] * x\n    \n    # Nonlinear damping (velocity-dependent)\n    a += -params[1] * v * np.abs(v)**(params[6] - 1)\n    \n    # Cubic nonlinearity (Duffing term)\n    a += -params[2] * x**3\n    \n    # Driving force - both sine and cosine components for phase flexibility\n    a += params[3] * np.sin(params[5] * t) + params[4] * np.cos(params[5] * t)\n    \n    return a",
+  "raw_response": "Looking at this problem, I need to find the mathematical structure for acceleration in a damped nonlinear oscillator with driving force. \n\nThe key physical components are:\n1. **Restoring force** - typically proportional to displacement (Hooke's law): -ω²x\n2. **Damping force** - proportional to velocity: -γv\n3. **Driving force** - typically sinusoidal: F₀·sin(ω_d·t)\n4. **Nonlinearity** - often cubic (Duffing oscillator): -βx³\n\nThe `equation_v1` already captures these physics well. However, I can improve it by considering:\n\n- The driving force might not be purely sinusoidal - could be more general\n- The nonlinearity might not be purely cubic\n- There could be velocity-dependent nonlinear damping\n\nLet me enhance the structure:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced version with more general nonlinear oscillator dynamics.\n    \n    Structure: a = -ω²x - γv·|v|^(p-1) - β·x³ + F₀·sin(ω_d·t) + F₁·cos(ω_d·t)\n    \n    Args:\n        t: time array\n        x: position array  \n        v: velocity array\n        params: [ω², γ, β, F₀, F₁, ω_d, p] \n                - spring constant, damping coefficient, nonlinear stiffness,\n                  sine driving amplitude, cosine driving amplitude,\n                  driving frequency, damping exponent\n    \"\"\"\n    # Linear restoring force (spring)\n    a = -params[0] * x\n    \n    # Nonlinear damping (velocity-dependent)\n    a += -params[1] * v * np.abs(v)**(params[6] - 1)\n    \n    # Cubic nonlinearity (Duffing term)\n    a += -params[2] * x**3\n    \n    # Driving force - both sine and cosine components for phase flexibility\n    a += params[3] * np.sin(params[5] * t) + params[4] * np.cos(params[5] * t)\n    \n    return a\n```\n\nThis improved version:\n- Uses nonlinear damping with exponent p (reduces to linear damping when p=1)\n- Includes both sine and cosine driving terms to handle any phase offset\n-",
+  "score": -0.0027075887553743303,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.815485754981637,
+  "evaluate_time_seconds": 0.6900222301483154,
+  "usage": {
+    "prompt_tokens": 539,
+    "completion_tokens": 512,
+    "total_tokens": 1051,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 283
+  }
+}

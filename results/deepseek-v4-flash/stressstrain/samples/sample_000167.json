@@ -1,0 +1,22 @@
+{
+  "sample_order": 167,
+  "round": 42,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic-plastic behavior.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T)·(ε - ε_y)^n (power-law hardening)\n    - Temperature effects: E, σ_y, and K all decrease with temperature\n    - Smooth transition using a smoothstep function\n    \"\"\"\n    \n    # Temperature in Kelvin (assuming room temperature ~293K as reference)\n    T_ref = 293.0\n    T_norm = temp / T_ref\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    E = params[0] * (1 - params[1] * (temp - T_ref) / T_ref)\n    E = np.maximum(E, 0)  # Ensure non-negative\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[2] * (1 - params[3] * (temp - T_ref) / T_ref)\n    sigma_y = np.maximum(sigma_y, 0)\n    \n    # Temperature-dependent strength coefficient\n    K = params[4] * (1 - params[5] * (temp - T_ref) / T_ref)\n    K = np.maximum(K, 0)\n    \n    # Strain hardening exponent\n    n = params[6]\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    epsilon_y = np.maximum(epsilon_y, 1e-6)  # Avoid division by zero\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with offset)\n    plastic_offset = strain - epsilon_y",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature effects. Let me think through the physics:\n\n1. **Elastic region**: Follows Hooke's law: σ = E·ε, where E decreases with temperature\n2. **Plastic region**: Shows strain hardening behavior, typically modeled as σ = K·ε^n\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me create an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic-plastic behavior.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T)·(ε - ε_y)^n (power-law hardening)\n    - Temperature effects: E, σ_y, and K all decrease with temperature\n    - Smooth transition using a smoothstep function\n    \"\"\"\n    \n    # Temperature in Kelvin (assuming room temperature ~293K as reference)\n    T_ref = 293.0\n    T_norm = temp / T_ref\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    E = params[0] * (1 - params[1] * (temp - T_ref) / T_ref)\n    E = np.maximum(E, 0)  # Ensure non-negative\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[2] * (1 - params[3] * (temp - T_ref) / T_ref)\n    sigma_y = np.maximum(sigma_y, 0)\n    \n    # Temperature-dependent strength coefficient\n    K = params[4] * (1 - params[5] * (temp - T_ref) / T_ref)\n    K = np.maximum(K, 0)\n    \n    # Strain hardening exponent\n    n = params[6]\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    epsilon_y = np.maximum(epsilon_y, 1e-6)  # Avoid division by zero\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with offset)\n    plastic_offset = strain - epsilon_y\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.932318448089063,
+  "evaluate_time_seconds": 0.10988044738769531,
+  "usage": {
+    "prompt_tokens": 921,
+    "completion_tokens": 512,
+    "total_tokens": 1433,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 25
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 7,
+  "round": 2,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating Monod kinetics, temperature and pH optima, and logistic growth.\"\"\"\n    \n    # Parameters:\n    # params[0] = maximum growth rate (μ_max)\n    # params[1] = half-saturation constant for substrate (Ks)\n    # params[2] = optimal temperature\n    # params[3] = temperature sensitivity (width of temperature curve)\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity (width of pH curve)\n    # params[6] = carrying capacity (K) for logistic term\n    \n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    T_width = params[3]\n    pH_opt = params[4]\n    pH_width = params[5]\n    K = params[6]\n    \n    # Monod term for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian-like curve)\n    temp_term = np.exp(-((temp - T_opt) / T_width) ** 2)\n    \n    # pH effect (Gaussian-like curve)\n    pH_term = np.exp(-((pH - pH_opt) / pH_width) ** 2)",
+  "raw_response": "I need to think about what physical model best represents bacterial growth. The classic model for bacterial growth with substrate limitation is the Monod equation, which relates growth rate to substrate concentration. However, we also need to account for temperature and pH effects since bacteria have optimal ranges for both.\n\nThe most biologically meaningful model would be:\n- Growth rate = μ_max × (substrate limitation factor) × (temperature factor) × (pH factor) × (density-dependent factor)\n\nFor substrate, the Monod equation gives: s/(Ks + s) where Ks is the half-saturation constant.\n\nFor temperature, a common model is the Ratkowsky equation or a simple bell-shaped curve: \nexp(-((temp - T_opt)/T_width)²)\n\nFor pH, similarly a bell-shaped curve around optimal pH.\n\nFor population density, we might include a logistic term: (1 - b/K) where K is carrying capacity.\n\nLet me implement this:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating Monod kinetics, temperature and pH optima, and logistic growth.\"\"\"\n    \n    # Parameters:\n    # params[0] = maximum growth rate (μ_max)\n    # params[1] = half-saturation constant for substrate (Ks)\n    # params[2] = optimal temperature\n    # params[3] = temperature sensitivity (width of temperature curve)\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity (width of pH curve)\n    # params[6] = carrying capacity (K) for logistic term\n    \n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    T_width = params[3]\n    pH_opt = params[4]\n    pH_width = params[5]\n    K = params[6]\n    \n    # Monod term for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian-like curve)\n    temp_term = np.exp(-((temp - T_opt) / T_width) ** 2)\n    \n    # pH effect (Gaussian-like curve)\n    pH_term = np.exp(-((pH - pH_opt) / pH_width) ** 2)\n    \n    # Density-dependent logistic term\n    density_term =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.0739596909843385,
+  "evaluate_time_seconds": 0.07166910171508789,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

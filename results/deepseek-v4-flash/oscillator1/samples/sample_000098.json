@@ -1,0 +1,22 @@
+{
+  "sample_order": 98,
+  "round": 25,
+  "island_id": 5,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with physically meaningful terms.\n    \n    Models acceleration as:\n    a = -ω²x - 2ζωv - αx³ - βv³ + F_drive\n    \n    Where:\n    - params[0] = -ω² (linear restoring force coefficient)\n    - params[1] = -2ζω (linear damping coefficient)\n    - params[2] = -α (nonlinear restoring force, Duffing term)\n    - params[3] = -β (nonlinear damping)\n    - params[4] = F_drive (constant driving force)\n    \"\"\"\n    dv = (params[0] * x +           # Linear restoring force (spring term)\n          params[1] * v +           # Linear damping\n          params[2] * x**3 +        # Nonlinear restoring (Duffing)\n          params[3] * v**3 +        # Nonlinear damping\n          params[4])                # Constant driving force\n    return dv",
+  "raw_response": "Looking at this damped nonlinear oscillator system with driving force, I need to consider the physical relationships:\n\n1. **Position (x)** relates to the restoring force (spring force)\n2. **Velocity (v)** relates to the damping force\n3. **Nonlinearity** typically appears as cubic terms (Duffing oscillator) or higher-order terms\n4. **Driving force** would be a constant or time-dependent term\n\nThe current versions include many polynomial terms, but let me think about what's physically meaningful:\n\n- A simple damped harmonic oscillator: a = -k*x - c*v\n- A Duffing oscillator adds: -α*x³\n- Nonlinear damping might add: -β*v³\n- Cross terms (x²v, xv²) could represent coupling between position and velocity\n\nHowever, the current implementations have too many terms that might not all be physically meaningful. Let me create a cleaner version that captures the essential physics while maintaining flexibility:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with physically meaningful terms.\n    \n    Models acceleration as:\n    a = -ω²x - 2ζωv - αx³ - βv³ + F_drive\n    \n    Where:\n    - params[0] = -ω² (linear restoring force coefficient)\n    - params[1] = -2ζω (linear damping coefficient)\n    - params[2] = -α (nonlinear restoring force, Duffing term)\n    - params[3] = -β (nonlinear damping)\n    - params[4] = F_drive (constant driving force)\n    \"\"\"\n    dv = (params[0] * x +           # Linear restoring force (spring term)\n          params[1] * v +           # Linear damping\n          params[2] * x**3 +        # Nonlinear restoring (Duffing)\n          params[3] * v**3 +        # Nonlinear damping\n          params[4])                # Constant driving force\n    return dv\n```\n\nThis version:\n- Keeps the essential physics: linear restoring force, linear damping\n- Adds nonlinearity through cubic terms (Duffing oscillator behavior)\n- Includes a constant driving force term\n- Removes potentially unphysical cross terms and quadratic terms that aren't typically part of standard oscillator models\n- Uses fewer parameters (5 vs 9",
+  "score": -0.00040288281825108773,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.649400847032666,
+  "evaluate_time_seconds": 0.30599498748779297,
+  "usage": {
+    "prompt_tokens": 603,
+    "completion_tokens": 512,
+    "total_tokens": 1115,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 603
+  }
+}

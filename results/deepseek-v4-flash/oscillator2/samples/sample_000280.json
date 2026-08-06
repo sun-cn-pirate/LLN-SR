@@ -1,0 +1,22 @@
+{
+  "sample_order": 280,
+  "round": 70,
+  "island_id": 5,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Damped nonlinear oscillator with driving force:\n    a = -k*x - c*v - β₁*x³ - β₂*x⁵ - γ₁*v³ - γ₂*v⁵ - δ*x²*v + A₁*cos(ω₁t + φ₁) + A₂*cos(ω₂t + φ₂)\n    \n    params: [k, c, β₁, β₂, γ₁, γ₂, δ, A₁, ω₁, φ₁, A₂, ω₂, φ₂]\n    \"\"\"\n    # Extract parameters\n    k = params[0]     # Linear spring constant\n    c = params[1]     # Linear damping coefficient\n    beta1 = params[2] # Cubic nonlinear stiffness\n    beta2 = params[3] # Quintic nonlinear stiffness\n    gamma1 = params[4] # Cubic nonlinear damping\n    gamma2 = params[5] # Quintic nonlinear damping\n    delta = params[6]  # Position-velocity coupling\n    \n    # Restoring forces (linear + nonlinear)\n    restoring = -k * x - beta1 * x**3 - beta2 * x**5\n    \n    # Damping forces (linear + nonlinear)\n    damping = -c * v - gamma1 * v**3 - gamma2 * v**5",
+  "raw_response": "Looking at this problem, I need to identify the mathematical structure for a damped nonlinear oscillator with driving force. \n\nThe general form of such a system is:\n- **Restoring force**: linear (-k·x) and nonlinear (-β·x³) terms that depend on position\n- **Damping**: linear (-c·v) and nonlinear (-γ·v³) terms that depend on velocity  \n- **Driving force**: periodic forcing term A·cos(ωt + φ)\n\nThe acceleration is the sum of these components divided by mass (which can be absorbed into the coefficients).\n\nThe current implementations (v0 and v1) already capture this structure well. However, I can improve them by:\n\n1. **Making the nonlinear terms more general** - using both even and odd powers\n2. **Adding cross-coupling terms** between position and velocity\n3. **Making the driving force more flexible** with multiple harmonics\n\nHere's my improved version:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Damped nonlinear oscillator with driving force:\n    a = -k*x - c*v - β₁*x³ - β₂*x⁵ - γ₁*v³ - γ₂*v⁵ - δ*x²*v + A₁*cos(ω₁t + φ₁) + A₂*cos(ω₂t + φ₂)\n    \n    params: [k, c, β₁, β₂, γ₁, γ₂, δ, A₁, ω₁, φ₁, A₂, ω₂, φ₂]\n    \"\"\"\n    # Extract parameters\n    k = params[0]     # Linear spring constant\n    c = params[1]     # Linear damping coefficient\n    beta1 = params[2] # Cubic nonlinear stiffness\n    beta2 = params[3] # Quintic nonlinear stiffness\n    gamma1 = params[4] # Cubic nonlinear damping\n    gamma2 = params[5] # Quintic nonlinear damping\n    delta = params[6]  # Position-velocity coupling\n    \n    # Restoring forces (linear + nonlinear)\n    restoring = -k * x - beta1 * x**3 - beta2 * x**5\n    \n    # Damping forces (linear + nonlinear)\n    damping = -c * v - gamma1 * v**3 - gamma2 * v**5\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.335596827790141,
+  "evaluate_time_seconds": 0.07146120071411133,
+  "usage": {
+    "prompt_tokens": 745,
+    "completion_tokens": 512,
+    "total_tokens": 1257,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 745
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 535,
+  "round": 134,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with Monod kinetics, temperature and pH effects.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Arrhenius type with optimal temperature\n    # params[1] = optimal temperature, params[2] = temperature sensitivity\n    temp_term = np.exp(-params[2] * (temp - params[1])**2)\n    \n    # pH effect - bell-shaped curve\n    # params[3] = optimal pH, params[4] = pH sensitivity\n    pH_term = np.exp(-params[4] * (pH - params[3])**2)\n    \n    # Base growth rate multiplied by all limiting factors\n    # params[5] = maximum specific growth rate\n    return params[5] * monod_term * temp_term * pH_term",
+  "raw_response": "Looking at the physical meaning of bacterial growth, I need to consider the Monod equation for substrate limitation, temperature effects (typically Arrhenius-type), and pH inhibition. The growth rate should be multiplicative in these factors rather than additive.\n\nThe Monod equation relates growth rate to substrate concentration: μ = μmax * s/(Ks + s)\n\nTemperature typically follows an Arrhenius relationship with an optimum, and pH often follows a bell-shaped curve.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with Monod kinetics, temperature and pH effects.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Arrhenius type with optimal temperature\n    # params[1] = optimal temperature, params[2] = temperature sensitivity\n    temp_term = np.exp(-params[2] * (temp - params[1])**2)\n    \n    # pH effect - bell-shaped curve\n    # params[3] = optimal pH, params[4] = pH sensitivity\n    pH_term = np.exp(-params[4] * (pH - params[3])**2)\n    \n    # Base growth rate multiplied by all limiting factors\n    # params[5] = maximum specific growth rate\n    return params[5] * monod_term * temp_term * pH_term\n```\n\nThis captures the key physical relationships:\n1. **Substrate limitation** follows Monod kinetics (saturating function)\n2. **Temperature** has an optimal point with exponential decline on either side\n3. **pH** also has an optimal point with exponential decline\n4. The overall growth rate is the product of these factors, representing that all conditions must be favorable simultaneously\n\nThe population density `b` is not directly included in the growth rate formula since growth rate per unit biomass is typically what's modeled, but if it should affect the rate, it could be added as a logistic growth term.",
+  "score": -0.020908665275855068,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.508990520611405,
+  "evaluate_time_seconds": 0.10256361961364746,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 450,
+    "total_tokens": 862,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

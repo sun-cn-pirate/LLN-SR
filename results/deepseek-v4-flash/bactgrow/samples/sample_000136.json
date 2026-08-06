@@ -1,0 +1,22 @@
+{
+  "sample_order": 136,
+  "round": 34,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K_b = params[6]  # carrying capacity effect\n\n    # Monod term\n    monod = s / (K_s + s)\n\n    # Temperature effect (Gaussian)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n\n    # pH effect (Gaussian)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n\n    # Density limitation (logistic)\n    density_effect = (1 - b / K_b)\n\n    return mu_max * monod * temp_effect * ph_effect * np.clip(density_effect, 0, None)",
+  "raw_response": "We need to model bacterial growth rate, which in microbiology typically follows Monod kinetics (substrate-limited growth) combined with temperature and pH inhibition factors. A reasonable equation structure would be:\n\n- **Monod term**: \\( \\mu_{max} \\cdot \\frac{s}{K_s + s} \\)\n- **Temperature factor**: Typically a cardinal temperature model (like Ratkowsky or similar)\n- **pH factor**: Often a bell-shaped curve, e.g., \\( \\exp(-((pH - pH_{opt}) / \\sigma)^2) \\)\n\nGiven the inputs, the growth rate could be:\n\n\\[\n\\mu = \\mu_{max} \\cdot \\frac{s}{K_s + s} \\cdot f(T) \\cdot g(pH)\n\\]\n\nWhere:\n- \\( f(T) = \\exp(-((T - T_{opt}) / \\sigma_T)^2) \\) or a polynomial\n- \\( g(pH) = \\exp(-((pH - pH_{opt}) / \\sigma_{pH})^2) \\)\n\nWe'll also include a population density effect (maybe logistic term) since high density could limit growth.\n\nA good skeleton:\n\n```python\ndef equation_v1(b, s, temp, pH, params):\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K_b = params[6]  # carrying capacity effect\n\n    # Monod term\n    monod = s / (K_s + s)\n\n    # Temperature effect (Gaussian)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n\n    # pH effect (Gaussian)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n\n    # Density limitation (logistic)\n    density_effect = (1 - b / K_b)\n\n    return mu_max * monod * temp_effect * ph_effect * np.clip(density_effect, 0, None)\n```\n\nThis captures the key relationships and physical meaning.",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.558879358228296,
+  "evaluate_time_seconds": 0.08687162399291992,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 473,
+    "total_tokens": 801,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

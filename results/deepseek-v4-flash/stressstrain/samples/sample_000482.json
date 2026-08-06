@@ -1,0 +1,22 @@
+{
+  "sample_order": 482,
+  "round": 121,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physical accuracy.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - β*T) where β is thermal coefficient\n    E0 = params[0]  # Elastic modulus at 0°C\n    beta = params[1]  # Temperature coefficient for modulus\n    E = E0 * (1 - beta * temp)\n    \n    # Elastic stress: Hooke's law (valid for small strains)\n    elastic_stress = E * strain\n    \n    # Plastic stress: Ramberg-Osgood type model\n    # σ_plastic = K * ε^n * (1 - α*T) with temperature softening\n    K = params[2]  # Strength coefficient\n    n = params[3]  # Strain hardening exponent\n    alpha = params[4]  # Thermal softening coefficient\n    thermal_softening = (1 - alpha * temp)\n    plastic_stress = K * np.power(np.maximum(strain, 1e-10), n) * thermal_softening\n    \n    # Temperature-dependent yield strain (decreases with temperature)\n    # ε_y(T) = ε_y0 * (1 - γ*T)\n    eps_y0 = params[5]  # Yield strain at 0°C\n    gamma = params[6]  # Temperature coefficient for yield strain\n    yield_strain = eps_y0 * (1 - gamma * temp)\n    \n    # Smooth transition width (can be temperature-dependent)\n    transition_width = params[7] * (1 + params[8] * temp)  # Wider transition at higher temps",
+  "raw_response": "Looking at the physical behavior of aluminum under stress with temperature effects, I need to consider:\n\n1. **Elastic region**: Hooke's law (σ = Eε) where E is temperature-dependent\n2. **Plastic region**: Power-law hardening with thermal softening\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n4. **Smooth transition** between elastic and plastic regions\n\nThe `equation_v1` provides a good physics-based framework. Let me refine it further:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physical accuracy.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - β*T) where β is thermal coefficient\n    E0 = params[0]  # Elastic modulus at 0°C\n    beta = params[1]  # Temperature coefficient for modulus\n    E = E0 * (1 - beta * temp)\n    \n    # Elastic stress: Hooke's law (valid for small strains)\n    elastic_stress = E * strain\n    \n    # Plastic stress: Ramberg-Osgood type model\n    # σ_plastic = K * ε^n * (1 - α*T) with temperature softening\n    K = params[2]  # Strength coefficient\n    n = params[3]  # Strain hardening exponent\n    alpha = params[4]  # Thermal softening coefficient\n    thermal_softening = (1 - alpha * temp)\n    plastic_stress = K * np.power(np.maximum(strain, 1e-10), n) * thermal_softening\n    \n    # Temperature-dependent yield strain (decreases with temperature)\n    # ε_y(T) = ε_y0 * (1 - γ*T)\n    eps_y0 = params[5]  # Yield strain at 0°C\n    gamma = params[6]  # Temperature coefficient for yield strain\n    yield_strain = eps_y0 * (1 - gamma * temp)\n    \n    # Smooth transition width (can be temperature-dependent)\n    transition_width = params[7] * (1 + params[8] * temp)  # Wider transition at higher temps\n    \n    # Smooth step function for transition between elastic and plastic\n    transition = 0.5 * (1 +",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.507015822920948,
+  "evaluate_time_seconds": 0.06869077682495117,
+  "usage": {
+    "prompt_tokens": 648,
+    "completion_tokens": 512,
+    "total_tokens": 1160,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 392
+  }
+}

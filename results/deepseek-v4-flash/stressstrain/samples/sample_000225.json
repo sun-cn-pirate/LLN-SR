@@ -1,0 +1,22 @@
+{
+  "sample_order": 225,
+  "round": 57,
+  "island_id": 2,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` incorporating temperature effects on elastic modulus \n    and plastic hardening behavior.\"\"\"\n    \n    # Temperature in Kelvin (assume room temp ~293K as reference)\n    T_ref = 293.0\n    temp_ratio = temp / T_ref\n    \n    # Elastic modulus with temperature dependency (decreases with temperature)\n    E = params[0] * (1 - params[1] * (temp_ratio - 1))\n    \n    # Yield strain (temperature dependent - decreases with temperature)\n    yield_strain = params[2] * (1 - params[3] * (temp_ratio - 1))\n    \n    # Elastic region: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic region: Power-law hardening with temperature effect\n    # σ = K * ε^n where K decreases with temperature\n    plastic_stress = params[4] * (1 - params[5] * (temp_ratio - 1)) * \\\n                     np.power(np.maximum(strain - yield_strain, 0), params[6])\n    \n    # Combine: use elastic for small strains, plastic for large strains\n    # Smooth transition using sigmoid\n    transition = 1 / (1 + np.exp(-params[7] * (strain - yield_strain)))\n    \n    # Final stress = elastic + transition_weight * (plastic contribution)\n    stress = elastic_stress * (1 - transition) + \\\n             (elastic_stress + plastic_stress) * transition\n    \n    return stress",
+  "raw_response": "I'll analyze the physical relationships for stress in an aluminum rod under both elastic and plastic regions with temperature dependence.\n\nFor an aluminum rod:\n- **Elastic region**: Follows Hooke's Law (σ = E·ε), where E is Young's modulus that decreases with temperature\n- **Plastic region**: Follows a nonlinear relationship (often power-law hardening), also temperature-dependent\n\nThe key physical insight is that stress depends on strain through a piecewise function with temperature-dependent coefficients. Let me create a more comprehensive model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` incorporating temperature effects on elastic modulus \n    and plastic hardening behavior.\"\"\"\n    \n    # Temperature in Kelvin (assume room temp ~293K as reference)\n    T_ref = 293.0\n    temp_ratio = temp / T_ref\n    \n    # Elastic modulus with temperature dependency (decreases with temperature)\n    E = params[0] * (1 - params[1] * (temp_ratio - 1))\n    \n    # Yield strain (temperature dependent - decreases with temperature)\n    yield_strain = params[2] * (1 - params[3] * (temp_ratio - 1))\n    \n    # Elastic region: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic region: Power-law hardening with temperature effect\n    # σ = K * ε^n where K decreases with temperature\n    plastic_stress = params[4] * (1 - params[5] * (temp_ratio - 1)) * \\\n                     np.power(np.maximum(strain - yield_strain, 0), params[6])\n    \n    # Combine: use elastic for small strains, plastic for large strains\n    # Smooth transition using sigmoid\n    transition = 1 / (1 + np.exp(-params[7] * (strain - yield_strain)))\n    \n    # Final stress = elastic + transition_weight * (plastic contribution)\n    stress = elastic_stress * (1 - transition) + \\\n             (elastic_stress + plastic_stress) * transition\n    \n    return stress\n```\n\nThis model captures:\n1. **Temperature-dependent elastic modulus** (parameters 0, 1)\n2. **Temperature-dependent yield point** (parameters 2, 3)\n3. **Power-law strain hardening** with temperature effects (parameters",
+  "score": -0.19731359403895785,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.391451186966151,
+  "evaluate_time_seconds": 1.1793327331542969,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

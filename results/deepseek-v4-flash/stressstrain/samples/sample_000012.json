@@ -1,0 +1,22 @@
+{
+  "sample_order": 12,
+  "round": 3,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Parameters:\n    # params[0] = E0 (Young's modulus at reference temperature)\n    # params[1] = alpha (temperature coefficient for modulus decrease)\n    # params[2] = T_ref (reference temperature)\n    # params[3] = K (strength coefficient for plastic region)\n    # params[4] = n (strain hardening exponent)\n    # params[5] = yield_strain (strain at yield point)\n    # params[6] = thermal_expansion_factor\n    \n    E0 = params[0]\n    alpha = params[1]\n    T_ref = params[2]\n    K = params[3]\n    n = params[4]\n    yield_strain = params[5]\n    thermal_factor = params[6]\n    \n    # Temperature-dependent Young's modulus\n    E_T = E0 * (1 - alpha * (temp - T_ref))\n    \n    # Ensure modulus doesn't become negative\n    E_T = np.maximum(E_T, 0.1 * E0)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E_T * strain\n    \n    # Plastic stress (power law hardening)\n    plastic_stress = K * np.power(np.maximum(strain, 1e-10), n)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with strain and temperature as inputs.\n\nIn the elastic region, stress follows Hooke's law: σ = E·ε, where E is Young's modulus that typically decreases with temperature.\n\nIn the plastic region, stress-strain relationship becomes nonlinear, often following a power law or similar hardening behavior.\n\nA good mathematical structure would be:\n\n1. Temperature-dependent elastic modulus: E(T) = E₀·(1 - α·(T - T₀)) or E(T) = E₀·exp(-β·T)\n2. Elastic region: σ = E(T)·ε\n3. Plastic region: σ = K·εⁿ (with temperature-dependent K and n)\n\nHere's my improved equation:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Parameters:\n    # params[0] = E0 (Young's modulus at reference temperature)\n    # params[1] = alpha (temperature coefficient for modulus decrease)\n    # params[2] = T_ref (reference temperature)\n    # params[3] = K (strength coefficient for plastic region)\n    # params[4] = n (strain hardening exponent)\n    # params[5] = yield_strain (strain at yield point)\n    # params[6] = thermal_expansion_factor\n    \n    E0 = params[0]\n    alpha = params[1]\n    T_ref = params[2]\n    K = params[3]\n    n = params[4]\n    yield_strain = params[5]\n    thermal_factor = params[6]\n    \n    # Temperature-dependent Young's modulus\n    E_T = E0 * (1 - alpha * (temp - T_ref))\n    \n    # Ensure modulus doesn't become negative\n    E_T = np.maximum(E_T, 0.1 * E0)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E_T * strain\n    \n    # Plastic stress (power law hardening)\n    plastic_stress = K * np.power(np.maximum(strain, 1e-10), n)\n    \n    # Temperature effect on plastic strength (weakening with temperature)\n    plastic_stress = plastic_stress * (1 - thermal_factor * (temp -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.330947540234774,
+  "evaluate_time_seconds": 0.07034158706665039,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 257,
+  "round": 65,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering elastic-plastic behavior with temperature effects.\n    \n    Physical model:\n    - Elastic: σ = E(T)·ε, with E(T) = E₀·(1 - α·T)\n    - Yield: σ_y(T) = σ_y0·(1 - β·T)\n    - Plastic: σ = σ_y + K·ε_p^n with temperature softening\n    - Smooth transition using hyperbolic tangent\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease)\n    # params[0] = E₀ (Young's modulus at 0K)\n    # params[1] = α (thermal coefficient for E)\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Elastic contribution (linear in strain)\n    elastic = E_T * strain\n    \n    # Yield strain (temperature-dependent)\n    # params[2] = σ_y0 (yield stress at 0K)\n    # params[3] = β (thermal softening coefficient for yield)\n    yield_stress = params[2] * (1 - params[3] * temp)\n    yield_strain = yield_stress / E_T\n    \n    # Plastic strain (exceeds yield strain)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Power-law hardening with temperature softening\n    # params[4] = K (hardening coefficient)\n    # params[5] = n (hardening exponent)\n    # params[6] = γ (temperature softening coefficient for plastic)\n    plastic = params[4] * np.power(plastic_strain, params[5]) * np.exp(-params[6] * temp)\n    \n    # Combined stress: elastic up to yield, then elastic + plastic hardening\n    stress = elastic + plastic",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod under strain and temperature. The key physics are:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E·ε, where E (Young's modulus) decreases with temperature\n2. **Plastic region**: Power-law hardening with temperature softening\n3. **Temperature effects**: Reduce yield strength and flow stress\n\nHere's an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering elastic-plastic behavior with temperature effects.\n    \n    Physical model:\n    - Elastic: σ = E(T)·ε, with E(T) = E₀·(1 - α·T)\n    - Yield: σ_y(T) = σ_y0·(1 - β·T)\n    - Plastic: σ = σ_y + K·ε_p^n with temperature softening\n    - Smooth transition using hyperbolic tangent\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease)\n    # params[0] = E₀ (Young's modulus at 0K)\n    # params[1] = α (thermal coefficient for E)\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Elastic contribution (linear in strain)\n    elastic = E_T * strain\n    \n    # Yield strain (temperature-dependent)\n    # params[2] = σ_y0 (yield stress at 0K)\n    # params[3] = β (thermal softening coefficient for yield)\n    yield_stress = params[2] * (1 - params[3] * temp)\n    yield_strain = yield_stress / E_T\n    \n    # Plastic strain (exceeds yield strain)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Power-law hardening with temperature softening\n    # params[4] = K (hardening coefficient)\n    # params[5] = n (hardening exponent)\n    # params[6] = γ (temperature softening coefficient for plastic)\n    plastic = params[4] * np.power(plastic_strain, params[5]) * np.exp(-params[6] * temp)\n    \n    # Combined stress: elastic up to yield, then elastic + plastic hardening\n    stress = elastic + plastic\n    \n    # Smooth transition using sigmoid to avoid",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.021114041097462,
+  "evaluate_time_seconds": 0.06943321228027344,
+  "usage": {
+    "prompt_tokens": 979,
+    "completion_tokens": 512,
+    "total_tokens": 1491,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 851
+  }
+}

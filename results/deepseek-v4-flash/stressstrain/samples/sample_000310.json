@@ -1,0 +1,22 @@
+{
+  "sample_order": 310,
+  "round": 78,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Models elastic-plastic behavior with temperature dependence:\n    - Elastic: σ = E(T)·ε for ε ≤ ε_y\n    - Plastic: σ = σ_y + K(T)·(ε - ε_y)^n for ε > ε_y\n    where E, K, and σ_y all decrease with temperature\n    \"\"\"\n    \n    # Temperature in Kelvin (reference at 300K)\n    T_ref = 300.0\n    temp_ratio = temp / T_ref\n    \n    # Material parameters (temperature dependent)\n    # Young's modulus: E(T) = E₀·(1 - α_E·(T/T_ref - 1))\n    E = params[0] * (1 - params[1] * (temp_ratio - 1))\n    \n    # Yield strength: σ_y(T) = σ_y₀·(1 - α_y·(T/T_ref - 1))\n    sigma_y = params[2] * (1 - params[3] * (temp_ratio - 1))\n    \n    # Strain hardening coefficient: K(T) = K₀·(1 - α_K·(T/T_ref - 1))\n    K = params[4] * (1 - params[5] * (temp_ratio - 1))\n    \n    # Strain hardening exponent (weakly temperature dependent)\n    n = params[6] * (1 - params[7] * (temp_ratio - 1))\n    \n    # Elastic strain at yield point\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition between elastic and plastic regions\n    # Use a smooth approximation to avoid discontinuity\n    # The transition width is controlled by params[8]\n    transition_width = params[8]",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship of an aluminum rod considering both elastic and plastic regions, with temperature effects.\n\nThe physical behavior includes:\n1. **Elastic region**: Linear relationship (Hooke's law) - σ = E·ε\n2. **Plastic region**: Power-law hardening - σ = K·ε^n\n3. **Temperature effects**: Both E and K decrease with temperature\n\nLet me create a more physically accurate model:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Models elastic-plastic behavior with temperature dependence:\n    - Elastic: σ = E(T)·ε for ε ≤ ε_y\n    - Plastic: σ = σ_y + K(T)·(ε - ε_y)^n for ε > ε_y\n    where E, K, and σ_y all decrease with temperature\n    \"\"\"\n    \n    # Temperature in Kelvin (reference at 300K)\n    T_ref = 300.0\n    temp_ratio = temp / T_ref\n    \n    # Material parameters (temperature dependent)\n    # Young's modulus: E(T) = E₀·(1 - α_E·(T/T_ref - 1))\n    E = params[0] * (1 - params[1] * (temp_ratio - 1))\n    \n    # Yield strength: σ_y(T) = σ_y₀·(1 - α_y·(T/T_ref - 1))\n    sigma_y = params[2] * (1 - params[3] * (temp_ratio - 1))\n    \n    # Strain hardening coefficient: K(T) = K₀·(1 - α_K·(T/T_ref - 1))\n    K = params[4] * (1 - params[5] * (temp_ratio - 1))\n    \n    # Strain hardening exponent (weakly temperature dependent)\n    n = params[6] * (1 - params[7] * (temp_ratio - 1))\n    \n    # Elastic strain at yield point\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition between elastic and plastic regions\n    # Use a smooth approximation to avoid discontinuity\n    # The transition width is controlled by params[8]\n    transition_width = params[8]\n    \n    # For strains well below yield: elastic behavior\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.7278669299557805,
+  "evaluate_time_seconds": 0.06785058975219727,
+  "usage": {
+    "prompt_tokens": 642,
+    "completion_tokens": 512,
+    "total_tokens": 1154,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 2
+  }
+}

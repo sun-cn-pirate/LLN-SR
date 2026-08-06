@@ -1,0 +1,22 @@
+{
+  "sample_order": 1,
+  "round": 1,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # params: [μ_max, Ks, T_opt, T_width, pH_opt, pH_width, K_b, offset]\n    \n    mu_max = params[0]\n    Ks = params[1]\n    \n    # Monod term for substrate\n    monod = s / (Ks + s)\n    \n    # Temperature factor (Gaussian around optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH factor (Gaussian around optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    pH_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect (logistic inhibition)\n    K_b = params[6]\n    density_factor = 1 - (b / K_b)\n    \n    # Combine\n    growth = mu_max * monod * temp_factor * pH_factor * np.clip(density_factor, 0, None)\n    \n    return growth + params[7]",
+  "raw_response": "We need to model bacterial growth rate, which typically follows Monod kinetics (substrate-limited growth) modified by temperature and pH factors.  \n\nA common form is:\n\n```\ngrowth = μ_max * (s / (Ks + s)) * f(temp) * g(pH) * h(b)\n```\n\nWhere:\n- `μ_max` is the maximum growth rate\n- `s / (Ks + s)` is the Monod term for substrate\n- Temperature often has an Arrhenius-type or parabolic optimum\n- pH has a bell-shaped optimum\n- Population density may introduce logistic-type inhibition\n\nHere’s a reasonable function skeleton:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    # params: [μ_max, Ks, T_opt, T_width, pH_opt, pH_width, K_b, offset]\n    \n    mu_max = params[0]\n    Ks = params[1]\n    \n    # Monod term for substrate\n    monod = s / (Ks + s)\n    \n    # Temperature factor (Gaussian around optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH factor (Gaussian around optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    pH_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect (logistic inhibition)\n    K_b = params[6]\n    density_factor = 1 - (b / K_b)\n    \n    # Combine\n    growth = mu_max * monod * temp_factor * pH_factor * np.clip(density_factor, 0, None)\n    \n    return growth + params[7]\n```",
+  "score": -0.01939558518915182,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.137281280010939,
+  "evaluate_time_seconds": 0.0800321102142334,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 424,
+    "total_tokens": 752,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 328
+  }
+}

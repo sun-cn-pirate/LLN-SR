@@ -1,0 +1,22 @@
+{
+  "sample_order": 438,
+  "round": 110,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with:\n    - Monod kinetics for substrate\n    - Gaussian temperature and pH optima\n    - Logistic growth for population effects\n    \n    params:\n    [0]: μ_max (maximum growth rate)\n    [1]: K_s (half-saturation constant for substrate)\n    [2]: T_opt (optimal temperature)\n    [3]: σ_T (temperature tolerance)\n    [4]: pH_opt (optimal pH)\n    [5]: σ_pH (pH tolerance)\n    [6]: K (carrying capacity)\n    \"\"\"\n    \n    # Ensure non-negative parameters\n    params = np.maximum(params, 1e-10)\n    \n    # Monod term for substrate limitation (0 to 1)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using Gaussian (0 to 1, peaks at optimal)\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect using Gaussian (0 to 1, peaks at optimal)\n    pH_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Logistic term for population limitation (0 to 1)\n    logistic_term = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all factors with biomass production\n    growth_rate = params[0] * b * monod_term * temp_effect * pH_effect * logistic_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - affects growth through carrying capacity\n- Substrate concentration (s) - Monod kinetics for nutrient limitation\n- Temperature (temp) - optimal growth temperature with thermal denaturation\n- pH level - optimal pH with acid/base stress\n\nThe most physically meaningful model would combine:\n1. **Monod kinetics** for substrate limitation\n2. **Gaussian temperature response** (optimal temperature)\n3. **Gaussian pH response** (optimal pH)\n4. **Logistic growth** for population density effects\n\nHere's my implementation:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with:\n    - Monod kinetics for substrate\n    - Gaussian temperature and pH optima\n    - Logistic growth for population effects\n    \n    params:\n    [0]: μ_max (maximum growth rate)\n    [1]: K_s (half-saturation constant for substrate)\n    [2]: T_opt (optimal temperature)\n    [3]: σ_T (temperature tolerance)\n    [4]: pH_opt (optimal pH)\n    [5]: σ_pH (pH tolerance)\n    [6]: K (carrying capacity)\n    \"\"\"\n    \n    # Ensure non-negative parameters\n    params = np.maximum(params, 1e-10)\n    \n    # Monod term for substrate limitation (0 to 1)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using Gaussian (0 to 1, peaks at optimal)\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect using Gaussian (0 to 1, peaks at optimal)\n    pH_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Logistic term for population limitation (0 to 1)\n    logistic_term = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all factors with biomass production\n    growth_rate = params[0] * b * monod_term * temp_effect * pH_effect * logistic_term\n    \n    return growth_rate\n```\n\nThis model captures:\n-",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.956893856171519,
+  "evaluate_time_seconds": 0.07445335388183594,
+  "usage": {
+    "prompt_tokens": 633,
+    "completion_tokens": 512,
+    "total_tokens": 1145,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 121
+  }
+}

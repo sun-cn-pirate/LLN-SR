@@ -1,0 +1,22 @@
+{
+  "sample_order": 866,
+  "round": 217,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic temperature dependence.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strength (decreases with temperature)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Temperature-dependent plastic modulus \n    K = params[4] * (1 + params[5] * temp)\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[6] * (1 + params[7] * temp)\n    \n    # Yield strain (derived from yield stress and modulus)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress using Ramberg-Osgood type relationship\n    # Stress = sigma_y + K * (strain - epsilon_y)^n for strain > epsilon_y\n    plastic_offset = np.maximum(strain - epsilon_y, 0)\n    plastic_stress = sigma_y + K * np.power(plastic_offset, n)\n    \n    # Smooth transition using sigmoid function centered at yield strain\n    transition = 1 / (1 + np.exp(-params[8] * (strain - epsilon_y)))\n    \n    # Combined stress with smooth blending\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at the physical problem of stress in an aluminum rod under thermal and mechanical loading, I need to consider:\n\n1. **Elastic region**: Follows Hooke's law (σ = E·ε) where E is temperature-dependent\n2. **Plastic region**: Follows power-law hardening (σ = K·εⁿ) with temperature effects\n3. **Temperature effects**: Both E and K decrease with temperature for aluminum\n\nHere's my improved equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic temperature dependence.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strength (decreases with temperature)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Temperature-dependent plastic modulus \n    K = params[4] * (1 + params[5] * temp)\n    \n    # Strain hardening exponent (slightly temperature dependent)\n    n = params[6] * (1 + params[7] * temp)\n    \n    # Yield strain (derived from yield stress and modulus)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress using Ramberg-Osgood type relationship\n    # Stress = sigma_y + K * (strain - epsilon_y)^n for strain > epsilon_y\n    plastic_offset = np.maximum(strain - epsilon_y, 0)\n    plastic_stress = sigma_y + K * np.power(plastic_offset, n)\n    \n    # Smooth transition using sigmoid function centered at yield strain\n    transition = 1 / (1 + np.exp(-params[8] * (strain - epsilon_y)))\n    \n    # Combined stress with smooth blending\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis improved version:\n- Uses proper physical relationships where yield stress (σ_y) decreases with temperature\n- Has the plastic stress equal to yield stress at the transition point\n- Temperature affects both the elastic modulus and yield point\n- Uses a smoother transition between elastic and plastic regions\n- The strain hardening exponent can slightly vary with temperature\n- The transition sharpness is",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.194931199774146,
+  "evaluate_time_seconds": 0.06876444816589355,
+  "usage": {
+    "prompt_tokens": 584,
+    "completion_tokens": 512,
+    "total_tokens": 1096,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 72
+  }
+}

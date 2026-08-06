@@ -1,0 +1,22 @@
+{
+  "sample_order": 878,
+  "round": 220,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod term for substrate (params[0] = max rate, params[1] = half-saturation)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic term for density (params[2] = carrying capacity)\n    logistic = np.maximum(0, (1 - b / params[2]))\n    \n    # Temperature term - asymmetric response (params[3] = optimal temp, params[4] = width below, params[5] = width above)\n    temp_diff = temp - params[3]\n    temp_width = np.where(temp_diff < 0, params[4], params[5])\n    temp_term = np.exp(-(temp_diff**2) / (2 * temp_width**2))\n    \n    # pH term - with interaction with temperature (params[6] = optimal pH, params[7] = width)\n    # Also include a pH-temperature interaction term (params[8])\n    pH_diff = pH - params[6]\n    ph_term = np.exp(-(pH_diff**2) / (2 * params[7]**2))",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe current equations use:\n- Monod kinetics for substrate (saturating function)\n- Logistic growth for density (carrying capacity)\n- Gaussian optima for temperature and pH\n\nLet me think about what could be improved:\n\n1. The temperature and pH effects might not be symmetric Gaussian - they could have different shapes\n2. There might be interactions between temperature and pH\n3. The substrate limitation might interact with other factors\n4. The logistic term could be more sophisticated\n\nLet me create a more physically realistic version that considers:\n- Combined temperature-pH effects (they often interact in biological systems)\n- More realistic temperature response (asymmetric, with sharper decline above optimum)\n- pH effects that aren't symmetric\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod term for substrate (params[0] = max rate, params[1] = half-saturation)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic term for density (params[2] = carrying capacity)\n    logistic = np.maximum(0, (1 - b / params[2]))\n    \n    # Temperature term - asymmetric response (params[3] = optimal temp, params[4] = width below, params[5] = width above)\n    temp_diff = temp - params[3]\n    temp_width = np.where(temp_diff < 0, params[4], params[5])\n    temp_term = np.exp(-(temp_diff**2) / (2 * temp_width**2))\n    \n    # pH term - with interaction with temperature (params[6] = optimal pH, params[7] = width)\n    # Also include a pH-temperature interaction term (params[8])\n    pH_diff = pH - params[6]\n    ph_term = np.exp(-(pH_diff**2) / (2 * params[7]**2))\n    \n    # Temperature-pH interaction term\n    interaction = 1 + params[8] * np.exp(-((temp - params[3])**2 + (pH - params",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.2485990189015865,
+  "evaluate_time_seconds": 0.07134509086608887,
+  "usage": {
+    "prompt_tokens": 818,
+    "completion_tokens": 512,
+    "total_tokens": 1330,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 306
+  }
+}

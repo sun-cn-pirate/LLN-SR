@@ -1,0 +1,22 @@
+{
+  "sample_order": 126,
+  "round": 32,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\" Monod kinetics with temperature and pH optima \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    \n    # Monod term\n    monod = s / (K_s + s)\n    \n    # Temperature factor (Gaussian around optimum)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH factor (Gaussian around optimum)\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    return mu_max * monod * temp_factor * ph_factor",
+  "raw_response": "We need to model bacterial growth rate, which in microbiology typically follows Monod kinetics for substrate limitation, combined with temperature and pH effects. A common structured form is:\n\n\\[\n\\mu = \\mu_{max} \\cdot \\frac{s}{K_s + s} \\cdot f(T) \\cdot g(pH)\n\\]\n\nWhere:\n- \\( \\frac{s}{K_s + s} \\) is the Monod term for substrate.\n- \\( f(T) \\) often uses an Arrhenius-type or cardinal temperature model with optimum.\n- \\( g(pH) \\) is often a bell-shaped curve with optimum.\n\nA simple but effective skeleton:\n\n\\[\n\\text{growth} = p_0 \\cdot \\frac{s}{p_1 + s} \\cdot \\exp\\left(-\\frac{(T - p_2)^2}{p_3}\\right) \\cdot \\exp\\left(-\\frac{(pH - p_4)^2}{p_5}\\right)\n\\]\n\nWe'll also include a small dependence on population density (like logistic term) to prevent unbounded growth: multiply by \\( (1 - b/p_6) \\) if needed, but that may be too complex for now. Let's implement the Monod + temperature + pH formulation.\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Monod kinetics with temperature and pH optima \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    \n    # Monod term\n    monod = s / (K_s + s)\n    \n    # Temperature factor (Gaussian around optimum)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH factor (Gaussian around optimum)\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    return mu_max * monod * temp_factor * ph_factor\n```",
+  "score": -0.020907984693398825,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.740268156863749,
+  "evaluate_time_seconds": 0.09837555885314941,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 466,
+    "total_tokens": 794,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

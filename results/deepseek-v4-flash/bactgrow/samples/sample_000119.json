@@ -1,0 +1,22 @@
+{
+  "sample_order": 119,
+  "round": 30,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate based on Monod kinetics with environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity for population density\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth term for population density (prevents unbounded growth)\n    logistic_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature effect (Gaussian-like, peaks at optimal temperature)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian-like, peaks at optimal pH)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Combine all effects\n    growth_rate = mu_max * monod_term * logistic_term * temp_effect * ph_effect\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate. The key physical relationships are:\n\n1. **Population density (b)**: Growth rate typically depends on current population (logistic growth)\n2. **Substrate concentration (s)**: Monod kinetics (substrate limitation)\n3. **Temperature (temp)**: Usually has an optimal temperature with decreased growth at extremes\n4. **pH level**: Also has an optimal pH with decreased growth at extremes\n\nThe most physically meaningful model would combine:\n- Monod kinetics for substrate limitation: s/(K_s + s)\n- Temperature optimization (Gaussian-like curve)\n- pH optimization (Gaussian-like curve)\n- Logistic growth factor for population density\n\nHere's my implementation:\n\n```python\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate based on Monod kinetics with environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity for population density\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth term for population density (prevents unbounded growth)\n    logistic_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature effect (Gaussian-like, peaks at optimal temperature)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian-like, peaks at optimal pH)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Combine all effects\n    growth_rate = mu_max * monod_term * logistic_term * temp_effect * ph_effect\n    \n    return growth_rate\n\n\ndef equation_v1(b:",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.608904809225351,
+  "evaluate_time_seconds": 0.07535767555236816,
+  "usage": {
+    "prompt_tokens": 631,
+    "completion_tokens": 512,
+    "total_tokens": 1143,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 119
+  }
+}

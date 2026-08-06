@@ -1,0 +1,22 @@
+{
+  "sample_order": 125,
+  "round": 32,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition\n    - Power law hardening in plastic region\n    \"\"\"\n    # Temperature-dependent modulus (E decreases with T)\n    # params[0]: reference modulus at T=0\n    # params[1]: temperature sensitivity\n    E = params[0] * np.exp(-params[1] * np.maximum(temp, 0))\n    \n    # Yield stress (temperature dependent)\n    # params[2]: yield stress at T=0\n    # params[3]: yield stress temperature sensitivity\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening\n    # params[4]: hardening coefficient\n    # params[5]: hardening exponent\n    plastic_stress = sigma_y + params[4] * np.maximum(strain - epsilon_y, 0)**params[5]\n    \n    # Combine with smooth transition\n    # params[6]: transition sharpness\n    transition = 0.5 * (1 + np.tanh(params[6] * (strain - epsilon_y)))\n    \n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod considering both elastic and plastic regions with temperature effects. \n\nThe key physical relationships are:\n1. **Elastic region**: Linear stress-strain relationship (Hooke's law) with temperature-dependent Young's modulus\n2. **Plastic region**: Nonlinear hardening behavior, typically described by power law\n3. **Temperature effects**: Young's modulus decreases with temperature\n4. **Yield point**: Transition between elastic and plastic behavior\n\nHere's an improved version that captures these physics more accurately:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition\n    - Power law hardening in plastic region\n    \"\"\"\n    # Temperature-dependent modulus (E decreases with T)\n    # params[0]: reference modulus at T=0\n    # params[1]: temperature sensitivity\n    E = params[0] * np.exp(-params[1] * np.maximum(temp, 0))\n    \n    # Yield stress (temperature dependent)\n    # params[2]: yield stress at T=0\n    # params[3]: yield stress temperature sensitivity\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening\n    # params[4]: hardening coefficient\n    # params[5]: hardening exponent\n    plastic_stress = sigma_y + params[4] * np.maximum(strain - epsilon_y, 0)**params[5]\n    \n    # Combine with smooth transition\n    # params[6]: transition sharpness\n    transition = 0.5 * (1 + np.tanh(params[6] * (strain - epsilon_y)))\n    \n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis model captures:\n- **Temperature-dependent modulus**: Exponential decay with temperature (accurate for metals)\n- **Temperature-dependent yield stress**: Also decreases with temperature\n- **Elastic region**: Linear relationship with slope E(T)\n- **Plastic region**: Power law hardening starting from yield point\n- **",
+  "score": -0.023446160479320206,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.781045064330101,
+  "evaluate_time_seconds": 0.20387530326843262,
+  "usage": {
+    "prompt_tokens": 553,
+    "completion_tokens": 512,
+    "total_tokens": 1065,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 297
+  }
+}

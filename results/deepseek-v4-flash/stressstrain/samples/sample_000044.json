@@ -1,0 +1,22 @@
+{
+  "sample_order": 44,
+  "round": 11,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` that captures elastic-plastic behavior with temperature dependence.\"\"\"\n    \n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1.0 - params[1] * temp)\n    \n    # Yield stress (decreases with temperature)\n    sigma_y = params[2] * (1.0 - params[3] * temp)\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening\n    # Using a modified Ramberg-Osgood type relationship\n    plastic_stress = sigma_y * (1.0 + params[4] * (np.maximum(strain - sigma_y/E, 0) / params[5])**params[6])\n    \n    # Combine elastic and plastic regions\n    # Use smooth transition via logistic function\n    transition = 1.0 / (1.0 + np.exp(-params[7] * (strain - sigma_y/E)))\n    \n    stress = elastic_stress * (1.0 - transition) + plastic_stress * transition\n    \n    # Add temperature softening in plastic region\n    stress = stress * (1.0 - params[8] * temp * (np.abs(strain) > sigma_y/E).astype(float))\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with strain and temperature as inputs.\n\nFor an aluminum rod, the stress-strain relationship typically follows:\n- **Elastic region**: Linear relationship (Hooke's law) where stress = E × strain, but E varies with temperature\n- **Plastic region**: Non-linear relationship, often following a power law or exponential hardening\n\nThe temperature dependence affects the material properties - typically as temperature increases, the elastic modulus decreases and the material becomes softer.\n\nA good mathematical skeleton should capture:\n1. The elastic-plastic transition\n2. Temperature-dependent material properties\n3. Non-linear behavior in the plastic region\n\nHere's my proposed improved equation:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` that captures elastic-plastic behavior with temperature dependence.\"\"\"\n    \n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1.0 - params[1] * temp)\n    \n    # Yield stress (decreases with temperature)\n    sigma_y = params[2] * (1.0 - params[3] * temp)\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening\n    # Using a modified Ramberg-Osgood type relationship\n    plastic_stress = sigma_y * (1.0 + params[4] * (np.maximum(strain - sigma_y/E, 0) / params[5])**params[6])\n    \n    # Combine elastic and plastic regions\n    # Use smooth transition via logistic function\n    transition = 1.0 / (1.0 + np.exp(-params[7] * (strain - sigma_y/E)))\n    \n    stress = elastic_stress * (1.0 - transition) + plastic_stress * transition\n    \n    # Add temperature softening in plastic region\n    stress = stress * (1.0 - params[8] * temp * (np.abs(strain) > sigma_y/E).astype(float))\n    \n    return stress\n```\n\nThis equation captures:\n1. **Linear elastic region** where stress = E(T) × strain\n2. **Non-linear plastic region** with power law hardening\n3. **Smooth transition** between elastic and plastic regions\n4",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.908828086219728,
+  "evaluate_time_seconds": 0.07027983665466309,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 116,
+  "round": 29,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Linear elastic region\n    - Plastic hardening region  \n    - Temperature-dependent material properties\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temperature)\n    # Reference temperature is 20°C (room temperature)\n    E = params[0] * (1 - params[1] * (temp - 20))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[2] * (1 - params[3] * (temp - 20))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate yield strain from yield stress and modulus\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power law hardening, only for strain > yield_strain)\n    plastic_stress = K * np.power(np.maximum(strain - yield_strain, 0), n)\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smooth step function\n    transition = 0.5 * (1 + np.tanh(params[6] * (strain - yield_strain)))\n    \n    # Combine elastic and plastic contributions\n    stress = elastic_stress * (1 - transition) + (yield_stress + plastic_stress) * transition\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. \n\nThe key physical relationships are:\n1. **Elastic region**: Linear relationship (Hooke's law) - stress = E × strain, where E is Young's modulus\n2. **Plastic region**: Non-linear hardening behavior (power law)\n3. **Temperature effects**: Both E and yield strength decrease with increasing temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Linear elastic region\n    - Plastic hardening region  \n    - Temperature-dependent material properties\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temperature)\n    # Reference temperature is 20°C (room temperature)\n    E = params[0] * (1 - params[1] * (temp - 20))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[2] * (1 - params[3] * (temp - 20))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate yield strain from yield stress and modulus\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power law hardening, only for strain > yield_strain)\n    plastic_stress = K * np.power(np.maximum(strain - yield_strain, 0), n)\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smooth step function\n    transition = 0.5 * (1 + np.tanh(params[6] * (strain - yield_strain)))\n    \n    # Combine elastic and plastic contributions\n    stress = elastic_stress * (1 - transition) + (yield_stress + plastic_stress) * transition\n    \n    return stress\n```\n\nThis model captures:\n- **Elastic region**: Linear stress-strain relationship with temperature-dependent modulus\n- **Plastic region**: Power-law hardening with temperature-dependent yield point\n- **Temperature effects**: Both E and yield stress decrease with temperature\n- **Smooth transition**: Avoids discontinuity at yield point\n\nThe model uses 7 parameters:\n",
+  "score": -0.19442780805118387,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.393977371044457,
+  "evaluate_time_seconds": 1.113098382949829,
+  "usage": {
+    "prompt_tokens": 784,
+    "completion_tokens": 512,
+    "total_tokens": 1296,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 16
+  }
+}

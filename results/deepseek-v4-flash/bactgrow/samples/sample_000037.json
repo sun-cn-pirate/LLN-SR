@@ -1,0 +1,22 @@
+{
+  "sample_order": 37,
+  "round": 10,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    Kb = params[6]\n    \n    # Monod for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian)\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Density limitation (logistic-like)\n    density_term = b / (Kb + b)\n    \n    return mu_max * substrate_term * temp_term * ph_term * density_term",
+  "raw_response": "We know from microbiology that bacterial growth typically follows Monod kinetics with respect to substrate, and has optimal temperature and pH ranges (often modeled with Gaussian or similar bell-shaped curves). A reasonable model would combine these:\n\nGrowth rate = μ_max × (s/(Ks + s)) × exp(-((temp - T_opt)²/(2σ_T²))) × exp(-((pH - pH_opt)²/(2σ_pH²))) × (b/(Kb + b)) if we want density dependence.\n\nBut since we're given population density `b` directly, we might include a logistic-type term.\n\nA good functional form:\n\n```python\ndef equation(b, s, temp, pH, params):\n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    Kb = params[6]\n    \n    # Monod for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian)\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Density limitation (logistic-like)\n    density_term = b / (Kb + b)\n    \n    return mu_max * substrate_term * temp_term * ph_term * density_term\n```\n\nThis captures:\n- Substrate limitation (Monod)\n- Optimal temperature (bell curve)\n- Optimal pH (bell curve)\n- Density dependence\n\nThe parameters have clear physical meaning:\n- mu_max: maximum growth rate\n- Ks: half-saturation constant for substrate\n- T_opt, sigma_T: optimal temperature and tolerance\n- pH_opt, sigma_pH: optimal pH and tolerance\n- Kb: half-saturation for density\n\nThis should fit well to typical E. coli growth data.",
+  "score": -0.02090799507771607,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.070587603375316,
+  "evaluate_time_seconds": 0.09961414337158203,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 443,
+    "total_tokens": 771,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

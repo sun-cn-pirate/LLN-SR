@@ -1,0 +1,22 @@
+{
+  "sample_order": 995,
+  "round": 249,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics with inhibition at high substrate\n    - Modified Arrhenius temperature dependence\n    - Optimized pH response curve\n    - Density-dependent regulation\n    \"\"\"\n    \n    # Monod kinetics with substrate inhibition (Haldane model)\n    substrate_term = (params[1] * s) / (params[1] + s + (s**2)/params[2])\n    \n    # Temperature response using Arrhenius-type equation\n    # with both optimal temperature and width\n    temp_factor = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH response using asymmetric Gaussian\n    ph_factor = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Density-dependent growth with smooth saturation\n    density_factor = np.exp(-b/params[7])\n    \n    # Combine all factors with proper scaling\n    growth_rate = params[0] * substrate_term * temp_factor * ph_factor * density_factor\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe initial `equation_v0` already provides a good biological model incorporating:\n- Monod kinetics for substrate limitation\n- Gaussian temperature response\n- Gaussian pH response\n- Logistic growth limitation\n\nHowever, I notice some issues with the current implementation that could be improved:\n\n1. The logistic term `np.maximum(0, 1 - b/params[6])` might not handle edge cases well\n2. The temperature and pH effects might be better modeled with different functional forms\n3. The interaction between variables might be more complex\n\nLet me create an improved version that better captures the biological relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics with inhibition at high substrate\n    - Modified Arrhenius temperature dependence\n    - Optimized pH response curve\n    - Density-dependent regulation\n    \"\"\"\n    \n    # Monod kinetics with substrate inhibition (Haldane model)\n    substrate_term = (params[1] * s) / (params[1] + s + (s**2)/params[2])\n    \n    # Temperature response using Arrhenius-type equation\n    # with both optimal temperature and width\n    temp_factor = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH response using asymmetric Gaussian\n    ph_factor = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Density-dependent growth with smooth saturation\n    density_factor = np.exp(-b/params[7])\n    \n    # Combine all factors with proper scaling\n    growth_rate = params[0] * substrate_term * temp_factor * ph_factor * density_factor\n    \n    return growth_rate\n```\n\nThis improved version:\n1. Uses Haldane kinetics to account for substrate inhibition at high concentrations\n2. Maintains Gaussian temperature and pH responses but with more appropriate parameters\n3. Uses exponential decay for density dependence instead of linear, which is more realistic\n4. Has clearer parameter interpretation:\n   - params[0]: maximum specific growth rate\n   - params[1]: half-s",
+  "score": -0.020907936661635578,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.6370685352012515,
+  "evaluate_time_seconds": 0.07577896118164062,
+  "usage": {
+    "prompt_tokens": 635,
+    "completion_tokens": 512,
+    "total_tokens": 1147,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 379
+  }
+}

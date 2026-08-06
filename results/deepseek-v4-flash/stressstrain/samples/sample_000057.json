@@ -1,0 +1,22 @@
+{
+  "sample_order": 57,
+  "round": 15,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod:\n    - Elastic region: linear (Hooke's law) with temperature-dependent modulus\n    - Plastic region: power-law hardening with temperature-dependent yield\n    \"\"\"\n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1 - params[1] * temp)  # E = E0*(1 - a*T)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[2] * (1 - params[3] * temp)  # σy = σy0*(1 - b*T)\n    \n    # Yield strain (where elastic transitions to plastic)\n    epsilon_y = sigma_y / E\n    \n    # Strain hardening exponent and coefficient\n    n = params[4]  # hardening exponent\n    K = params[5]  # hardening coefficient\n    \n    # Piecewise function\n    stress = np.where(\n        strain <= epsilon_y,\n        E * strain,  # elastic region\n        sigma_y + K * (strain - epsilon_y)**n  # plastic region\n    )\n    \n    return stress",
+  "raw_response": "Looking at the physics of stress in an aluminum rod with both elastic and plastic regions, I need to consider:\n\n1. **Elastic region**: Hooke's law - stress is proportional to strain (σ = E·ε), but the modulus E depends on temperature\n2. **Plastic region**: The material yields and work-hardens, often described by power-law relationships\n3. **Temperature effects**: Both the elastic modulus and yield stress decrease with increasing temperature\n\nThe key insight is that we need a piecewise function that captures both regimes. A common model is:\n\n- Elastic: σ = E(T)·ε (linear in strain)\n- Plastic: σ = σ_y(T) + K(T)·(ε - ε_y)^n (power law hardening)\n\nHowever, for a continuous function, we can use a combined form like:\n\nσ = E(T)·ε for small strains, transitioning to plastic behavior at larger strains.\n\nA reasonable mathematical structure would be:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod:\n    - Elastic region: linear (Hooke's law) with temperature-dependent modulus\n    - Plastic region: power-law hardening with temperature-dependent yield\n    \"\"\"\n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1 - params[1] * temp)  # E = E0*(1 - a*T)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[2] * (1 - params[3] * temp)  # σy = σy0*(1 - b*T)\n    \n    # Yield strain (where elastic transitions to plastic)\n    epsilon_y = sigma_y / E\n    \n    # Strain hardening exponent and coefficient\n    n = params[4]  # hardening exponent\n    K = params[5]  # hardening coefficient\n    \n    # Piecewise function\n    stress = np.where(\n        strain <= epsilon_y,\n        E * strain,  # elastic region\n        sigma_y + K * (strain - epsilon_y)**n  # plastic region\n    )\n    \n    return stress\n```\n\nThis captures:\n- Linear elastic behavior at small strains\n- Power-law hardening at large strains\n- Temperature effects on both modulus and yield stress\n- Smooth transition at yield point\n\nThe parameters would be:\n- params[0]: E0 (modulus at ",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 6.204443697817624,
+  "evaluate_time_seconds": 0.07402968406677246,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 183
+  }
+}

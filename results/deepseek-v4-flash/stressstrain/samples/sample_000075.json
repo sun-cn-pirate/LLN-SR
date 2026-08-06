@@ -1,0 +1,22 @@
+{
+  "sample_order": 75,
+  "round": 19,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod combining elastic and plastic behavior.\n    \n    Structure:\n    - Elastic region: σ = E(T)·ε where E decreases with temperature\n    - Plastic region: σ = K(T)·ε^n where K decreases with temperature\n    \n    Uses a smooth transition between regions.\n    \"\"\"\n    \n    # Temperature effects (normalize to avoid extreme values)\n    T_ref = 293.0  # Reference temperature (20°C in Kelvin)\n    T_ratio = temp / T_ref\n    \n    # Elastic modulus temperature dependence (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * (T_ratio - 1))\n    \n    # Plastic hardening parameters\n    K = params[2] * (1 - params[3] * (T_ratio - 1))  # Strength coefficient\n    n = params[4] + params[5] * (T_ratio - 1)  # Strain hardening exponent\n    \n    # Yield strain (where elastic transitions to plastic)\n    epsilon_y = params[6] * (1 - params[7] * (T_ratio - 1))\n    \n    # Smooth transition parameter\n    m = params[8]  # Transition sharpness\n    \n    # Elastic stress\n    sigma_elastic = E * strain\n    \n    # Plastic stress (power law hardening)\n    sigma_plastic = K * np.power",
+  "raw_response": "I'll think through this step by step to derive a physically meaningful equation for stress in an aluminum rod across elastic and plastic regions.\n\n**Physical Considerations:**\n1. **Elastic region:** Stress follows Hooke's Law: σ = E·ε (where E = Young's modulus, which decreases with temperature)\n2. **Plastic region:** Stress becomes nonlinear, often modeled with power-law hardening: σ = K·εⁿ\n3. **Temperature effects:** Material properties degrade with temperature (lower modulus, lower strength)\n\n**Key observations:**\n- Temperature typically reduces stiffness and strength\n- The transition from elastic to plastic behavior is nonlinear\n- A combined model should handle both regimes smoothly\n\n**Proposed structure:**\nA piecewise-like function that captures:\n- Elastic: linear in strain, with temperature-dependent modulus\n- Plastic: nonlinear in strain with temperature degradation\n\nLet me create a versatile function that can capture these behaviors:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod combining elastic and plastic behavior.\n    \n    Structure:\n    - Elastic region: σ = E(T)·ε where E decreases with temperature\n    - Plastic region: σ = K(T)·ε^n where K decreases with temperature\n    \n    Uses a smooth transition between regions.\n    \"\"\"\n    \n    # Temperature effects (normalize to avoid extreme values)\n    T_ref = 293.0  # Reference temperature (20°C in Kelvin)\n    T_ratio = temp / T_ref\n    \n    # Elastic modulus temperature dependence (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * (T_ratio - 1))\n    \n    # Plastic hardening parameters\n    K = params[2] * (1 - params[3] * (T_ratio - 1))  # Strength coefficient\n    n = params[4] + params[5] * (T_ratio - 1)  # Strain hardening exponent\n    \n    # Yield strain (where elastic transitions to plastic)\n    epsilon_y = params[6] * (1 - params[7] * (T_ratio - 1))\n    \n    # Smooth transition parameter\n    m = params[8]  # Transition sharpness\n    \n    # Elastic stress\n    sigma_elastic = E * strain\n    \n    # Plastic stress (power law hardening)\n    sigma_plastic = K * np.power",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for *: 'float' and 'numpy.ufunc'",
+  "sample_time_seconds": 6.161205529700965,
+  "evaluate_time_seconds": 0.07070636749267578,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

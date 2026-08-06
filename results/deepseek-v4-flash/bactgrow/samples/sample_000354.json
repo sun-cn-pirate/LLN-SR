@@ -1,0 +1,22 @@
+{
+  "sample_order": 354,
+  "round": 89,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with full biological constraints\"\"\"\n    \n    # Unpack parameters (using more realistic ranges)\n    mu_max = params[0]      # maximum growth rate (1/time)\n    K_s = params[1]         # half-saturation constant for substrate\n    T_opt = params[2]       # optimal temperature\n    sigma_T = params[3]     # temperature sensitivity\n    pH_opt = params[4]      # optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_b = params[6]         # carrying capacity for population\n    \n    # Monod kinetics for substrate (saturating effect)\n    # Ensure no division by zero\n    monod_term = s / (K_s + s + 1e-10)\n    \n    # Temperature effect using cardinal temperature model with inflection\n    # More realistic: asymmetric response with sharp decline at extremes\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    # Add asymmetric penalty for extreme temperatures\n    temp_effect *= np.where(temp < T_opt, 1.0, np.exp(-0.1 * (temp - T_opt)))",
+  "raw_response": "Looking at this problem, I need to understand the biological context:\n\n1. **Bacterial growth rate** typically follows:\n   - Monod kinetics for substrate limitation\n   - Temperature and pH optima (Gaussian or similar bell-shaped curves)\n   - Logistic growth considerations for population density\n\n2. The current equations (v0 and v1) capture most of this, but let me think about what could be improved:\n\nLooking at the physical meaning:\n- The population density (b) should affect growth through logistic terms\n- Temperature and pH effects should be symmetric around optima\n- The substrate effect should be saturating (Monod)\n- All factors should combine multiplicatively (as they're independent biological constraints)\n\nLet me create an improved version that better captures the biological reality:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with full biological constraints\"\"\"\n    \n    # Unpack parameters (using more realistic ranges)\n    mu_max = params[0]      # maximum growth rate (1/time)\n    K_s = params[1]         # half-saturation constant for substrate\n    T_opt = params[2]       # optimal temperature\n    sigma_T = params[3]     # temperature sensitivity\n    pH_opt = params[4]      # optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_b = params[6]         # carrying capacity for population\n    \n    # Monod kinetics for substrate (saturating effect)\n    # Ensure no division by zero\n    monod_term = s / (K_s + s + 1e-10)\n    \n    # Temperature effect using cardinal temperature model with inflection\n    # More realistic: asymmetric response with sharp decline at extremes\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    # Add asymmetric penalty for extreme temperatures\n    temp_effect *= np.where(temp < T_opt, 1.0, np.exp(-0.1 * (temp - T_opt)))\n    \n    # pH effect - more realistic bell curve\n    ph_effect = np.exp(-((pH - pH_opt) ** 4) / (2 * sigma_p",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.358248246833682,
+  "evaluate_time_seconds": 0.06580924987792969,
+  "usage": {
+    "prompt_tokens": 776,
+    "completion_tokens": 512,
+    "total_tokens": 1288,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 392
+  }
+}

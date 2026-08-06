@@ -1,0 +1,22 @@
+{
+  "sample_order": 306,
+  "round": 77,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic and plastic regions with temperature effects.\n    \n    The model captures:\n    - Linear elastic region: σ = E(T)·ε\n    - Plastic region with power-law hardening: σ = K(T)·ε^n\n    - Temperature softening of material properties\n    - Smooth transition between elastic and plastic behavior\n    \"\"\"\n    \n    # Reference temperature (room temperature in Kelvin)\n    T_ref = 300.0\n    \n    # Normalize temperature to avoid numerical issues\n    temp_norm = temp / T_ref\n    \n    # Material parameters with temperature dependence\n    # Young's modulus decreases with temperature\n    E = params[0] * np.exp(-params[1] * (temp_norm - 1))\n    \n    # Yield stress decreases with temperature\n    sigma_y = params[2] * np.exp(-params[3] * (temp_norm - 1))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate elastic strain at yield point\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod under both elastic and plastic deformation, with temperature effects. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law - stress is proportional to strain (σ = E·ε)\n2. **Plastic region**: Power law hardening - stress follows σ = K·ε^n\n3. **Temperature effects**: Material properties degrade with increasing temperature\n\nThe current `equation_v0` already captures the essential physics with:\n- Temperature-dependent Young's modulus\n- Power law hardening\n- Yield criterion to switch between elastic and plastic regions\n\nHowever, I should refine this to better match typical aluminum behavior. Aluminum typically has:\n- A linear elastic region with temperature-dependent modulus\n- A smooth transition to plastic deformation\n- Strain hardening with exponent around 0.1-0.3\n\nHere's my improved version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic and plastic regions with temperature effects.\n    \n    The model captures:\n    - Linear elastic region: σ = E(T)·ε\n    - Plastic region with power-law hardening: σ = K(T)·ε^n\n    - Temperature softening of material properties\n    - Smooth transition between elastic and plastic behavior\n    \"\"\"\n    \n    # Reference temperature (room temperature in Kelvin)\n    T_ref = 300.0\n    \n    # Normalize temperature to avoid numerical issues\n    temp_norm = temp / T_ref\n    \n    # Material parameters with temperature dependence\n    # Young's modulus decreases with temperature\n    E = params[0] * np.exp(-params[1] * (temp_norm - 1))\n    \n    # Yield stress decreases with temperature\n    sigma_y = params[2] * np.exp(-params[3] * (temp_norm - 1))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate elastic strain at yield point\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening with offset\n    # Use Ramberg-Osgood type relationship for smooth transition\n    plastic_stress = sigma_y * (1 + K * (strain",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.665636179037392,
+  "evaluate_time_seconds": 0.06805992126464844,
+  "usage": {
+    "prompt_tokens": 642,
+    "completion_tokens": 512,
+    "total_tokens": 1154,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 514
+  }
+}

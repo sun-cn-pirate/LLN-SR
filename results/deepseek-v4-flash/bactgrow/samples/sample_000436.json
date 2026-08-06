@@ -1,0 +1,22 @@
+{
+  "sample_order": 436,
+  "round": 109,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate combining:\n    - Monod kinetics for substrate limitation\n    - Temperature optimum (Gaussian)\n    - pH optimum (Gaussian)  \n    - Logistic population density effect\n    \n    Parameters:\n    params[0]: μmax (maximum specific growth rate)\n    params[1]: Ks (half-saturation constant for substrate)\n    params[2]: T_opt (optimal temperature)\n    params[3]: T_width (temperature sensitivity)\n    params[4]: pH_opt (optimal pH)\n    params[5]: pH_width (pH sensitivity)\n    params[6]: K (carrying capacity)\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    monod = s / (params[1] + s)\n    \n    # Temperature effect (bell-shaped curve)\n    temp_effect = np.exp(-0.5 * ((temp - params[2]) / params[3])**2)\n    \n    # pH effect (bell-shaped curve)  \n    ph_effect = np.exp(-0.5 * ((pH - params[4]) / params[5])**2)\n    \n    # Logistic population density effect\n    density_effect = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all effects multiplicatively\n    growth_rate = params[0] * monod * temp_effect * ph_effect * density_effect\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Population density (b)**: Logistic growth - growth slows as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics - saturation curve where growth increases with substrate but plateaus\n3. **Temperature (temp)**: Optimal temperature with decline on both sides (Gaussian-like)\n4. **pH level**: Optimal pH with decline on both sides (Gaussian-like)\n\nHere's my implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate combining:\n    - Monod kinetics for substrate limitation\n    - Temperature optimum (Gaussian)\n    - pH optimum (Gaussian)  \n    - Logistic population density effect\n    \n    Parameters:\n    params[0]: μmax (maximum specific growth rate)\n    params[1]: Ks (half-saturation constant for substrate)\n    params[2]: T_opt (optimal temperature)\n    params[3]: T_width (temperature sensitivity)\n    params[4]: pH_opt (optimal pH)\n    params[5]: pH_width (pH sensitivity)\n    params[6]: K (carrying capacity)\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    monod = s / (params[1] + s)\n    \n    # Temperature effect (bell-shaped curve)\n    temp_effect = np.exp(-0.5 * ((temp - params[2]) / params[3])**2)\n    \n    # pH effect (bell-shaped curve)  \n    ph_effect = np.exp(-0.5 * ((pH - params[4]) / params[5])**2)\n    \n    # Logistic population density effect\n    density_effect = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all effects multiplicatively\n    growth_rate = params[0] * monod * temp_effect * ph_effect * density_effect\n    \n    return growth_rate\n```\n\nThis model captures the key biological constraints:\n- **Substrate limitation** follows Monod kinetics (saturating curve)\n- **Temperature** has an optimal point with decline on both sides\n- **pH** similarly has an optimal range\n- **Population density** creates logistic growth (growth stops at",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.9210821581073105,
+  "evaluate_time_seconds": 0.07481241226196289,
+  "usage": {
+    "prompt_tokens": 698,
+    "completion_tokens": 512,
+    "total_tokens": 1210,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 698
+  }
+}

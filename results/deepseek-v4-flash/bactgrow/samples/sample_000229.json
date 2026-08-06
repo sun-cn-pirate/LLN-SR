@@ -1,0 +1,22 @@
+{
+  "sample_order": 229,
+  "round": 58,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics with substrate inhibition\n    - Cardinal temperature model (asymmetric)\n    - Modified Ratkowsky pH model\n    - Stronger density-dependent inhibition\n    \"\"\"\n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant\n    K_i = params[2]         # Substrate inhibition constant\n    T_min = params[3]       # Minimum temperature\n    T_opt = params[4]       # Optimal temperature\n    T_max = params[5]       # Maximum temperature\n    pH_min = params[6]      # Minimum pH\n    pH_opt = params[7]      # Optimal pH\n    pH_max = params[8]      # Maximum pH\n    K_cap = params[9]       # Carrying capacity\n    \n    # Substrate term with inhibition (Haldane kinetics)\n    substrate_term = (mu_max * s) / (K_s + s + (s**2 / K_i))\n    \n    # Cardinal temperature model (asymmetric)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        T = temp[mask]",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on multiple environmental factors. The current equations use Monod kinetics for substrate, Gaussian optima for temperature and pH, and logistic inhibition for population density.\n\nLet me think about what improvements could be made:\n\n1. **Cardinal temperature model** - Instead of symmetric Gaussian, bacteria often have asymmetric temperature responses (sharper decline at high temps)\n2. **pH interaction effects** - Temperature and pH often interact\n3. **Substrate inhibition** - At high substrate concentrations, growth can be inhibited\n4. **More realistic density dependence** - Could use a stronger inhibition term\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics with substrate inhibition\n    - Cardinal temperature model (asymmetric)\n    - Modified Ratkowsky pH model\n    - Stronger density-dependent inhibition\n    \"\"\"\n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant\n    K_i = params[2]         # Substrate inhibition constant\n    T_min = params[3]       # Minimum temperature\n    T_opt = params[4]       # Optimal temperature\n    T_max = params[5]       # Maximum temperature\n    pH_min = params[6]      # Minimum pH\n    pH_opt = params[7]      # Optimal pH\n    pH_max = params[8]      # Maximum pH\n    K_cap = params[9]       # Carrying capacity\n    \n    # Substrate term with inhibition (Haldane kinetics)\n    substrate_term = (mu_max * s) / (K_s + s + (s**2 / K_i))\n    \n    # Cardinal temperature model (asymmetric)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        T = temp[mask]\n        temp_term[mask] = ((T - T_max) * (T - T_min)**2) / ((T_opt - T_min) * \n                         ((T_opt - T_min) * (T - T_opt) - (T_opt",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.6925282357260585,
+  "evaluate_time_seconds": 0.0688011646270752,
+  "usage": {
+    "prompt_tokens": 788,
+    "completion_tokens": 512,
+    "total_tokens": 1300,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 276
+  }
+}

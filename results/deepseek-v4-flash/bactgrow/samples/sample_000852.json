@@ -1,0 +1,22 @@
+{
+  "sample_order": 852,
+  "round": 213,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with:\n    - Cardinal temperature model (more biologically accurate)\n    - Substrate inhibition at high concentrations\n    - Modified logistic growth\n    \n    params:\n    [0]: μ_max (maximum growth rate)\n    [1]: K_s (half-saturation constant for substrate)\n    [2]: T_min (minimum temperature for growth)\n    [3]: T_opt (optimal temperature)\n    [4]: T_max (maximum temperature for growth)\n    [5]: pH_min (minimum pH for growth)\n    [6]: pH_opt (optimal pH)\n    [7]: pH_max (maximum pH for growth)\n    [8]: K (carrying capacity)\n    [9]: K_i (substrate inhibition constant)\n    \"\"\"\n    \n    # Ensure non-negative parameters\n    params = np.maximum(params, 1e-10)\n    \n    # Monod term with substrate inhibition (Haldane kinetics)\n    # At low s: ~s/K_s, at high s: inhibited\n    monod_term = s / (params[1] + s + (s**2)/params[9])\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth rate increases from T_min to T_opt, then decreases to T_max\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering:\n1. Population density (b) - logistic growth makes sense\n2. Substrate concentration (s) - Monod kinetics\n3. Temperature (temp) - optimal temperature range\n4. pH level - optimal pH range\n\nThe previous versions already capture the main physical relationships well. Let me think about what could be improved:\n\nThe current model combines all factors multiplicatively, which is reasonable. However, I could consider:\n\n1. **Cardinal temperature model** instead of Gaussian - more biologically accurate for bacteria\n2. **Inhibitory effects** at high substrate concentrations (substrate inhibition)\n3. **Interaction effects** between temperature and pH\n\nLet me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with:\n    - Cardinal temperature model (more biologically accurate)\n    - Substrate inhibition at high concentrations\n    - Modified logistic growth\n    \n    params:\n    [0]: μ_max (maximum growth rate)\n    [1]: K_s (half-saturation constant for substrate)\n    [2]: T_min (minimum temperature for growth)\n    [3]: T_opt (optimal temperature)\n    [4]: T_max (maximum temperature for growth)\n    [5]: pH_min (minimum pH for growth)\n    [6]: pH_opt (optimal pH)\n    [7]: pH_max (maximum pH for growth)\n    [8]: K (carrying capacity)\n    [9]: K_i (substrate inhibition constant)\n    \"\"\"\n    \n    # Ensure non-negative parameters\n    params = np.maximum(params, 1e-10)\n    \n    # Monod term with substrate inhibition (Haldane kinetics)\n    # At low s: ~s/K_s, at high s: inhibited\n    monod_term = s / (params[1] + s + (s**2)/params[9])\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth rate increases from T_min to T_opt, then decreases to T_max\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    if np.any(mask):\n        # Temperature factor (0 at T_min and T_max",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.26214719703421,
+  "evaluate_time_seconds": 0.06964111328125,
+  "usage": {
+    "prompt_tokens": 934,
+    "completion_tokens": 512,
+    "total_tokens": 1446,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 422
+  }
+}

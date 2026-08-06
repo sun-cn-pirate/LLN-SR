@@ -1,0 +1,22 @@
+{
+  "sample_order": 247,
+  "round": 62,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with linear temperature dependence and better physical representation.\n    \n    Uses:\n    - Linear temperature-dependent elastic modulus\n    - Linear temperature-dependent yield stress  \n    - Ramberg-Osgood type relationship with smooth transition\n    - More realistic hardening behavior\n    \"\"\"\n    # Temperature-dependent elastic modulus (linear decrease with T)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature coefficient (1/K)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # Prevent negative modulus\n    \n    # Temperature-dependent yield stress (linear decrease with T)\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature coefficient (1/K)\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 0.1 * params[2])  # Prevent negative yield",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship in an aluminum rod that accounts for both elastic and plastic deformation regions, with temperature dependence.\n\nThe key physical relationships to consider are:\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where E is temperature-dependent\n2. **Plastic region**: Stress follows a hardening law after yield, typically power-law hardening\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with increasing temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me analyze the existing versions and propose an improved one:\n\nThe current versions use:\n- Temperature-dependent elastic modulus: E(T) = E₀·exp(-α·T)\n- Temperature-dependent yield stress: σ_y(T) = σ_y₀·exp(-β·T)  \n- Power-law hardening in plastic region\n- Sigmoid/tanh transition function\n\nHowever, there's a physical issue: the elastic modulus should decrease approximately linearly with temperature for moderate temperature ranges, not exponentially. Also, the yield stress typically decreases more linearly as well.\n\nLet me create an improved version with better physical representation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with linear temperature dependence and better physical representation.\n    \n    Uses:\n    - Linear temperature-dependent elastic modulus\n    - Linear temperature-dependent yield stress  \n    - Ramberg-Osgood type relationship with smooth transition\n    - More realistic hardening behavior\n    \"\"\"\n    # Temperature-dependent elastic modulus (linear decrease with T)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature coefficient (1/K)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # Prevent negative modulus\n    \n    # Temperature-dependent yield stress (linear decrease with T)\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature coefficient (1/K)\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 0.1 * params[2])  # Prevent negative yield\n    \n    # Yield strain\n    epsilon_y =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.1949718850664794,
+  "evaluate_time_seconds": 0.06678986549377441,
+  "usage": {
+    "prompt_tokens": 932,
+    "completion_tokens": 512,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 36
+  }
+}

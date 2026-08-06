@@ -1,0 +1,22 @@
+{
+  "sample_order": 192,
+  "round": 48,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved stress model for aluminum rod with:\n    - Linear elastic region following Hooke's law\n    - Power-law plastic hardening with Ramberg-Osgood type behavior\n    - Temperature-dependent material properties\n    - Smooth transition between elastic and plastic regions\n    \"\"\"\n    # Temperature in Kelvin (assuming room temperature ~300K as reference)\n    T_ref = 300.0\n    dT = temp - T_ref\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E₀ * (1 - α*ΔT/T_ref)\n    E = params[0] * (1.0 - params[1] * dT / T_ref)\n    \n    # Temperature-dependent yield strength (linear decrease with temperature)\n    # σ_y(T) = σ_y₀ * (1 - β*ΔT/T_ref)\n    yield_stress = params[2] * (1.0 - params[3] * dT / T_ref)\n    \n    # Yield strain at current temperature\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening coefficient (temperature-dependent)\n    K = params[4] * (1.0 - params[5] * dT / T_ref)\n    \n    # Strain hardening exponent\n    n = params[6]\n    \n    # Elastic stress (linear region)\n    elastic_stress = E * strain\n    \n    # Plastic strain (only positive values)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Plastic stress using power law hardening\n    # σ = σ_y + K * (ε_p)^n\n    plastic_stress = yield_stress + K * np.power(plastic_strain, n)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law - stress = E × strain, where E is temperature-dependent\n2. **Plastic region**: Power-law hardening with temperature-dependent properties\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n\nThe `equation_v1` provides a good foundation but can be improved. Let me refine it to better capture the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved stress model for aluminum rod with:\n    - Linear elastic region following Hooke's law\n    - Power-law plastic hardening with Ramberg-Osgood type behavior\n    - Temperature-dependent material properties\n    - Smooth transition between elastic and plastic regions\n    \"\"\"\n    # Temperature in Kelvin (assuming room temperature ~300K as reference)\n    T_ref = 300.0\n    dT = temp - T_ref\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E₀ * (1 - α*ΔT/T_ref)\n    E = params[0] * (1.0 - params[1] * dT / T_ref)\n    \n    # Temperature-dependent yield strength (linear decrease with temperature)\n    # σ_y(T) = σ_y₀ * (1 - β*ΔT/T_ref)\n    yield_stress = params[2] * (1.0 - params[3] * dT / T_ref)\n    \n    # Yield strain at current temperature\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening coefficient (temperature-dependent)\n    K = params[4] * (1.0 - params[5] * dT / T_ref)\n    \n    # Strain hardening exponent\n    n = params[6]\n    \n    # Elastic stress (linear region)\n    elastic_stress = E * strain\n    \n    # Plastic strain (only positive values)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Plastic stress using power law hardening\n    # σ = σ_y + K * (ε_p)^n\n    plastic_stress = yield_stress + K * np.power(plastic_strain, n)\n    \n    # Smooth transition using hyperbolic",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.787177735008299,
+  "evaluate_time_seconds": 0.10724306106567383,
+  "usage": {
+    "prompt_tokens": 647,
+    "completion_tokens": 512,
+    "total_tokens": 1159,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 519
+  }
+}

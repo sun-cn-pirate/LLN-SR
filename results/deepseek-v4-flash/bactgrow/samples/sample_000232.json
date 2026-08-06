@@ -1,0 +1,22 @@
+{
+  "sample_order": 232,
+  "round": 58,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with substrate inhibition and interaction terms.\"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    K_i = params[2]  # substrate inhibition constant\n    T_opt = params[3]\n    sigma_T = params[4]\n    pH_opt = params[5]\n    sigma_pH = params[6]\n    K_cap = params[7]\n    \n    # Monod kinetics with substrate inhibition (Haldane kinetics)\n    monod = (mu_max * s) / (K_s + s + (s**2 / K_i))\n    \n    # Temperature factor (Gaussian)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH factor (Gaussian)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population inhibition (logistic)\n    dens_factor = np.maximum(0, 1 - b / K_cap)\n    \n    # Temperature-pH interaction (synergistic effect when both are near optimal)\n    interaction = 1 + params[8] * np.exp(-((temp - T_opt) / sigma_T) * ((pH - pH_opt) / sigma_pH))\n    \n    return monod * temp_factor * ph_factor * dens_factor * interaction",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that models E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe existing equations already capture the key biological relationships well:\n1. **Monod kinetics** for substrate dependence (saturating function)\n2. **Gaussian optima** for temperature and pH (bell-shaped curves)\n3. **Logistic inhibition** for population density\n\nLet me think about potential improvements:\n\nThe current model is quite good, but I could consider:\n- Cross-interactions between temperature and pH\n- More complex substrate inhibition at high concentrations\n- Different temperature response shapes (asymmetric)\n\nHere's an improved version that adds substrate inhibition and considers potential interactions:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with substrate inhibition and interaction terms.\"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    K_i = params[2]  # substrate inhibition constant\n    T_opt = params[3]\n    sigma_T = params[4]\n    pH_opt = params[5]\n    sigma_pH = params[6]\n    K_cap = params[7]\n    \n    # Monod kinetics with substrate inhibition (Haldane kinetics)\n    monod = (mu_max * s) / (K_s + s + (s**2 / K_i))\n    \n    # Temperature factor (Gaussian)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH factor (Gaussian)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population inhibition (logistic)\n    dens_factor = np.maximum(0, 1 - b / K_cap)\n    \n    # Temperature-pH interaction (synergistic effect when both are near optimal)\n    interaction = 1 + params[8] * np.exp(-((temp - T_opt) / sigma_T) * ((pH - pH_opt) / sigma_pH))\n    \n    return monod * temp_factor * ph_factor * dens_factor * interaction\n```\n\nThis improved version:\n",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.78309661289677,
+  "evaluate_time_seconds": 0.07523846626281738,
+  "usage": {
+    "prompt_tokens": 788,
+    "completion_tokens": 512,
+    "total_tokens": 1300,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 276
+  }
+}

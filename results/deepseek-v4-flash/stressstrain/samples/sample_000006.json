@@ -1,0 +1,22 @@
+{
+  "sample_order": 6,
+  "round": 2,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temp)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening with temperature dependence\n    plastic_stress = params[2] * (1 - params[3] * temp) * np.power(strain, params[4])\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smooth maximum or weighted combination\n    transition = np.tanh(params[5] * (strain - params[6]))\n    \n    # Combined stress\n    stress = (1 - transition) * elastic_stress + transition * plastic_stress\n    \n    return stress",
+  "raw_response": "I'll help you discover the mathematical function structure for stress in an Aluminum rod. Let me think through the physics of this system.\n\n## Physical Analysis\n\nFor an Aluminum rod under stress:\n1. **Elastic region**: Follows Hooke's Law where stress = Young's modulus × strain\n2. **Plastic region**: Shows strain hardening behavior\n3. **Temperature effects**: Materials typically soften with increasing temperature\n\nThe key relationships:\n- In elastic region: σ = E(T) × ε (where E depends on temperature)\n- In plastic region: σ = K(T) × ε^n (power law hardening)\n- Temperature typically reduces yield strength and modulus\n\n## Mathematical Structure\n\nThe function needs to capture:\n1. Temperature-dependent elastic modulus\n2. Transition from elastic to plastic behavior\n3. Strain hardening in plastic region\n\nA good skeleton would be:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temp)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening with temperature dependence\n    plastic_stress = params[2] * (1 - params[3] * temp) * np.power(strain, params[4])\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smooth maximum or weighted combination\n    transition = np.tanh(params[5] * (strain - params[6]))\n    \n    # Combined stress\n    stress = (1 - transition) * elastic_stress + transition * plastic_stress\n    \n    return stress\n```\n\nHowever, let me provide a more complete version that handles both regions properly:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature-dependent Young's modulus\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Yield stress (temperature-dependent)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Strain hardening exponent\n    n = params[4]\n    \n    # Strength",
+  "score": -0.22472621446839228,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.288830482866615,
+  "evaluate_time_seconds": 0.07546329498291016,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

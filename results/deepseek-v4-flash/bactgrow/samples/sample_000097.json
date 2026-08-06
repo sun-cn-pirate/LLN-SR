@@ -1,0 +1,22 @@
+{
+  "sample_order": 97,
+  "round": 25,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (with minimum and maximum)\n    - Cardinal pH model (with minimum and maximum)\n    - Logistic population density effect\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]          # Maximum growth rate\n    Ks = params[1]              # Half-saturation constant for substrate\n    \n    # Monod term for substrate limitation (saturating curve)\n    monod = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model\n    # Growth increases linearly from T_min to T_opt, then decreases to T_max\n    T_min = params[2]\n    T_opt = params[3]\n    T_max = params[4]\n    \n    temp_effect = np.zeros_like(temp)\n    # Below T_min: no growth\n    mask_below = temp < T_min\n    # Between T_min and T_opt: linear increase\n    mask_inc = (temp >= T_min) & (temp < T_opt) \n    # Between T_opt and T_max: linear decrease\n    mask_dec = (temp >= T_opt) & (temp <= T_max)\n    # Above T_max: no growth\n    \n    temp_effect[mask_below] = 0\n    temp_effect[mask_inc] = (temp[mask_inc] - T_min) / (T_opt - T_min)",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that describes E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe growth rate should follow known biological principles:\n1. **Monod kinetics** for substrate limitation - growth increases with substrate but saturates\n2. **Temperature effect** - optimal growth at specific temperature, decreases away from it\n3. **pH effect** - optimal growth at specific pH, decreases away from it  \n4. **Population density** - growth typically decreases at high density (logistic growth)\n\nLet me create an improved version that captures all these effects:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (with minimum and maximum)\n    - Cardinal pH model (with minimum and maximum)\n    - Logistic population density effect\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]          # Maximum growth rate\n    Ks = params[1]              # Half-saturation constant for substrate\n    \n    # Monod term for substrate limitation (saturating curve)\n    monod = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model\n    # Growth increases linearly from T_min to T_opt, then decreases to T_max\n    T_min = params[2]\n    T_opt = params[3]\n    T_max = params[4]\n    \n    temp_effect = np.zeros_like(temp)\n    # Below T_min: no growth\n    mask_below = temp < T_min\n    # Between T_min and T_opt: linear increase\n    mask_inc = (temp >= T_min) & (temp < T_opt) \n    # Between T_opt and T_max: linear decrease\n    mask_dec = (temp >= T_opt) & (temp <= T_max)\n    # Above T_max: no growth\n    \n    temp_effect[mask_below] = 0\n    temp_effect[mask_inc] = (temp[mask_inc] - T_min) / (T_opt - T_min)\n    temp_effect[mask_dec] = (T_max - temp[m",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.70206980779767,
+  "evaluate_time_seconds": 0.06906652450561523,
+  "usage": {
+    "prompt_tokens": 727,
+    "completion_tokens": 512,
+    "total_tokens": 1239,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 727
+  }
+}

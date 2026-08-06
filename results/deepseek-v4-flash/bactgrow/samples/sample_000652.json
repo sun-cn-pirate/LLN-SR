@@ -1,0 +1,22 @@
+{
+  "sample_order": 652,
+  "round": 163,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model (asymmetric)\n    - Logistic density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = μ_max, params[1] = K_s)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model\n    # params[2] = T_min, params[3] = T_opt, params[4] = T_max\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_max) * (temp[valid_temp] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[valid_temp] - T_opt) - \n                            (T_opt - T_max) * (T_opt + T_min - 2*temp[valid_temp])))\n    \n    # pH effect using similar cardinal model\n    # params[5] = pH_min, params[6] = pH_opt, params[7] = pH_max\n    pH_min, pH_opt, pH_max = params[5], params[6], params[7]\n    ph_term = np.zeros_like(pH)\n    valid_ph = (pH > pH_min) & (pH < pH_max)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on biological principles. The key relationships are:\n\n1. **Substrate concentration (s)**: Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Optimal growth at ~37°C with decline at both extremes  \n3. **pH**: Optimal growth near neutral pH (7.0) with decline at extremes\n4. **Population density (b)**: Logistic-like inhibition at high densities\n\nLet me design the equation with proper biological constraints:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model (asymmetric)\n    - Logistic density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = μ_max, params[1] = K_s)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model\n    # params[2] = T_min, params[3] = T_opt, params[4] = T_max\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_max) * (temp[valid_temp] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[valid_temp] - T_opt) - \n                            (T_opt - T_max) * (T_opt + T_min - 2*temp[valid_temp])))\n    \n    # pH effect using similar cardinal model\n    # params[5] = pH_min, params[6] = pH_opt, params[7] = pH_max\n    pH_min, pH_opt, pH_max = params[5], params[6], params[7]\n    ph_term = np.zeros_like(pH)\n    valid_ph = (pH > pH_min) & (pH < pH_max)\n    ph_term[valid_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.1388900531455874,
+  "evaluate_time_seconds": 0.06979751586914062,
+  "usage": {
+    "prompt_tokens": 947,
+    "completion_tokens": 512,
+    "total_tokens": 1459,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 435
+  }
+}

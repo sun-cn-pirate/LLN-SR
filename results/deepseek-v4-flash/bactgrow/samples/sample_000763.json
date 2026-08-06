@@ -1,0 +1,22 @@
+{
+  "sample_order": 763,
+  "round": 191,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating bacterial growth kinetics.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Gaussian-like temperature and pH optima\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation constant)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic growth factor for population density (params[2] = carrying capacity)\n    logistic = (1 - b / params[2])\n    logistic = np.clip(logistic, 0, 1)  # Prevent negative growth\n    \n    # Temperature effect - Gaussian curve (params[3] = optimal temp, params[4] = temp sensitivity)\n    temp_effect = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH effect - Gaussian curve (params[5] = optimal pH, params[6] = pH sensitivity)\n    ph_effect = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Combine all effects\n    growth_rate = monod * logistic * temp_effect * ph_effect\n    \n    # Add baseline growth rate term (params[7])\n    return growth_rate + params[7]",
+  "raw_response": "I'll analyze the physical relationships in bacterial growth to create a more accurate mathematical function.\n\nIn bacterial growth kinetics, the key relationships are:\n\n1. **Population density (b)**: Growth typically follows logistic growth - rate increases with density but then decreases as carrying capacity is reached\n2. **Substrate concentration (s)**: Follows Monod kinetics - hyperbolic relationship where growth increases with substrate but saturates\n3. **Temperature (temp)**: Growth follows a bell-shaped curve with optimal temperature\n4. **pH (pH)**: Growth follows a bell-shaped curve with optimal pH\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating bacterial growth kinetics.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Gaussian-like temperature and pH optima\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation constant)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic growth factor for population density (params[2] = carrying capacity)\n    logistic = (1 - b / params[2])\n    logistic = np.clip(logistic, 0, 1)  # Prevent negative growth\n    \n    # Temperature effect - Gaussian curve (params[3] = optimal temp, params[4] = temp sensitivity)\n    temp_effect = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH effect - Gaussian curve (params[5] = optimal pH, params[6] = pH sensitivity)\n    ph_effect = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Combine all effects\n    growth_rate = monod * logistic * temp_effect * ph_effect\n    \n    # Add baseline growth rate term (params[7])\n    return growth_rate + params[7]\n```\n\nThis formulation captures:\n- **Monod kinetics** for substrate dependency (saturating behavior)\n- **Logistic growth** for population density (self-limiting behavior)\n- **Gaussian temperature profile** (optimal growth at specific temperature)\n- **Gaussian pH profile** (",
+  "score": -0.01939558518915182,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.75185905629769,
+  "evaluate_time_seconds": 0.08197355270385742,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 512,
+    "total_tokens": 924,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

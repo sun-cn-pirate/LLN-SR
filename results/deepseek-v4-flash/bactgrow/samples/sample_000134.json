@@ -1,0 +1,22 @@
+{
+  "sample_order": 134,
+  "round": 34,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\" \n    Monod kinetics for substrate, Gaussian temperature and pH optima, \n    logistic population inhibition.\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K_cap = params[6]\n\n    # Monod term\n    monod = (mu_max * s) / (K_s + s)\n\n    # Temperature factor (Gaussian)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n\n    # pH factor (Gaussian)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n\n    # Population inhibition (logistic)\n    dens_factor = np.maximum(0, 1 - b / K_cap)\n\n    return monod * temp_factor * ph_factor * dens_factor",
+  "raw_response": "We need to capture the physical relationships:  \n- Bacterial growth typically follows Monod kinetics with substrate concentration: μ = μ_max * s / (K_s + s)  \n- Temperature often has an Arrhenius-like or optimal curve effect (e.g., a Gaussian or a parabolic).  \n- pH also has an optimal range, often modeled as a Gaussian or product of terms.  \n- Population density might have a logistic or inhibition effect (e.g., carrying capacity).\n\nA reasonable combined function would be:\n\ngrowth = (μ_max * s / (K_s + s))  \n         * exp(-((temp - T_opt)^2) / (2σ_T^2))  \n         * exp(-((pH - pH_opt)^2) / (2σ_pH^2))  \n         * (1 - b / K_cap)\n\nWe can encode this with parameters.\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" \n    Monod kinetics for substrate, Gaussian temperature and pH optima, \n    logistic population inhibition.\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K_cap = params[6]\n\n    # Monod term\n    monod = (mu_max * s) / (K_s + s)\n\n    # Temperature factor (Gaussian)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n\n    # pH factor (Gaussian)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n\n    # Population inhibition (logistic)\n    dens_factor = np.maximum(0, 1 - b / K_cap)\n\n    return monod * temp_factor * ph_factor * dens_factor\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.850655441172421,
+  "evaluate_time_seconds": 0.07235050201416016,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 445,
+    "total_tokens": 773,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

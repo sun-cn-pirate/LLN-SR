@@ -1,0 +1,22 @@
+{
+  "sample_order": 870,
+  "round": 218,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Linear elastic region with temperature-dependent modulus\n    - Von Mises yield criterion with temperature dependence\n    - Power law hardening in plastic region\n    - Smooth transition using hyperbolic tangent\n    \n    Physics-based model:\n    - E(T) = E0 * (1 - α*T) for elastic modulus\n    - σ_y(T) = σ_y0 * (1 - T/T_melt)^n for yield stress\n    - σ = E*ε for ε < ε_y\n    - σ = σ_y + K*ε_p^n for ε > ε_y\n    \"\"\"\n    # Temperature in Kelvin (assuming input is in Celsius, add 273.15)\n    T = temp + 273.15\n    T_ref = 293.15  # Reference temperature (20°C)\n    \n    # Temperature-dependent elastic modulus\n    # params[0]: E0 (Young's modulus at T_ref)\n    # params[1]: thermal softening coefficient for E\n    E = params[0] * (1 - params[1] * (T - T_ref))\n    E = np.maximum(E, 0.1 * params[0])  # Keep positive\n    \n    # Temperature-dependent yield stress\n    # params[2]: σ_y0 (yield stress at T_ref)\n    # params[3]: thermal softening exponent for yield stress\n    T_melt = 933.47  # Melting temperature of Aluminium (K)\n    sigma_y = params[2] * (1 - (T - T_ref) / (T_melt - T_ref))**params",
+  "raw_response": "Looking at the problem, I need to model stress in an Aluminium rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: Linear relationship between stress and strain (Hooke's law), with temperature-dependent Young's modulus\n2. **Plastic region**: Non-linear hardening behavior, with temperature softening\n3. **Transition**: Smooth transition between elastic and plastic regions\n\nThe key physical considerations:\n- Young's modulus decreases with temperature (thermal softening)\n- Yield stress decreases with temperature\n- Work hardening occurs after yield\n- The transition should be smooth for numerical stability\n\nLet me create an improved version that better captures the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Linear elastic region with temperature-dependent modulus\n    - Von Mises yield criterion with temperature dependence\n    - Power law hardening in plastic region\n    - Smooth transition using hyperbolic tangent\n    \n    Physics-based model:\n    - E(T) = E0 * (1 - α*T) for elastic modulus\n    - σ_y(T) = σ_y0 * (1 - T/T_melt)^n for yield stress\n    - σ = E*ε for ε < ε_y\n    - σ = σ_y + K*ε_p^n for ε > ε_y\n    \"\"\"\n    # Temperature in Kelvin (assuming input is in Celsius, add 273.15)\n    T = temp + 273.15\n    T_ref = 293.15  # Reference temperature (20°C)\n    \n    # Temperature-dependent elastic modulus\n    # params[0]: E0 (Young's modulus at T_ref)\n    # params[1]: thermal softening coefficient for E\n    E = params[0] * (1 - params[1] * (T - T_ref))\n    E = np.maximum(E, 0.1 * params[0])  # Keep positive\n    \n    # Temperature-dependent yield stress\n    # params[2]: σ_y0 (yield stress at T_ref)\n    # params[3]: thermal softening exponent for yield stress\n    T_melt = 933.47  # Melting temperature of Aluminium (K)\n    sigma_y = params[2] * (1 - (T - T_ref) / (T_melt - T_ref))**params",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: operands could not be broadcast together with shapes (2161,) (10,) ",
+  "sample_time_seconds": 5.7796830967999995,
+  "evaluate_time_seconds": 0.0639796257019043,
+  "usage": {
+    "prompt_tokens": 1018,
+    "completion_tokens": 512,
+    "total_tokens": 1530,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 890
+  }
+}

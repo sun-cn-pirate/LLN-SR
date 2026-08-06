@@ -1,0 +1,22 @@
+{
+  "sample_order": 238,
+  "round": 60,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod considering:\n    - Elastic region (Hooke's law with temperature-dependent modulus)\n    - Plastic region (power-law hardening)\n    - Temperature-dependent yield stress\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temp)\n    E = params[0] * (1 - params[1] * (temp - 300) / 300)\n    \n    # Temperature-dependent yield stress (decreases with temp)\n    sigma_y = params[2] * (1 - params[3] * (temp - 300) / 300)\n    \n    # Elastic strain limit (yield strain)\n    epsilon_y = sigma_y / E\n    \n    # Plastic hardening exponent\n    n = params[4]\n    \n    # Plastic hardening coefficient\n    K = params[5]\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region\n    elastic_mask = strain <= epsilon_y\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region (power-law hardening)\n    plastic_mask = ~elastic_mask\n    if np.any(plastic_mask):\n        # Ramberg-Osgood type relationship\n        stress[plastic_mask] = sigma_y[plastic_mask] * (\n            1 + K * (strain[plastic_mask] - epsilon_y[plastic_mask]) / epsilon_y[plastic_mask]\n        ) ** n\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with strain and temperature as inputs.\n\nThe key physical relationships to consider:\n1. **Elastic region**: Follows Hooke's Law where stress = E × strain (E is Young's modulus, which decreases with temperature)\n2. **Plastic region**: Shows nonlinear behavior, often following power-law hardening\n3. **Temperature effects**: Material properties (modulus, yield stress) typically decrease with temperature\n\nThe transition between elastic and plastic regions occurs at the yield point, which depends on temperature.\n\nHere's my approach to create a physically meaningful function:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod considering:\n    - Elastic region (Hooke's law with temperature-dependent modulus)\n    - Plastic region (power-law hardening)\n    - Temperature-dependent yield stress\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temp)\n    E = params[0] * (1 - params[1] * (temp - 300) / 300)\n    \n    # Temperature-dependent yield stress (decreases with temp)\n    sigma_y = params[2] * (1 - params[3] * (temp - 300) / 300)\n    \n    # Elastic strain limit (yield strain)\n    epsilon_y = sigma_y / E\n    \n    # Plastic hardening exponent\n    n = params[4]\n    \n    # Plastic hardening coefficient\n    K = params[5]\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region\n    elastic_mask = strain <= epsilon_y\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region (power-law hardening)\n    plastic_mask = ~elastic_mask\n    if np.any(plastic_mask):\n        # Ramberg-Osgood type relationship\n        stress[plastic_mask] = sigma_y[plastic_mask] * (\n            1 + K * (strain[plastic_mask] - epsilon_y[plastic_mask]) / epsilon_y[plastic_mask]\n        ) ** n\n    \n    return stress\n```\n\nThis model captures:\n1. **Temperature-dependent modulus**: E decreases linearly with temperature above room temperature (300K)\n2. **Temperature-dependent yield stress**: σ_y decreases with temperature\n3. **Elastic",
+  "score": -0.19731844985139646,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.18043326260522,
+  "evaluate_time_seconds": 0.7932665348052979,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

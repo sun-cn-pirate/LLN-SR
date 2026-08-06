@@ -1,0 +1,22 @@
+{
+  "sample_order": 800,
+  "round": 200,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate considering:\n    - Monod kinetics for substrate\n    - Temperature optimum (Gaussian)\n    - pH optimum (Gaussian)\n    - Density-dependent effects\n    \"\"\"\n    # Monod kinetics for substrate limitation\n    monod = s / (params[0] + s)\n    \n    # Temperature factor using cardinal temperature model (asymmetric)\n    T_opt = params[1]\n    T_min = params[2]\n    T_max = params[3]\n    temp_factor = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * (T_opt - T_min) * (T_opt - T_min) * (T_opt - T_max) * (T_opt - T_max) * (T_opt - T_max)),\n        0.0\n    )\n    \n    # pH factor (Gaussian around optimum)\n    pH_opt = params[4]\n    pH_sigma = params[5]\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * pH_sigma**2))\n    \n    # Density-dependent factor (logistic-like)\n    K = params[6]  # carrying capacity\n    density_factor = (1 - b/K) if K > 0 else 1.0\n    density_factor = np.maximum(density_factor, 0)  # non-negative\n    \n    # Maximum growth rate\n    mu_max",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe key physical relationships to consider:\n1. **Monod kinetics**: Growth rate depends on substrate concentration in a saturating manner: μ = μmax * s/(Ks + s)\n2. **Temperature**: Growth follows an optimum curve (increases then decreases with temperature)\n3. **pH**: Also follows an optimum curve\n4. **Population density**: Could have logistic growth effects or inhibition at high densities\n\nLet me create a more comprehensive model that captures these biological relationships:\n\n```python\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate considering:\n    - Monod kinetics for substrate\n    - Temperature optimum (Gaussian)\n    - pH optimum (Gaussian)\n    - Density-dependent effects\n    \"\"\"\n    # Monod kinetics for substrate limitation\n    monod = s / (params[0] + s)\n    \n    # Temperature factor using cardinal temperature model (asymmetric)\n    T_opt = params[1]\n    T_min = params[2]\n    T_max = params[3]\n    temp_factor = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * (T_opt - T_min) * (T_opt - T_min) * (T_opt - T_max) * (T_opt - T_max) * (T_opt - T_max)),\n        0.0\n    )\n    \n    # pH factor (Gaussian around optimum)\n    pH_opt = params[4]\n    pH_sigma = params[5]\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * pH_sigma**2))\n    \n    # Density-dependent factor (logistic-like)\n    K = params[6]  # carrying capacity\n    density_factor = (1 - b/K) if K > 0 else 1.0\n    density_factor = np.maximum(density_factor, 0)  # non-negative\n    \n    # Maximum growth rate\n    mu_max",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'mu_max' is not defined",
+  "sample_time_seconds": 4.966725077945739,
+  "evaluate_time_seconds": 0.07010936737060547,
+  "usage": {
+    "prompt_tokens": 482,
+    "completion_tokens": 512,
+    "total_tokens": 994,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 98
+  }
+}

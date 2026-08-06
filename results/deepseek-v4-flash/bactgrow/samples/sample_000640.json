@@ -1,0 +1,22 @@
+{
+  "sample_order": 640,
+  "round": 160,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Temperature optimum (Arrhenius-like or Gaussian)\n    - pH optimum (Gaussian)\n    - Logistic growth limitation\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    # Saturating function: growth increases with substrate but plateaus\n    monod = params[0] * s / (params[1] + s)\n    \n    # Temperature effect using Gaussian (params[2]=T_opt, params[3]=T_sensitivity)\n    # E. coli optimal temperature ~37°C\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect using Gaussian (params[4]=pH_opt, params[5]=pH_sensitivity) \n    # E. coli optimal pH ~7.0\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Logistic term for population density (params[6]=carrying capacity)\n    # Growth decreases as population approaches carrying capacity\n    logistic = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all effects multiplicatively\n    return monod * temp_effect * ph_effect * logistic",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental and biological factors. Let me analyze the key relationships:\n\n1. **Substrate concentration (s)**: Growth typically follows Monod kinetics (saturating function)\n2. **Temperature (temp)**: Bacteria have optimal temperature ranges (Gaussian curve)\n3. **pH level**: Also has optimal range (Gaussian curve)  \n4. **Population density (b)**: Logistic growth limiting factor\n\nHere's my improved equation:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Temperature optimum (Arrhenius-like or Gaussian)\n    - pH optimum (Gaussian)\n    - Logistic growth limitation\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    # Saturating function: growth increases with substrate but plateaus\n    monod = params[0] * s / (params[1] + s)\n    \n    # Temperature effect using Gaussian (params[2]=T_opt, params[3]=T_sensitivity)\n    # E. coli optimal temperature ~37°C\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect using Gaussian (params[4]=pH_opt, params[5]=pH_sensitivity) \n    # E. coli optimal pH ~7.0\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Logistic term for population density (params[6]=carrying capacity)\n    # Growth decreases as population approaches carrying capacity\n    logistic = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all effects multiplicatively\n    return monod * temp_effect * ph_effect * logistic\n```\n\nThis equation captures the essential physics/biology:\n\n- **Monod term**: Saturating growth with substrate concentration (Michaelis-Menten type kinetics)\n- **Temperature Gaussian**: Optimal growth at specific temperature, decreasing away from optimum\n- **pH Gaussian**: Optimal growth at specific pH, decreasing away from optimum  \n-",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.3359760153107345,
+  "evaluate_time_seconds": 0.08100748062133789,
+  "usage": {
+    "prompt_tokens": 647,
+    "completion_tokens": 512,
+    "total_tokens": 1159,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 7
+  }
+}

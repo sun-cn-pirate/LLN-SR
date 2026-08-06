@@ -1,0 +1,22 @@
+{
+  "sample_order": 548,
+  "round": 137,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield strength\n    - Ramberg-Osgood type plastic hardening with temperature dependence\n    - Smooth elastic-plastic transition\n    - Physical constraints (non-negative stress)\n    \"\"\"\n    # Reference temperature (K) - typical room temperature\n    T_ref = 300.0\n    \n    # Temperature-dependent elastic modulus: E(T) = E₀(1 - α(T-T₀)/T₀)\n    # params[0]: E₀ (elastic modulus at reference temperature)\n    # params[1]: α (temperature coefficient for modulus)\n    E = params[0] * (1.0 - params[1] * (temp - T_ref) / T_ref)\n    \n    # Temperature-dependent yield strength: σ_y(T) = σ_y₀(1 - β(T-T₀)/T₀)\n    # params[2]: σ_y₀ (yield stress at reference temperature)\n    # params[3]: β (temperature coefficient for yield stress)\n    yield_stress = params[2] * (1.0 - params[3] * (temp - T_ref) / T_ref)\n    \n    # Prevent non-physical negative values\n    E = np.maximum(E, 1.0)  # Minimum modulus of 1 MPa\n    yield_stress = np.maximum(yield_stress, 0.0)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: Hooke's law σ = E·ε, where E is temperature-dependent\n2. **Plastic region**: Strain hardening behavior, typically modeled with power law\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n\nThe key relationships in aluminum:\n- Elastic modulus: E(T) = E₀[1 - α(T - T₀)]\n- Yield strength: σ_y(T) = σ_y₀[1 - β(T - T₀)]\n- In plastic region: σ = σ_y + K·ε_p^n\n\nLet me refine the model to better capture these physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield strength\n    - Ramberg-Osgood type plastic hardening with temperature dependence\n    - Smooth elastic-plastic transition\n    - Physical constraints (non-negative stress)\n    \"\"\"\n    # Reference temperature (K) - typical room temperature\n    T_ref = 300.0\n    \n    # Temperature-dependent elastic modulus: E(T) = E₀(1 - α(T-T₀)/T₀)\n    # params[0]: E₀ (elastic modulus at reference temperature)\n    # params[1]: α (temperature coefficient for modulus)\n    E = params[0] * (1.0 - params[1] * (temp - T_ref) / T_ref)\n    \n    # Temperature-dependent yield strength: σ_y(T) = σ_y₀(1 - β(T-T₀)/T₀)\n    # params[2]: σ_y₀ (yield stress at reference temperature)\n    # params[3]: β (temperature coefficient for yield stress)\n    yield_stress = params[2] * (1.0 - params[3] * (temp - T_ref) / T_ref)\n    \n    # Prevent non-physical negative values\n    E = np.maximum(E, 1.0)  # Minimum modulus of 1 MPa\n    yield_stress = np.maximum(yield_stress, 0.0)\n    \n    # Elastic strain at yield point\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.520273033063859,
+  "evaluate_time_seconds": 0.06602954864501953,
+  "usage": {
+    "prompt_tokens": 721,
+    "completion_tokens": 512,
+    "total_tokens": 1233,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 593
+  }
+}

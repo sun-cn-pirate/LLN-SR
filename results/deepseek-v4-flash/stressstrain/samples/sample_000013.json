@@ -1,0 +1,22 @@
+{
+  "sample_order": 13,
+  "round": 4,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature effects on elastic modulus and hardening\n    # E(T) = E0 * (1 - alpha*T)  where alpha is thermal softening coefficient\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Plastic hardening term with power law\n    # sigma_plastic = K * eps^n where K is strength coefficient, n is strain hardening exponent\n    K = params[2] * (1 - params[3] * temp)  # temperature-dependent strength\n    n = params[4]  # strain hardening exponent\n    \n    # Combine elastic and plastic terms\n    # Use a smooth transition between elastic and plastic regions\n    # This can be done with a combined model\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress using power law hardening\n    plastic_stress = K * np.power(np.maximum(strain, 0), n)\n    \n    # Blend using a smooth transition function\n    # Use exponential transition based on yield strain\n    yield_strain = params[5]\n    transition_sharpness = params[6]",
+  "raw_response": "Looking at this problem, we need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions.\n\nIn the elastic region, stress follows Hooke's law: σ = E·ε (where E is Young's modulus, which decreases with temperature). In the plastic region, we typically see a power-law hardening relationship.\n\nA common model for this is the Ramberg-Osgood equation, which combines elastic and plastic behavior. However, since we're given data for both regions, we need a function that captures:\n1. Linear elastic behavior at low strain\n2. Nonlinear plastic behavior at higher strain\n3. Temperature dependence (materials soften at higher temperatures)\n\nA good approach would be to use a modified Ramberg-Osgood type relationship with temperature-dependent parameters:\n\nσ = A(T) · ε + B(T) · ε^n\n\nWhere A(T) represents the elastic modulus (decreasing with temperature) and B(T) represents the hardening coefficient.\n\nHere's an improved version:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature effects on elastic modulus and hardening\n    # E(T) = E0 * (1 - alpha*T)  where alpha is thermal softening coefficient\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Plastic hardening term with power law\n    # sigma_plastic = K * eps^n where K is strength coefficient, n is strain hardening exponent\n    K = params[2] * (1 - params[3] * temp)  # temperature-dependent strength\n    n = params[4]  # strain hardening exponent\n    \n    # Combine elastic and plastic terms\n    # Use a smooth transition between elastic and plastic regions\n    # This can be done with a combined model\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress using power law hardening\n    plastic_stress = K * np.power(np.maximum(strain, 0), n)\n    \n    # Blend using a smooth transition function\n    # Use exponential transition based on yield strain\n    yield_strain = params[5]\n    transition_sharpness = params[6]\n    \n    # Smooth transition factor (sigmoid-like)\n    transition = 1 / (1 + np.exp(-(strain",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.058520825114101,
+  "evaluate_time_seconds": 0.07175230979919434,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

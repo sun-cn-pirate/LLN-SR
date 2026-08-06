@@ -1,0 +1,22 @@
+{
+  "sample_order": 902,
+  "round": 226,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic biological responses.\"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum growth rate, params[1] = carrying capacity\n    logistic_term = params[0] * np.maximum(b, 0) * (1 - np.maximum(b, 0)/params[1])\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant\n    monod_term = s / (params[2] + s)\n    \n    # Temperature response - asymmetric Gaussian (Cardinal Temperature Model)\n    # params[3] = optimal temperature, params[4] = lower temperature range\n    # params[5] = upper temperature range\n    temp_low = params[3] - params[4]\n    temp_high = params[3] + params[5]\n    \n    temp_term = np.zeros_like(temp)\n    # Below optimal temperature\n    mask_low = temp <= params[3]\n    temp_term[mask_low] = np.exp(-((temp[mask_low] - params[3])**2) / (2 * params[4]**2))\n    # Above optimal temperature\n    mask_high = temp > params[3]\n    temp_term[mask_high] = np.exp(-((temp[mask_high] - params[3])**2) / (2 * params[5]**2))\n    \n    # pH response - normal distribution\n    # params[6] = optimal pH, params[7] = pH sensitivity\n    ph_term = np.exp",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key biological relationships are:\n\n1. **Population density (b)**: Logistic growth with carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics (saturating effect)\n3. **Temperature (temp)**: Optimal temperature with decline at extremes\n4. **pH**: Optimal pH with decline at extremes\n\nThe current `equation_v0` and `equation_v1` are identical and have a good structure, but let me improve it by considering:\n\n- More realistic temperature response (asymmetric)\n- Potential interaction effects\n- Better parameter initialization\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic biological responses.\"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum growth rate, params[1] = carrying capacity\n    logistic_term = params[0] * np.maximum(b, 0) * (1 - np.maximum(b, 0)/params[1])\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant\n    monod_term = s / (params[2] + s)\n    \n    # Temperature response - asymmetric Gaussian (Cardinal Temperature Model)\n    # params[3] = optimal temperature, params[4] = lower temperature range\n    # params[5] = upper temperature range\n    temp_low = params[3] - params[4]\n    temp_high = params[3] + params[5]\n    \n    temp_term = np.zeros_like(temp)\n    # Below optimal temperature\n    mask_low = temp <= params[3]\n    temp_term[mask_low] = np.exp(-((temp[mask_low] - params[3])**2) / (2 * params[4]**2))\n    # Above optimal temperature\n    mask_high = temp > params[3]\n    temp_term[mask_high] = np.exp(-((temp[mask_high] - params[3])**2) / (2 * params[5]**2))\n    \n    # pH response - normal distribution\n    # params[6] = optimal pH, params[7] = pH sensitivity\n    ph_term = np.exp",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.77052617399022,
+  "evaluate_time_seconds": 0.07170987129211426,
+  "usage": {
+    "prompt_tokens": 866,
+    "completion_tokens": 512,
+    "total_tokens": 1378,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 354
+  }
+}

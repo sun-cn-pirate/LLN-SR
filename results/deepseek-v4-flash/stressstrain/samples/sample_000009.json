@@ -1,0 +1,22 @@
+{
+  "sample_order": 9,
+  "round": 3,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic limit (yield stress) - decreases with temperature\n    yield_strain = params[2] * (1 - params[3] * temp)\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening\n    # Strain hardening exponent typically 0.1-0.5\n    n = params[4]\n    \n    # Plastic stress (starts from yield)\n    plastic_stress = params[5] * E * yield_strain * np.power(\n        np.maximum(strain / yield_strain, 1.0), n\n    )\n    \n    # Combine: elastic below yield, plastic above\n    return np.where(strain <= yield_strain, elastic_stress, plastic_stress)",
+  "raw_response": "I'll approach this systematically, considering the physical behavior of aluminum under stress.\n\n**Physical Context:**\n- Aluminum exhibits elastic behavior (linear stress-strain) followed by plastic deformation (nonlinear)\n- Temperature affects material properties (Young's modulus decreases with temperature)\n- The relationship must capture both regions\n\n**Key considerations:**\n1. **Elastic region**: Linear relationship, stress = E × strain, where E (Young's modulus) decreases with temperature\n2. **Plastic region**: Nonlinear, often power-law or exponential hardening\n\nLet me design the function:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic limit (yield stress) - decreases with temperature\n    yield_strain = params[2] * (1 - params[3] * temp)\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening\n    # Strain hardening exponent typically 0.1-0.5\n    n = params[4]\n    \n    # Plastic stress (starts from yield)\n    plastic_stress = params[5] * E * yield_strain * np.power(\n        np.maximum(strain / yield_strain, 1.0), n\n    )\n    \n    # Combine: elastic below yield, plastic above\n    return np.where(strain <= yield_strain, elastic_stress, plastic_stress)\n```\n\nThis captures:\n- Temperature-dependent modulus (params[0], params[1])\n- Temperature-dependent yield point (params[2], params[3])\n- Power-law strain hardening (params[4], params[5])\n- Smooth transition between elastic and plastic regions\n\nThe function provides a physically meaningful model that can fit both elastic and plastic deformation data for aluminum at various temperatures.",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.463406822644174,
+  "evaluate_time_seconds": 0.07324743270874023,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 429,
+    "total_tokens": 683,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

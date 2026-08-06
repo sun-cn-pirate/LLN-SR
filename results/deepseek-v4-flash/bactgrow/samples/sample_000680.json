@@ -1,0 +1,22 @@
+{
+  "sample_order": 680,
+  "round": 170,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling of bacterial growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - using Ratkowsky model (square-root model)\n    # params[1] = minimum temperature, params[2] = optimal temperature\n    # params[3] = maximum temperature\n    T_min = params[1]\n    T_opt = params[2]\n    T_max = params[3]\n    \n    # Ratkowsky model: sqrt(mu) = b*(T - T_min)*(1 - exp(c*(T - T_max)))\n    # Simplified to avoid negative values at extreme temps\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_effect[mask] = ((temp[mask] - T_min) * (1 - np.exp(params[4] * (temp[mask] - T_max))))**2\n    \n    # pH effect - using cardinal pH model with optimal pH\n    # params[5] = minimum pH, params[6] = optimal pH, params[7] = maximum pH\n    pH_min = params[5]\n    pH_opt = params[6]\n    pH_max = params[7]\n    \n    # Cardinal pH model with asymmetry\n    ph_effect = np.zeros_like(pH)\n    mask_ph = (pH > pH_min) & (pH < pH_max)",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering:\n- Population density (b) - growth should be proportional to existing biomass\n- Substrate concentration (s) - Monod kinetics for substrate limitation\n- Temperature (temp) - typically has optimal range with decline at extremes\n- pH level - also has optimal range with decline at extremes\n\nThe current versions use simple bell curves for temperature and pH effects, but real bacterial growth often has:\n- Asymmetric temperature response (sharper decline at high temps)\n- pH response that may be asymmetric\n- Potential interactions between factors\n\nLet me create an improved version with more realistic physical modeling:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling of bacterial growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - using Ratkowsky model (square-root model)\n    # params[1] = minimum temperature, params[2] = optimal temperature\n    # params[3] = maximum temperature\n    T_min = params[1]\n    T_opt = params[2]\n    T_max = params[3]\n    \n    # Ratkowsky model: sqrt(mu) = b*(T - T_min)*(1 - exp(c*(T - T_max)))\n    # Simplified to avoid negative values at extreme temps\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_effect[mask] = ((temp[mask] - T_min) * (1 - np.exp(params[4] * (temp[mask] - T_max))))**2\n    \n    # pH effect - using cardinal pH model with optimal pH\n    # params[5] = minimum pH, params[6] = optimal pH, params[7] = maximum pH\n    pH_min = params[5]\n    pH_opt = params[6]\n    pH_max = params[7]\n    \n    # Cardinal pH model with asymmetry\n    ph_effect = np.zeros_like(pH)\n    mask_ph = (pH > pH_min) & (pH < pH_max)\n    ph_effect[mask",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.628619342111051,
+  "evaluate_time_seconds": 0.07140755653381348,
+  "usage": {
+    "prompt_tokens": 686,
+    "completion_tokens": 512,
+    "total_tokens": 1198,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 302
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9,
+  "round": 3,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved version of `equation_v0` incorporating:\n    - Monod kinetics for substrate limitation\n    - Logistic term for population density (carrying capacity)\n    - Gaussian temperature response (optimal temperature)\n    - Gaussian pH response (optimal pH)\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    K_capacity = params[2]\n    T_opt = params[3]\n    T_width = params[4]\n    pH_opt = params[5]\n    pH_width = params[6]\n    \n    # Monod term for substrate\n    substrate_term = s / (K_s + s)\n    \n    # Logistic term for density\n    density_term = np.maximum(1 - b / K_capacity, 0)  # ensures non-negative",
+  "raw_response": "We need to consider the physical meaning of each variable for bacterial growth rate:\n\n- **Population density (b)**: Growth rate typically follows logistic growth, so there's a density-dependent term like b(1 - b/K) where K is carrying capacity.\n- **Substrate concentration (s)**: Monod kinetics describe substrate-limited growth: μ = μ_max * s / (K_s + s).\n- **Temperature (temp)**: Usually follows an Arrhenius-type relationship or cardinal temperature model, with an optimal temperature.\n- **pH**: Also typically has an optimal range (bell-shaped curve).\n\nCombining these, a plausible skeleton is:\n\ngrowth_rate = μ_max * (s / (K_s + s)) * f(b) * g(temp) * h(pH)\n\nWhere:\n- f(b) = (1 - b/K) (logistic)\n- g(temp) = exp(-((temp - T_opt)/T_width)^2) (Gaussian)\n- h(pH) = exp(-((pH - pH_opt)/pH_width)^2) (Gaussian)\n\nWe'll express this with the parameter array:\n\nparams[0] = μ_max (max growth rate)\nparams[1] = K_s (half-saturation constant)\nparams[2] = K (carrying capacity)\nparams[3] = T_opt\nparams[4] = T_width\nparams[5] = pH_opt\nparams[6] = pH_width\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved version of `equation_v0` incorporating:\n    - Monod kinetics for substrate limitation\n    - Logistic term for population density (carrying capacity)\n    - Gaussian temperature response (optimal temperature)\n    - Gaussian pH response (optimal pH)\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    K_capacity = params[2]\n    T_opt = params[3]\n    T_width = params[4]\n    pH_opt = params[5]\n    pH_width = params[6]\n    \n    # Monod term for substrate\n    substrate_term = s / (K_s + s)\n    \n    # Logistic term for density\n    density_term = np.maximum(1 - b / K_capacity, 0)  # ensures non-negative\n    \n    #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.0493731666356325,
+  "evaluate_time_seconds": 0.07208943367004395,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

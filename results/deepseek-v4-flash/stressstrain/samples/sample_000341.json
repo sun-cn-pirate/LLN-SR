@@ -1,0 +1,22 @@
+{
+  "sample_order": 341,
+  "round": 86,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress (linear decrease)\n    - Temperature-dependent hardening coefficient (linear decrease)\n    - Temperature-dependent yield strain\n    - Power law hardening in plastic region\n    - Smooth transition between regions using logistic function\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus: E(T) = E₀(1 - α·T)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress: σ_y(T) = σ_y₀(1 - β·T)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Temperature-dependent hardening coefficient: K(T) = K₀(1 - γ·T)\n    K = params[4] * (1 - params[5] * temp)\n    \n    # Hardening exponent (typically 0.2-0.5 for aluminum)\n    n = params[6]\n    \n    # Temperature-dependent yield strain: ε_y = σ_y / E\n    epsilon_y = sigma_y / np.maximum(E, 1e-10)\n    \n    # Smooth transition factor using logistic function\n    # Sharpness parameter controls how quickly transition occurs\n    sharpness = params[7] * (1 + params[8] * temp)  # May be temperature-dependent\n    \n    # Transition function\n    transition = 1 / (1 + np.exp(-sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress\n    sigma_elastic = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress = Young's modulus × strain, where Young's modulus decreases with temperature\n2. **Plastic region**: Follows work hardening behavior (σ = σ_y + K·ε^n), where yield stress and hardening coefficient decrease with temperature\n3. **Transition**: Occurs at yield strain, which also depends on temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress (linear decrease)\n    - Temperature-dependent hardening coefficient (linear decrease)\n    - Temperature-dependent yield strain\n    - Power law hardening in plastic region\n    - Smooth transition between regions using logistic function\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus: E(T) = E₀(1 - α·T)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress: σ_y(T) = σ_y₀(1 - β·T)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Temperature-dependent hardening coefficient: K(T) = K₀(1 - γ·T)\n    K = params[4] * (1 - params[5] * temp)\n    \n    # Hardening exponent (typically 0.2-0.5 for aluminum)\n    n = params[6]\n    \n    # Temperature-dependent yield strain: ε_y = σ_y / E\n    epsilon_y = sigma_y / np.maximum(E, 1e-10)\n    \n    # Smooth transition factor using logistic function\n    # Sharpness parameter controls how quickly transition occurs\n    sharpness = params[7] * (1 + params[8] * temp)  # May be temperature-dependent\n    \n    # Transition function\n    transition = 1 / (1 + np.exp(-sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress\n    sigma_elastic = E * strain\n    \n    # Plastic stress with power law hardening\n    # Use strain - epsilon_y in plastic region for proper offset\n    plastic_strain =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.8522433349862695,
+  "evaluate_time_seconds": 0.06854701042175293,
+  "usage": {
+    "prompt_tokens": 937,
+    "completion_tokens": 512,
+    "total_tokens": 1449,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 41
+  }
+}

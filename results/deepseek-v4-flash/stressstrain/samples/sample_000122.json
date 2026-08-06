@@ -1,0 +1,22 @@
+{
+  "sample_order": 122,
+  "round": 31,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved stress model for aluminum rod incorporating:\n    - Elastic region (linear) with temperature-dependent modulus\n    - Plastic region (power-law hardening) with temperature softening\n    - Smooth transition at yield point\n    \"\"\"\n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1.0 - params[1] * (temp - 293.15))\n    \n    # Temperature softening factor for yield stress\n    temp_softening = np.exp(-params[2] * (temp - 293.15))\n    \n    # Yield stress (temperature-dependent)\n    yield_stress = params[3] * temp_softening\n    \n    # Elastic stress component\n    elastic_stress = E * strain\n    \n    # Plastic stress component (power-law hardening with yield offset)\n    strain_offset = np.maximum(strain - yield_stress/E, 0)\n    plastic_stress = params[4] * np.power(strain_offset, params[5]) * temp_softening\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smooth sigmoid-like transition\n    transition_factor = 1.0 / (1.0 + np.exp(-params[6] * (strain - yield_stress/E)))\n    \n    # Combined stress\n    stress = elastic_stress * (1 - transition_factor) + (yield_stress + plastic_stress) * transition_factor\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that includes both elastic and plastic regions with temperature dependence.\n\nKey physical principles:\n1. **Elastic region**: Linear stress-strain relationship (Hooke's law): σ = Eε\n2. **Plastic region**: Non-linear, typically power-law hardening\n3. **Temperature effects**: Higher temperature reduces strength and stiffness\n4. **Yield point**: Transition from elastic to plastic behavior\n\nLet me improve the model to better capture these physical behaviors:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved stress model for aluminum rod incorporating:\n    - Elastic region (linear) with temperature-dependent modulus\n    - Plastic region (power-law hardening) with temperature softening\n    - Smooth transition at yield point\n    \"\"\"\n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1.0 - params[1] * (temp - 293.15))\n    \n    # Temperature softening factor for yield stress\n    temp_softening = np.exp(-params[2] * (temp - 293.15))\n    \n    # Yield stress (temperature-dependent)\n    yield_stress = params[3] * temp_softening\n    \n    # Elastic stress component\n    elastic_stress = E * strain\n    \n    # Plastic stress component (power-law hardening with yield offset)\n    strain_offset = np.maximum(strain - yield_stress/E, 0)\n    plastic_stress = params[4] * np.power(strain_offset, params[5]) * temp_softening\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smooth sigmoid-like transition\n    transition_factor = 1.0 / (1.0 + np.exp(-params[6] * (strain - yield_stress/E)))\n    \n    # Combined stress\n    stress = elastic_stress * (1 - transition_factor) + (yield_stress + plastic_stress) * transition_factor\n    \n    return stress\n```\n\nThis improved version:\n1. **Temperature-dependent elastic modulus** (E decreases with temperature)\n2. **Exponential temperature softening** for yield stress\n3. **Power-law hardening** in plastic region with proper offset\n4. **Smooth transition** between elastic and plastic regions using sigmoid function\n5. **Physically meaningful parameters**",
+  "score": -0.19731426125725868,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.057503262069076,
+  "evaluate_time_seconds": 0.1288292407989502,
+  "usage": {
+    "prompt_tokens": 795,
+    "completion_tokens": 512,
+    "total_tokens": 1307,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 27
+  }
+}

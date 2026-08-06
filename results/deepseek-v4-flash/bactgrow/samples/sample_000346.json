@@ -1,0 +1,22 @@
+{
+  "sample_order": 346,
+  "round": 87,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating Monod kinetics, temperature and pH optima, and density effects.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    Ks = params[0]  # half-saturation constant\n    monod_term = s / (s + Ks)\n    \n    # Temperature response (cardinal temperature model)\n    Tmin = params[1]\n    Topt = params[2]\n    Tmax = params[3]\n    \n    # Cardinal temperature model (simplified)\n    temp_term = np.where(temp < Topt, \n                        (temp - Tmin) / (Topt - Tmin), \n                        (Tmax - temp) / (Tmax - Topt))\n    temp_term = np.clip(temp_term, 0, None)  # non-negative\n    \n    # pH response (bell-shaped)\n    pH_opt = params[4]\n    pH_range = params[5]\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_range ** 2))\n    \n    # Density-dependent inhibition (logistic)\n    b_max = params[6]  # carrying capacity\n    density_term = (1 - b / b_max)\n    density_term = np.clip(density_term, 0, None)  # non-negative\n    \n    # Maximum specific growth rate\n    mu_max = params[7]\n    \n    # Combine all terms\n    growth_rate = mu_max * monod_term * temp_term * pH_term * density_term\n    \n    return growth_rate",
+  "raw_response": "I'll think through the physical relationships for E. coli bacterial growth rate.\n\nE. coli growth typically follows:\n1. **Monod kinetics** for substrate limitation: μ = μ_max * s/(Ks + s)\n2. **Temperature dependence**: Arrhenius-like or cardinal temperature model (growth increases to optimum, then decreases)\n3. **pH dependence**: Typically bell-shaped curve with optimum around 6.5-7.5\n4. **Population density effects**: Can have logistic growth (density-dependent inhibition at high density)\n\nA good model combining these would be:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating Monod kinetics, temperature and pH optima, and density effects.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    Ks = params[0]  # half-saturation constant\n    monod_term = s / (s + Ks)\n    \n    # Temperature response (cardinal temperature model)\n    Tmin = params[1]\n    Topt = params[2]\n    Tmax = params[3]\n    \n    # Cardinal temperature model (simplified)\n    temp_term = np.where(temp < Topt, \n                        (temp - Tmin) / (Topt - Tmin), \n                        (Tmax - temp) / (Tmax - Topt))\n    temp_term = np.clip(temp_term, 0, None)  # non-negative\n    \n    # pH response (bell-shaped)\n    pH_opt = params[4]\n    pH_range = params[5]\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_range ** 2))\n    \n    # Density-dependent inhibition (logistic)\n    b_max = params[6]  # carrying capacity\n    density_term = (1 - b / b_max)\n    density_term = np.clip(density_term, 0, None)  # non-negative\n    \n    # Maximum specific growth rate\n    mu_max = params[7]\n    \n    # Combine all terms\n    growth_rate = mu_max * monod_term * temp_term * pH_term * density_term\n    \n    return growth_rate\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.828464513178915,
+  "evaluate_time_seconds": 0.07312846183776855,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 482,
+    "total_tokens": 894,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

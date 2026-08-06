@@ -1,0 +1,22 @@
+{
+  "sample_order": 217,
+  "round": 55,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate based on Monod kinetics and environmental factors.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μ_max * S / (K_s + S)\n    mu_max = params[0]\n    K_s = params[1]\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (cardinal temperature model)\n    # Using a modified Ratkowsky model for E. coli\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # Temperature function that peaks at optimal temperature\n    if T_opt > T_min and T_opt < T_max:\n        temp_term = ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n    else:\n        temp_term = 1.0\n    \n    # pH effect (Gaussian-like curve around optimal pH)\n    pH_opt = params[5]\n    pH_range = params[6]\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_range**2))\n    \n    # Population density effect (logistic growth limitation)\n    carrying_capacity = params[7]\n    density_term = (1 - b / carrying_capacity)\n    \n    # Combined growth rate\n    growth",
+  "raw_response": "Looking at the problem, I need to find the mathematical function that represents E. Coli bacterial growth rate considering population density, substrate concentration, temperature, and pH level.\n\nThe most established model for bacterial growth is the Monod equation, which relates growth rate to substrate concentration. However, we also need to account for:\n\n1. **Substrate concentration**: Monod kinetics (Michaelis-Menten type)\n2. **Temperature**: Cardinal temperature model with minimum, optimal, and maximum temperatures\n3. **pH**: Gaussian-like response around optimal pH\n4. **Population density**: Logistic growth limitation (carrying capacity)\n\nThe `equation_v0` already implements this comprehensive model. Let me verify and improve it:\n\n```python\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate based on Monod kinetics and environmental factors.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μ_max * S / (K_s + S)\n    mu_max = params[0]\n    K_s = params[1]\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (cardinal temperature model)\n    # Using a modified Ratkowsky model for E. coli\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # Temperature function that peaks at optimal temperature\n    if T_opt > T_min and T_opt < T_max:\n        temp_term = ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n    else:\n        temp_term = 1.0\n    \n    # pH effect (Gaussian-like curve around optimal pH)\n    pH_opt = params[5]\n    pH_range = params[6]\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_range**2))\n    \n    # Population density effect (logistic growth limitation)\n    carrying_capacity = params[7]\n    density_term = (1 - b / carrying_capacity)\n    \n    # Combined growth rate\n    growth",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'growth' is not defined",
+  "sample_time_seconds": 4.29037406668067,
+  "evaluate_time_seconds": 0.07033061981201172,
+  "usage": {
+    "prompt_tokens": 749,
+    "completion_tokens": 512,
+    "total_tokens": 1261,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 749
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 972,
+  "round": 243,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress\n    - Power law hardening in plastic region\n    - Smooth transition between elastic and plastic regions\n    \n    Physical model:\n    - Elastic: σ = E(T)·ε\n    - Plastic: σ = σ_y(T) + K·(ε - ε_y)^n\n    - E(T) = E₀(1 - α·T)\n    - σ_y(T) = σ_y0·(1 - β·T)\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T=0 (E₀)\n    # params[1]: temperature sensitivity for modulus (α)\n    E = params[0] * (1 - params[1] * temp)\n    E = np.maximum(E, 0.1 * params[0])  # Prevent negative/unphysical modulus",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that represents stress in an Aluminium rod considering both elastic and plastic regions, with temperature dependence.\n\nKey physical considerations:\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where E is temperature-dependent\n2. **Plastic region**: Shows strain hardening, typically following power law behavior\n3. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me analyze the existing versions and improve them:\n\n**Issues with current versions:**\n- v0 has some non-physical parameter choices (using maximum(temp,0) might not be appropriate for all cases)\n- v1 improves but could be more physically accurate\n- Both use tanh for transition but might need better scaling\n\n**Physical improvements needed:**\n1. Elastic modulus typically follows: E(T) = E₀(1 - β·T) or exponential decay\n2. Yield stress follows similar thermal softening\n3. In plastic region, true stress-strain relationship is often: σ = K·ε^n (Ramberg-Osgood)\n4. Need to ensure continuity at yield point\n\nLet me create an improved version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress\n    - Power law hardening in plastic region\n    - Smooth transition between elastic and plastic regions\n    \n    Physical model:\n    - Elastic: σ = E(T)·ε\n    - Plastic: σ = σ_y(T) + K·(ε - ε_y)^n\n    - E(T) = E₀(1 - α·T)\n    - σ_y(T) = σ_y0·(1 - β·T)\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T=0 (E₀)\n    # params[1]: temperature sensitivity for modulus (α)\n    E = params[0] * (1 - params[1] * temp)\n    E = np.maximum(E, 0.1 * params[0])  # Prevent negative/unphysical modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T=",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.343675442039967,
+  "evaluate_time_seconds": 0.06691312789916992,
+  "usage": {
+    "prompt_tokens": 957,
+    "completion_tokens": 512,
+    "total_tokens": 1469,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 829
+  }
+}

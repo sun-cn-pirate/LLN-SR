@@ -1,0 +1,22 @@
+{
+  "sample_order": 350,
+  "round": 88,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth model with physiological constraints.\"\"\"\n    \n    # Unpack parameters with physical meaning\n    mu_max = np.abs(params[0]) + 0.1     # maximum growth rate (must be positive)\n    K_s = np.abs(params[1]) + 0.01       # half-saturation constant (positive)\n    T_opt = params[2]                    # optimal temperature\n    sigma_T = np.abs(params[3]) + 0.1    # temperature sensitivity\n    pH_opt = params[4]                   # optimal pH\n    sigma_pH = np.abs(params[5]) + 0.1   # pH sensitivity\n    K_b = np.abs(params[6]) + 100        # carrying capacity\n    n = np.abs(params[7]) + 1.0          # Hill coefficient for substrate\n    \n    # Monod kinetics with Hill coefficient for sigmoidal response\n    monod = (s**n) / (K_s**n + s**n)\n    \n    # Temperature effect (Gaussian, but bounded to [0,1])\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    temp_factor = np.clip(temp_factor, 0, 1)\n    \n    # pH effect (Gaussian, but bounded to [0,1])\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    ph_factor = np.clip(ph_factor, 0, 1)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. Let me analyze the physical relationships:\n\n1. **Population density (b)**: Typically has a logistic/carrying capacity effect - growth slows as population approaches capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics (Michaelis-Menten type)\n3. **Temperature (temp)**: Usually has an optimal temperature with reduced growth at extremes\n4. **pH level**: Also has an optimal pH with reduced growth at extremes\n\nThe current versions already capture these key relationships. Let me improve slightly to handle edge cases and add more realistic biological constraints.\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth model with physiological constraints.\"\"\"\n    \n    # Unpack parameters with physical meaning\n    mu_max = np.abs(params[0]) + 0.1     # maximum growth rate (must be positive)\n    K_s = np.abs(params[1]) + 0.01       # half-saturation constant (positive)\n    T_opt = params[2]                    # optimal temperature\n    sigma_T = np.abs(params[3]) + 0.1    # temperature sensitivity\n    pH_opt = params[4]                   # optimal pH\n    sigma_pH = np.abs(params[5]) + 0.1   # pH sensitivity\n    K_b = np.abs(params[6]) + 100        # carrying capacity\n    n = np.abs(params[7]) + 1.0          # Hill coefficient for substrate\n    \n    # Monod kinetics with Hill coefficient for sigmoidal response\n    monod = (s**n) / (K_s**n + s**n)\n    \n    # Temperature effect (Gaussian, but bounded to [0,1])\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    temp_factor = np.clip(temp_factor, 0, 1)\n    \n    # pH effect (Gaussian, but bounded to [0,1])\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    ph_factor = np.clip(ph_factor, 0, 1)\n    \n    # Logistic density effect with smooth transition",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.297369488980621,
+  "evaluate_time_seconds": 0.06775522232055664,
+  "usage": {
+    "prompt_tokens": 809,
+    "completion_tokens": 512,
+    "total_tokens": 1321,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 809
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 120,
+  "round": 30,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` with elastic-plastic behavior.\n    \n    Uses a combination of linear elastic response and nonlinear plastic hardening,\n    with temperature-dependent modulus.\n    \"\"\"\n    # Temperature effect on modulus (decreases with temperature)\n    temp_factor = 1.0 / (1.0 + params[3] * np.maximum(temp, 0))\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = params[0] * strain * temp_factor\n    \n    # Plastic region: power law hardening\n    # Only activate when strain exceeds yield strain\n    yield_strain = params[4] / (params[0] * temp_factor)\n    plastic_stress = params[1] * np.maximum(strain - yield_strain, 0)**params[2] * temp_factor\n    \n    # Combine elastic and plastic contributions\n    stress = elastic_stress + plastic_stress\n    \n    # Smooth transition between regions using sigmoid\n    transition = 1.0 / (1.0 + np.exp(-params[5] * (strain - yield_strain)))\n    stress = elastic_stress * (1 - transition) + (elastic_stress + plastic_stress) * transition\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod that exhibits both elastic and plastic behavior as a function of strain and temperature.\n\nIn the elastic region, stress follows Hooke's law: σ = E·ε, where E is Young's modulus which typically decreases with temperature.\n\nIn the plastic region, the stress-strain relationship becomes nonlinear, often following a power law or similar hardening behavior.\n\nKey physical considerations:\n1. Elastic region: Linear relationship between stress and strain\n2. Plastic region: Nonlinear relationship, typically showing strain hardening\n3. Temperature effect: Modulus decreases with temperature, and yield stress decreases\n\nA good mathematical skeleton would combine:\n- A linear elastic term\n- A nonlinear plastic term that activates at higher strains\n- Temperature dependence that reduces both elastic modulus and yield stress\n\nHere's my improved version:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` with elastic-plastic behavior.\n    \n    Uses a combination of linear elastic response and nonlinear plastic hardening,\n    with temperature-dependent modulus.\n    \"\"\"\n    # Temperature effect on modulus (decreases with temperature)\n    temp_factor = 1.0 / (1.0 + params[3] * np.maximum(temp, 0))\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = params[0] * strain * temp_factor\n    \n    # Plastic region: power law hardening\n    # Only activate when strain exceeds yield strain\n    yield_strain = params[4] / (params[0] * temp_factor)\n    plastic_stress = params[1] * np.maximum(strain - yield_strain, 0)**params[2] * temp_factor\n    \n    # Combine elastic and plastic contributions\n    stress = elastic_stress + plastic_stress\n    \n    # Smooth transition between regions using sigmoid\n    transition = 1.0 / (1.0 + np.exp(-params[5] * (strain - yield_strain)))\n    stress = elastic_stress * (1 - transition) + (elastic_stress + plastic_stress) * transition\n    \n    return stress\n```\n\nThis function captures:\n- Linear elastic behavior at low strains (Hooke's law)\n- Power-law hardening in the plastic region\n- Temperature-dependent modulus (decreasing with temperature)\n- Smooth transition between elastic and plastic regions\n- Physical parameters: E (",
+  "score": -0.13397126785722946,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.891609739977866,
+  "evaluate_time_seconds": 0.10042905807495117,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

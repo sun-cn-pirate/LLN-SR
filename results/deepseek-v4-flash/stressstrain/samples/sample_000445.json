@@ -1,0 +1,22 @@
+{
+  "sample_order": 445,
+  "round": 112,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering:\n    - Temperature-dependent elastic modulus (nonlinear decrease)\n    - Temperature-dependent yield stress (exponential decrease)\n    - Bilinear hardening in plastic region\n    - Smooth transition using sigmoid function\n    \"\"\"\n    \n    # Temperature in Kelvin (assuming input is Celsius and converting)\n    T = temp + 273.15\n    \n    # Elastic modulus: E(T) = E0 * (1 - alpha*T - beta*T^2)\n    # Captures nonlinear temperature dependence\n    E = params[0] * (1 - params[1] * T - params[2] * T**2)\n    \n    # Yield stress: sigma_y(T) = sigma_y0 * exp(-gamma*T)\n    # Exponential decay with temperature is physically realistic\n    sigma_y = params[3] * np.exp(-params[4] * T)\n    \n    # Hardening modulus (slope in plastic region)\n    H = params[5] * (1 - params[6] * T)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition parameter (sharper transition at higher temperatures)\n    sharpness = params[7] * (1 + params[8] * T)",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: Hooke's law applies - stress is linearly proportional to strain with Young's modulus E(T) that decreases with temperature\n2. **Plastic region**: The material yields and work-hardens, with yield stress and hardening behavior dependent on temperature\n3. **Temperature effects**: Both Young's modulus and yield stress typically decrease with increasing temperature\n\nThe key insight is that we need:\n- A clear distinction between elastic and plastic regions\n- Proper temperature dependence\n- A smooth transition between regions\n- Physical meaning in the parameters\n\nLooking at the v1 attempt, it has some issues:\n- The transition function uses a fixed parameter for the transition strain, but this should be temperature-dependent\n- The power law hardening might not capture the full behavior\n- The elastic modulus temperature dependence is too simplistic\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering:\n    - Temperature-dependent elastic modulus (nonlinear decrease)\n    - Temperature-dependent yield stress (exponential decrease)\n    - Bilinear hardening in plastic region\n    - Smooth transition using sigmoid function\n    \"\"\"\n    \n    # Temperature in Kelvin (assuming input is Celsius and converting)\n    T = temp + 273.15\n    \n    # Elastic modulus: E(T) = E0 * (1 - alpha*T - beta*T^2)\n    # Captures nonlinear temperature dependence\n    E = params[0] * (1 - params[1] * T - params[2] * T**2)\n    \n    # Yield stress: sigma_y(T) = sigma_y0 * exp(-gamma*T)\n    # Exponential decay with temperature is physically realistic\n    sigma_y = params[3] * np.exp(-params[4] * T)\n    \n    # Hardening modulus (slope in plastic region)\n    H = params[5] * (1 - params[6] * T)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition parameter (sharper transition at higher temperatures)\n    sharpness = params[7] * (1 + params[8] * T)\n    \n    # Sigmoid function for smooth transition\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.262344942893833,
+  "evaluate_time_seconds": 0.06845617294311523,
+  "usage": {
+    "prompt_tokens": 624,
+    "completion_tokens": 512,
+    "total_tokens": 1136,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 112
+  }
+}

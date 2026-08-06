@@ -1,0 +1,22 @@
+{
+  "sample_order": 481,
+  "round": 121,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - β*T)\n    E0 = params[0]  # Young's modulus at 0K\n    beta = params[1]  # Temperature coefficient for E\n    E = E0 * (1 - beta * temp)\n    \n    # Elastic stress: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic stress: Power-law hardening with thermal softening\n    # σ_plastic = K * ε^n * (T_ref/T)^m\n    K = params[2]  # Strength coefficient\n    n = params[3]  # Strain hardening exponent\n    T_ref = params[4]  # Reference temperature\n    m = params[5]  # Thermal softening exponent\n    \n    # Temperature ratio for softening (avoid division by zero)\n    temp_ratio = np.where(temp > 0, T_ref/temp, 1.0)\n    thermal_softening = np.power(temp_ratio, m)\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = K * np.power(np.maximum(strain, 0), n) * thermal_softening",
+  "raw_response": "Looking at this problem, I need to model the stress-strain behavior of an aluminum rod considering both elastic and plastic regions, with temperature effects. \n\nThe key physical relationships are:\n1. **Elastic region**: Hooke's law (σ = E·ε) where E is temperature-dependent\n2. **Plastic region**: Power-law hardening (σ = K·ε^n) with thermal softening\n3. **Temperature effects**: Both E and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me analyze the current versions:\n\n**equation_v0** is too simplistic - just linear combination of strain and temperature.\n\n**equation_v1** has good physics but could be improved:\n- The transition function might need refinement\n- Temperature effects could be more sophisticated\n- The yield strain calculation could be more physical\n\n**equation_v2** should improve upon v1 by:\n- Better handling of temperature effects\n- More physically accurate transition\n- Better numerical stability\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - β*T)\n    E0 = params[0]  # Young's modulus at 0K\n    beta = params[1]  # Temperature coefficient for E\n    E = E0 * (1 - beta * temp)\n    \n    # Elastic stress: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic stress: Power-law hardening with thermal softening\n    # σ_plastic = K * ε^n * (T_ref/T)^m\n    K = params[2]  # Strength coefficient\n    n = params[3]  # Strain hardening exponent\n    T_ref = params[4]  # Reference temperature\n    m = params[5]  # Thermal softening exponent\n    \n    # Temperature ratio for softening (avoid division by zero)\n    temp_ratio = np.where(temp > 0, T_ref/temp, 1.0)\n    thermal_softening = np.power(temp_ratio, m)\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = K * np.power(np.maximum(strain, 0), n) * thermal_softening\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.041397633962333,
+  "evaluate_time_seconds": 0.06890249252319336,
+  "usage": {
+    "prompt_tokens": 648,
+    "completion_tokens": 512,
+    "total_tokens": 1160,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 392
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 27,
+  "round": 7,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # Monod term for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature: simple parabolic (optimal temp)\n    temp_opt = params[1]\n    temp_effect = np.exp(-((temp - temp_opt)**2) / (2 * params[2]**2))\n    \n    # pH: parabolic around optimal pH\n    pH_opt = params[3]\n    pH_effect = np.exp(-((pH - pH_opt)**2) / (2 * params[4]**2))\n    \n    # Density dependence: logistic inhibition\n    density_effect = 1 - b / params[5]\n    \n    # Combine\n    return params[6] * monod * temp_effect * pH_effect * np.clip(density_effect, 0, None)",
+  "raw_response": "We need to think about what microbial growth rate depends on.  \nIn biology, bacterial growth rate is often modeled with:\n\n1. **Monod kinetics** for substrate limitation:  \n   μ = μ_max * s / (K_s + s)\n\n2. **Temperature dependence** (often Arrhenius or Cardinal Temperature Model)  \n   Growth increases with temp up to an optimum, then falls.\n\n3. **pH** also has an optimal range.\n\n4. **Population density** can cause inhibition (logistic term).\n\nA more realistic skeleton could combine these:\n\n```python\ndef equation_v1(b, s, temp, pH, params):\n    # Monod term for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature: simple parabolic (optimal temp)\n    temp_opt = params[1]\n    temp_effect = np.exp(-((temp - temp_opt)**2) / (2 * params[2]**2))\n    \n    # pH: parabolic around optimal pH\n    pH_opt = params[3]\n    pH_effect = np.exp(-((pH - pH_opt)**2) / (2 * params[4]**2))\n    \n    # Density dependence: logistic inhibition\n    density_effect = 1 - b / params[5]\n    \n    # Combine\n    return params[6] * monod * temp_effect * pH_effect * np.clip(density_effect, 0, None)\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 3.9395656059496105,
+  "evaluate_time_seconds": 0.07477426528930664,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 305,
+    "total_tokens": 633,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

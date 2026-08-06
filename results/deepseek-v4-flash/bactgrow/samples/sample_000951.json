@@ -1,0 +1,22 @@
+{
+  "sample_order": 951,
+  "round": 238,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Bacterial growth rate with Monod kinetics, temperature and pH optima, and logistic growth limitation.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_capacity = params[6]  # Carrying capacity for logistic growth\n    \n    # Monod term for substrate limitation (saturating)\n    monod = s / (Ks + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian optimum)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Logistic growth limitation (density-dependent)\n    logistic = (1 - b / K_capacity)\n    logistic = np.maximum(logistic, 0)  # Ensure non-negative\n    \n    # Growth rate: Monod kinetics × environmental factors × logistic limitation\n    growth = mu_max * b * monod * temp_factor * ph_factor * logistic\n    \n    return growth",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - growth should be proportional to population\n- Substrate concentration (s) - Monod kinetics (saturating effect)\n- Temperature (temp) - optimal growth temperature with decline at extremes\n- pH level (pH) - optimal pH with decline at extremes\n\nThe physical relationships suggest:\n1. Growth increases with population density (first-order kinetics)\n2. Substrate follows Monod/Michaelis-Menten saturating kinetics\n3. Temperature and pH have optimal ranges with Gaussian-like decline\n\nHere's my implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Bacterial growth rate with Monod kinetics, temperature and pH optima, and logistic growth limitation.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_capacity = params[6]  # Carrying capacity for logistic growth\n    \n    # Monod term for substrate limitation (saturating)\n    monod = s / (Ks + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian optimum)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Logistic growth limitation (density-dependent)\n    logistic = (1 - b / K_capacity)\n    logistic = np.maximum(logistic, 0)  # Ensure non-negative\n    \n    # Growth rate: Monod kinetics × environmental factors × logistic limitation\n    growth = mu_max * b * monod * temp_factor * ph_factor * logistic\n    \n    return growth\n```\n\nThis model captures:\n1. **Population density (b)**: Growth is proportional to existing population (first-order) but limited by",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.156911913771182,
+  "evaluate_time_seconds": 0.07672834396362305,
+  "usage": {
+    "prompt_tokens": 636,
+    "completion_tokens": 512,
+    "total_tokens": 1148,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 124
+  }
+}

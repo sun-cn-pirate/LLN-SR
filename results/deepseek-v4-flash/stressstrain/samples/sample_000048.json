@@ -1,0 +1,22 @@
+{
+  "sample_order": 48,
+  "round": 12,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model combining elastic and plastic behavior with temperature effects.\n    Uses a smooth transition between elastic and plastic regions.\n    \n    Model: σ = [E0*(1-α*T)]*ε * exp(-ε/ε_y) + [K0*(1-β*T)]*ε^n * (1-exp(-ε/ε_y))\n    \n    Where:\n    - First term: elastic behavior (dominant at small strains)\n    - Second term: plastic hardening (dominant at large strains)\n    - Temperature reduces both elastic modulus and plastic strength\n    \"\"\"\n    # Temperature in absolute scale (assume room temp ~300K if needed)\n    T_ref = 300.0\n    \n    # Material parameters\n    E0 = params[0]      # Young's modulus at reference temperature\n    alpha = params[1]   # temperature coefficient for elastic modulus\n    K0 = params[2]      # strength coefficient at reference temperature\n    beta = params[3]    # temperature coefficient for plastic strength\n    n",
+  "raw_response": "We need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. \n\nIn the elastic region, stress follows Hooke's law: σ = E(T) × ε, where E is the temperature-dependent Young's modulus. In the plastic region, stress typically follows a power-law hardening model: σ = K(T) × ε^n, where K is the strength coefficient and n is the strain hardening exponent.\n\nA common unified model for both regions is the Ramberg-Osgood relationship:\nε = σ/E + K(σ/σ_y)^n\n\nBut we need stress as a function of strain, so we need to invert this. For a simpler functional form that captures both regions, we can use:\n\nσ = E(T) × ε for small strains (elastic)\nσ = σ_y(T) + K(T) × (ε - ε_y)^n for larger strains (plastic)\n\nA unified smooth approximation could be:\nσ = E(T) × ε × (1 - exp(-ε/ε_0)) + K(T) × ε^n\n\nFor temperature dependence, Young's modulus decreases with temperature: E(T) = E_0 × (1 - α(T - T_0)), and flow stress also decreases with temperature.\n\nA unified equation that captures both regimes:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model combining elastic and plastic behavior with temperature effects.\n    Uses a smooth transition between elastic and plastic regions.\n    \n    Model: σ = [E0*(1-α*T)]*ε * exp(-ε/ε_y) + [K0*(1-β*T)]*ε^n * (1-exp(-ε/ε_y))\n    \n    Where:\n    - First term: elastic behavior (dominant at small strains)\n    - Second term: plastic hardening (dominant at large strains)\n    - Temperature reduces both elastic modulus and plastic strength\n    \"\"\"\n    # Temperature in absolute scale (assume room temp ~300K if needed)\n    T_ref = 300.0\n    \n    # Material parameters\n    E0 = params[0]      # Young's modulus at reference temperature\n    alpha = params[1]   # temperature coefficient for elastic modulus\n    K0 = params[2]      # strength coefficient at reference temperature\n    beta = params[3]    # temperature coefficient for plastic strength\n    n",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'n' is not defined",
+  "sample_time_seconds": 6.845873079728335,
+  "evaluate_time_seconds": 0.06961822509765625,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

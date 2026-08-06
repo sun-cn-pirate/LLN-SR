@@ -1,0 +1,22 @@
+{
+  "sample_order": 288,
+  "round": 72,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic and plastic regions\n    \n    Physical model:\n    - Elastic region: σ = E(T) * ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) * (1 + K*ε_plastic)^n (work hardening)\n    - Temperature dependence of Young's modulus: E(T) = E₀ - α*T\n    - Temperature dependence of yield stress: σ_y(T) = σ_y0 * exp(-β*T)\n    \n    Combined using smooth transition between elastic and plastic regions\n    \"\"\"\n    # Temperature-dependent Young's modulus (GPa for aluminum ~70 at room temp)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress (MPa for aluminum ~276)\n    sigma_y = params[2] * np.exp(-params[3] * temp)\n    \n    # Elastic stress\n    sigma_elastic = E * strain\n    \n    # Plastic strain (strain beyond yield)\n    strain_plastic = np.maximum(strain - sigma_y/E, 0)\n    \n    # Plastic stress with work hardening\n    sigma_plastic = sigma_y + params[4] * strain_plastic**params[5]\n    \n    # Smooth transition between elastic and plastic (using sigmoid-like function)\n    transition = 1 / (1 + np.exp(-params[6] * (strain * E - sigma_y)))",
+  "raw_response": "I need to think about the physics of an aluminum rod under stress, considering both elastic and plastic regions.\n\nIn the elastic region, stress follows Hooke's Law:\nσ = E * ε\nwhere E is Young's modulus (which decreases with temperature)\n\nIn the plastic region, stress-strain relationship becomes nonlinear, often following a power law or exhibiting work hardening. The temperature dependence is also important.\n\nA common model for metals considering both elastic and plastic behavior is the Ramberg-Osgood equation:\nε = σ/E + K(σ/E)^n\n\nOr in terms of stress:\nσ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n\nFor temperature dependence, Young's modulus typically decreases linearly with temperature:\nE(T) = E₀ - α*T\n\nLet me create a more physically meaningful function:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic and plastic regions\n    \n    Physical model:\n    - Elastic region: σ = E(T) * ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) * (1 + K*ε_plastic)^n (work hardening)\n    - Temperature dependence of Young's modulus: E(T) = E₀ - α*T\n    - Temperature dependence of yield stress: σ_y(T) = σ_y0 * exp(-β*T)\n    \n    Combined using smooth transition between elastic and plastic regions\n    \"\"\"\n    # Temperature-dependent Young's modulus (GPa for aluminum ~70 at room temp)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress (MPa for aluminum ~276)\n    sigma_y = params[2] * np.exp(-params[3] * temp)\n    \n    # Elastic stress\n    sigma_elastic = E * strain\n    \n    # Plastic strain (strain beyond yield)\n    strain_plastic = np.maximum(strain - sigma_y/E, 0)\n    \n    # Plastic stress with work hardening\n    sigma_plastic = sigma_y + params[4] * strain_plastic**params[5]\n    \n    # Smooth transition between elastic and plastic (using sigmoid-like function)\n    transition = 1 / (1 + np.exp(-params[6] * (strain * E - sigma_y)))\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.4100850792601705,
+  "evaluate_time_seconds": 0.07028412818908691,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

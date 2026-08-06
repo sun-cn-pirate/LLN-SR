@@ -1,0 +1,22 @@
+{
+  "sample_order": 806,
+  "round": 202,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version that models elastic-plastic behavior with temperature-dependent material properties.\n    \n    The model captures:\n    - Linear elastic region with temperature-dependent modulus\n    - Smooth transition to plastic region\n    - Power-law strain hardening in plastic region\n    - Temperature softening of both modulus and yield strength\n    \"\"\"\n    \n    # Material parameters (with physical meaning)\n    E0 = params[0]        # Young's modulus at reference temperature (GPa)\n    alpha = params[1]     # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]     # Reference temperature (K)\n    sigma_y0 = params[3]  # Yield strength at reference temperature (MPa)\n    K = params[4]         # Hardening coefficient (MPa)\n    n = params[5]         # Hardening exponent (dimensionless)\n    beta = params[6]      # Temperature softening coefficient for yield (1/K)\n    \n    # Ensure parameters are positive for physical validity\n    E0 = np.abs(E0)\n    sigma_y0 = np.abs(sigma_y0)\n    K = np.abs(K)\n    n = np.abs(n) + 0.1  # Keep n > 0\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Prevent negative modulus\n    \n    # Temperature-dependent yield strength\n    sigma_y",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature effects. Let me analyze the physical relationships:\n\n1. **Elastic region**: Follows Hooke's law (σ = Eε), where E decreases with temperature\n2. **Plastic region**: Shows strain hardening, with yield strength decreasing with temperature\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with increasing temperature\n\nThe key physical considerations:\n- Elastic modulus: E(T) = E₀(1 - α(T - T₀))\n- Yield strength: σ_y(T) = σ_y₀(1 - β(T - T₀))\n- Plastic hardening: typically follows power law σ = σ_y + K(ε_plastic)^n\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version that models elastic-plastic behavior with temperature-dependent material properties.\n    \n    The model captures:\n    - Linear elastic region with temperature-dependent modulus\n    - Smooth transition to plastic region\n    - Power-law strain hardening in plastic region\n    - Temperature softening of both modulus and yield strength\n    \"\"\"\n    \n    # Material parameters (with physical meaning)\n    E0 = params[0]        # Young's modulus at reference temperature (GPa)\n    alpha = params[1]     # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]     # Reference temperature (K)\n    sigma_y0 = params[3]  # Yield strength at reference temperature (MPa)\n    K = params[4]         # Hardening coefficient (MPa)\n    n = params[5]         # Hardening exponent (dimensionless)\n    beta = params[6]      # Temperature softening coefficient for yield (1/K)\n    \n    # Ensure parameters are positive for physical validity\n    E0 = np.abs(E0)\n    sigma_y0 = np.abs(sigma_y0)\n    K = np.abs(K)\n    n = np.abs(n) + 0.1  # Keep n > 0\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Prevent negative modulus\n    \n    # Temperature-dependent yield strength\n    sigma_y",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'sigma_y' is not defined",
+  "sample_time_seconds": 4.941382245160639,
+  "evaluate_time_seconds": 0.068023681640625,
+  "usage": {
+    "prompt_tokens": 667,
+    "completion_tokens": 512,
+    "total_tokens": 1179,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 27
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 330,
+  "round": 83,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation (with half-saturation constant)\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric bell curve (using Ratkowsky-like model)\n    # Optimal temperature is params[1], width is params[2]\n    temp_effect = np.exp(-((temp - params[1])**2) / (2 * params[2]**2))\n    \n    # pH effect - asymmetric bell curve (optimal pH is params[3], width is params[4])\n    ph_effect = np.exp(-((pH - params[3])**2) / (2 * params[4]**2))\n    \n    # Growth rate: combine effects with biomass\n    # params[5] is maximum specific growth rate\n    # Add small offset to prevent zero growth at zero biomass\n    return params[5] * b * monod * temp_effect * ph_effect + params[6] * b",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe physical relationships to consider:\n1. **Population density (b)**: Growth rate typically increases with biomass (more bacteria → more growth)\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature with reduced growth at extremes (bell-shaped curve)\n4. **pH level (pH)**: Also has an optimal pH with reduced growth at extremes (bell-shaped curve)\n\nThe `equation_v0` already captures these physical relationships well with:\n- Monod kinetics for substrate\n- Gaussian (bell-shaped) curves for temperature and pH effects\n- Linear relationship with biomass\n\nHowever, I can improve this by:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation (with half-saturation constant)\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric bell curve (using Ratkowsky-like model)\n    # Optimal temperature is params[1], width is params[2]\n    temp_effect = np.exp(-((temp - params[1])**2) / (2 * params[2]**2))\n    \n    # pH effect - asymmetric bell curve (optimal pH is params[3], width is params[4])\n    ph_effect = np.exp(-((pH - params[3])**2) / (2 * params[4]**2))\n    \n    # Growth rate: combine effects with biomass\n    # params[5] is maximum specific growth rate\n    # Add small offset to prevent zero growth at zero biomass\n    return params[5] * b * monod * temp_effect * ph_effect + params[6] * b\n```\n\nThis improved version:\n- Maintains the Monod kinetics for substrate (physically accurate)\n- Uses Gaussian curves for temperature and pH effects (captures optimal conditions)\n- Includes a baseline growth term (params[6] * b) to account for maintenance metabolism\n- Keeps the multiplicative nature of environmental factors (all must be favorable",
+  "score": -0.019221468270115383,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.774959529750049,
+  "evaluate_time_seconds": 0.11418414115905762,
+  "usage": {
+    "prompt_tokens": 500,
+    "completion_tokens": 512,
+    "total_tokens": 1012,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 500
+  }
+}

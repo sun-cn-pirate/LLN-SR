@@ -1,0 +1,22 @@
+{
+  "sample_order": 226,
+  "round": 57,
+  "island_id": 2,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` incorporating elastic-plastic behavior and temperature effects.\n    \n    Physics-based model:\n    - Elastic region: Linear stress-strain (Hooke's law)\n    - Plastic region: Power-law hardening\n    - Temperature: Modulus and yield stress decrease with temperature\n    \n    Structure: \n    stress = E(T) * strain  for elastic region\n    stress = sigma_y(T) * (1 + k*strain_p)^n  for plastic region\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temp)\n    E = params[0] * (1 - params[1] * temp)  # E0 * (1 - alpha_T * T)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Elastic strain limit (strain at yield)\n    strain_yield = sigma_y / E\n    \n    # Determine if in elastic or plastic region\n    elastic_mask = strain <= strain_yield\n    plastic_mask = ~elastic_mask\n    \n    # Elastic stress\n    stress_elastic = E * strain\n    \n    # Plastic stress (power-law hardening)\n    # sigma = sigma_y * (1 + k * epsilon_p)^n\n    # where epsilon_p is plastic strain\n    epsilon_p = strain - strain_yield\n    stress_plastic = sigma_y * (1 + params[4] * epsilon_p) ** params[5]\n    \n    # Combine\n    stress = np.where(elastic_mask, stress_elastic, stress_plastic)\n    \n    return stress",
+  "raw_response": "I'll help you discover the mathematical function structure for stress in an Aluminium rod. Based on the physics of materials, stress-strain relationships involve both elastic (Hooke's law) and plastic (yield) regions, with temperature effects.\n\nLet me think through this:\n\n1. **Elastic region**: Stress = Young's modulus × strain (Hooke's law), where Young's modulus decreases with temperature\n2. **Plastic region**: Stress-strain relationship becomes nonlinear, often modeled with power laws or exponential terms\n3. **Temperature effects**: Material properties (modulus, yield strength) typically decrease with increasing temperature\n\nHere's my improved equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` incorporating elastic-plastic behavior and temperature effects.\n    \n    Physics-based model:\n    - Elastic region: Linear stress-strain (Hooke's law)\n    - Plastic region: Power-law hardening\n    - Temperature: Modulus and yield stress decrease with temperature\n    \n    Structure: \n    stress = E(T) * strain  for elastic region\n    stress = sigma_y(T) * (1 + k*strain_p)^n  for plastic region\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temp)\n    E = params[0] * (1 - params[1] * temp)  # E0 * (1 - alpha_T * T)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Elastic strain limit (strain at yield)\n    strain_yield = sigma_y / E\n    \n    # Determine if in elastic or plastic region\n    elastic_mask = strain <= strain_yield\n    plastic_mask = ~elastic_mask\n    \n    # Elastic stress\n    stress_elastic = E * strain\n    \n    # Plastic stress (power-law hardening)\n    # sigma = sigma_y * (1 + k * epsilon_p)^n\n    # where epsilon_p is plastic strain\n    epsilon_p = strain - strain_yield\n    stress_plastic = sigma_y * (1 + params[4] * epsilon_p) ** params[5]\n    \n    # Combine\n    stress = np.where(elastic_mask, stress_elastic, stress_plastic)\n    \n    return stress\n```\n\nHowever, this might be too complex. Let me try",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.722563856747001,
+  "evaluate_time_seconds": 0.07216453552246094,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

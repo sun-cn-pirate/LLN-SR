@@ -1,0 +1,22 @@
+{
+  "sample_order": 101,
+  "round": 26,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering elastic-plastic transition with temperature effects.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε, where E decreases with temperature\n    - Plastic region: σ = σ_y(T)·(1 + ε_plastic/ε_0)^n, power-law hardening\n    - Smooth transition using hyperbolic tangent (more physical than logistic)\n    \n    Temperature dependencies follow typical metallic behavior:\n    - E(T) = E₀·(1 - α·T) with α ~ 0.0005/°C for aluminum\n    - σ_y(T) = σ_y₀·(1 - β·T) with β ~ 0.001/°C\n    \"\"\"\n    \n    # Temperature in absolute terms (Kelvin) to avoid negative values\n    T_ref = params[0]  # Reference temperature\n    T_eff = np.maximum(temp - T_ref, 0)  # Effective temperature above reference\n    \n    # Temperature-dependent Young's modulus (decreases with temperature)\n    E = params[1] * (1 - params[2] * T_eff)\n    E = np.maximum(E, params[3])  # Ensure minimum modulus\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[4] * (1 - params[5] * T_eff)\n    sigma_y = np.maximum(sigma_y, params[6])  # Ensure minimum yield stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's Law: σ = E·ε, where E (Young's modulus) decreases with temperature\n2. **Plastic region**: Stress follows power-law hardening: σ = σ_y + K·ε^n, where σ_y (yield stress) and K (hardening coefficient) also depend on temperature\n3. **Transition**: There's a smooth transition between elastic and plastic behavior at the yield point\n\nThe key improvements needed:\n\n- The transition should be based on strain exceeding a yield strain threshold\n- Temperature effects should be more realistic (often exponential or polynomial)\n- The hardening behavior should be more physically accurate\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering elastic-plastic transition with temperature effects.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε, where E decreases with temperature\n    - Plastic region: σ = σ_y(T)·(1 + ε_plastic/ε_0)^n, power-law hardening\n    - Smooth transition using hyperbolic tangent (more physical than logistic)\n    \n    Temperature dependencies follow typical metallic behavior:\n    - E(T) = E₀·(1 - α·T) with α ~ 0.0005/°C for aluminum\n    - σ_y(T) = σ_y₀·(1 - β·T) with β ~ 0.001/°C\n    \"\"\"\n    \n    # Temperature in absolute terms (Kelvin) to avoid negative values\n    T_ref = params[0]  # Reference temperature\n    T_eff = np.maximum(temp - T_ref, 0)  # Effective temperature above reference\n    \n    # Temperature-dependent Young's modulus (decreases with temperature)\n    E = params[1] * (1 - params[2] * T_eff)\n    E = np.maximum(E, params[3])  # Ensure minimum modulus\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[4] * (1 - params[5] * T_eff)\n    sigma_y = np.maximum(sigma_y, params[6])  # Ensure minimum yield stress\n    \n    # Yield strain (st",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.45159192988649,
+  "evaluate_time_seconds": 0.07187628746032715,
+  "usage": {
+    "prompt_tokens": 624,
+    "completion_tokens": 512,
+    "total_tokens": 1136,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 368
+  }
+}

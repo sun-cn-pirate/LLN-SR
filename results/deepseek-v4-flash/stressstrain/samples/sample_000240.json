@@ -1,0 +1,22 @@
+{
+  "sample_order": 240,
+  "round": 60,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with elastic-plastic behavior and temperature dependence.\"\"\"\n    \n    # Extract parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus\n    n = params[2]       # Strain hardening exponent\n    K = params[3]       # Strength coefficient\n    T0 = params[4]      # Reference temperature (K)\n    yield_strain = params[5]  # Yield strain at reference temperature\n    \n    # Temperature-dependent Young's modulus\n    E = E0 * (1 - alpha * (temp - T0))\n    \n    # Temperature-dependent yield strain\n    yield_strain_temp = yield_strain * (1 + alpha * (temp - T0))\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening)\n    plastic_stress = K * (strain - yield_strain_temp)**n\n    \n    # Combine using smooth transition (using sigmoid-like function)\n    # For strains below yield, use elastic; above yield, use plastic\n    transition = 1 / (1 + np.exp(-params[6] * (strain - yield_strain_temp)))\n    \n    # Total stress\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at the physical problem of stress in an aluminum rod under both elastic and plastic deformation, I need to consider:\n\n1. **Elastic region**: Follows Hooke's law where stress = Young's modulus × strain\n2. **Plastic region**: Shows nonlinear behavior, often modeled with power-law hardening\n3. **Temperature effects**: Thermal expansion and temperature-dependent material properties\n\nThe relationship should capture:\n- Linear elastic behavior at low strains\n- Nonlinear plastic behavior at higher strains  \n- Temperature dependence of the material properties\n\nHere's my improved equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with elastic-plastic behavior and temperature dependence.\"\"\"\n    \n    # Extract parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus\n    n = params[2]       # Strain hardening exponent\n    K = params[3]       # Strength coefficient\n    T0 = params[4]      # Reference temperature (K)\n    yield_strain = params[5]  # Yield strain at reference temperature\n    \n    # Temperature-dependent Young's modulus\n    E = E0 * (1 - alpha * (temp - T0))\n    \n    # Temperature-dependent yield strain\n    yield_strain_temp = yield_strain * (1 + alpha * (temp - T0))\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening)\n    plastic_stress = K * (strain - yield_strain_temp)**n\n    \n    # Combine using smooth transition (using sigmoid-like function)\n    # For strains below yield, use elastic; above yield, use plastic\n    transition = 1 / (1 + np.exp(-params[6] * (strain - yield_strain_temp)))\n    \n    # Total stress\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis equation captures:\n- **Elastic region**: Linear relationship E×ε where E decreases with temperature\n- **Plastic region**: Power-law hardening σ = K(ε - ε_y)^n\n- **Temperature effects**: Both modulus and yield strength decrease with temperature\n- **Smooth transition** between elastic and plastic regions using a sigmoid function\n\n",
+  "score": -0.24411083601236183,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.4600741672329605,
+  "evaluate_time_seconds": 0.07091379165649414,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 10,
+  "round": 3,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    # Elastic modulus (temperature dependent)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Plastic hardening parameters\n    A = params[2]  # yield stress\n    B = params[3]  # hardening coefficient\n    n = params[4]  # hardening exponent\n    \n    # Temperature softening\n    T_soft = 1 - params[5] * temp\n    \n    # Elastic-plastic transition\n    yield_strain = A / E\n    \n    # Smooth transition using sigmoid\n    transition = 1 / (1 + np.exp(-params[6] * (strain - yield_strain)))\n    \n    # Elastic contribution\n    elastic_stress = E * strain\n    \n    # Plastic contribution\n    plastic_stress = (A + B * np.power(strain - yield_strain, n)) * T_soft\n    \n    # Combine\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature effects. \n\nThe key physical relationships are:\n- In the elastic region: σ = E·ε (Hooke's law), where E is Young's modulus\n- In the plastic region: stress-strain relationship becomes nonlinear (typically power-law hardening)\n- Temperature affects material properties (thermal softening)\n\nFor aluminum, a common constitutive model is the Johnson-Cook model:\nσ = (A + B·εⁿ)(1 - C·T*)\n\nwhere T* is homologous temperature. But since we need a simpler parametric form, I'll consider:\n\n1. Linear elastic term\n2. Power-law hardening for plastic region  \n3. Temperature softening effect\n\nHere's my improved version:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0`.\"\"\"\n    # Elastic modulus (temperature dependent)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Plastic hardening parameters\n    A = params[2]  # yield stress\n    B = params[3]  # hardening coefficient\n    n = params[4]  # hardening exponent\n    \n    # Temperature softening\n    T_soft = 1 - params[5] * temp\n    \n    # Elastic-plastic transition\n    yield_strain = A / E\n    \n    # Smooth transition using sigmoid\n    transition = 1 / (1 + np.exp(-params[6] * (strain - yield_strain)))\n    \n    # Elastic contribution\n    elastic_stress = E * strain\n    \n    # Plastic contribution\n    plastic_stress = (A + B * np.power(strain - yield_strain, n)) * T_soft\n    \n    # Combine\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis model captures:\n- Temperature-dependent elastic modulus (thermal softening)\n- Elastic region following Hooke's law\n- Plastic region with power-law hardening\n- Smooth transition between elastic and plastic regions\n- Temperature effects on plastic flow stress\n\nThe parameters represent:\n- params[0]: reference elastic modulus at room temperature\n- params[1]: temperature coefficient for modulus\n- params[2]: yield stress\n- params[3]: hardening coefficient\n- params[4]: hardening exponent",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.587194885127246,
+  "evaluate_time_seconds": 0.07282066345214844,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

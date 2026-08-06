@@ -1,0 +1,22 @@
+{
+  "sample_order": 18,
+  "round": 5,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # params[0]: maximum growth rate\n    # params[1]: substrate half-saturation constant\n    # params[2]: min temperature\n    # params[3]: max temperature\n    # params[4]: min pH\n    # params[5]: max pH\n    # params[6]: optimal temperature (for more refined model)\n    # params[7]: optimal pH (for more refined model)\n    \n    # Monod kinetics for substrate\n    monod = s / (params[1] + s)\n    \n    # Cardinal temperature model (simplified)\n    temp_factor = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[3])\n    temp_factor[mask] = ((temp[mask] - params[2]) * (params[3] - temp[mask])) / ((params[6] - params[2]) * (params[3] - params[6]))\n    \n    # Cardinal pH model (simplified)\n    ph_factor = np.zeros_like(pH)\n    mask = (pH > params[4]) & (pH < params[5])\n    ph_factor[mask] = ((pH[mask] - params[4]) * (params[5] - pH[mask]))",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on four inputs: population density (b), substrate concentration (s), temperature (temp), and pH level.\n\nLet me analyze the physical relationships:\n\n1. **Population density (b)**: Growth rate is typically proportional to existing biomass (exponential growth), but can be limited by carrying capacity (logistic growth). So `dN/dt ∝ b` initially, but may be more complex.\n\n2. **Substrate concentration (s)**: Monod kinetics apply - growth rate increases with substrate but saturates: `s/(Ks + s)` where Ks is the half-saturation constant.\n\n3. **Temperature (temp)**: E. Coli has optimal growth temperature (~37°C) with growth ceasing below ~10°C and above ~50°C. A cardinal temperature model works well.\n\n4. **pH level**: E. Coli grows optimally around pH 7, with inhibition at extreme pH values.\n\nThe most biologically accurate model would combine these factors multiplicatively (since they're independent limiting factors):\n\n```python\ndef equation(b, s, temp, pH, params):\n    # params[0]: maximum growth rate\n    # params[1]: substrate half-saturation constant\n    # params[2]: min temperature\n    # params[3]: max temperature\n    # params[4]: min pH\n    # params[5]: max pH\n    # params[6]: optimal temperature (for more refined model)\n    # params[7]: optimal pH (for more refined model)\n    \n    # Monod kinetics for substrate\n    monod = s / (params[1] + s)\n    \n    # Cardinal temperature model (simplified)\n    temp_factor = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[3])\n    temp_factor[mask] = ((temp[mask] - params[2]) * (params[3] - temp[mask])) / ((params[6] - params[2]) * (params[3] - params[6]))\n    \n    # Cardinal pH model (simplified)\n    ph_factor = np.zeros_like(pH)\n    mask = (pH > params[4]) & (pH < params[5])\n    ph_factor[mask] = ((pH[mask] - params[4]) * (params[5] - pH[mask]))",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.033593858126551,
+  "evaluate_time_seconds": 0.0916740894317627,
+  "usage": {
+    "prompt_tokens": 540,
+    "completion_tokens": 512,
+    "total_tokens": 1052,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 540
+  }
+}

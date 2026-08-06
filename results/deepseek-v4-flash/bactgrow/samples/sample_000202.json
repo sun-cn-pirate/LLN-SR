@@ -1,0 +1,22 @@
+{
+  "sample_order": 202,
+  "round": 51,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Unpack parameters (using more physically meaningful structure)\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]          # Half-saturation constant for substrate (concentration units)\n    Kb = params[2]          # Carrying capacity (density units)\n    T_opt = params[3]       # Optimal temperature (degrees C)\n    T_width = params[4]     # Temperature sensitivity width\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH sensitivity width\n    \n    # Prevent division by zero issues\n    s_safe = np.maximum(s, 1e-10)\n    b_safe = np.maximum(b, 1e-10)\n    \n    # 1. Substrate limitation using Monod kinetics\n    substrate_factor = s_safe / (Ks + s_safe)\n    \n    # 2. Density limitation (logistic growth)\n    # Using a smooth sigmoid to prevent negative growth rates\n    density_factor = 1.0 / (1.0 + np.exp((b - Kb) / (0.1 * Kb)))\n    \n    # 3. Temperature effect - using a broader, more realistic curve\n    # Using a double exponential (Arrhenius-type with cold and hot denaturation)\n    temp_factor = np.exp(-((temp - T_opt) / T_width) ** 2)",
+  "raw_response": "Looking at this bacterial growth rate problem, I need to consider the key biological factors:\n\n1. **Substrate limitation** - Monod kinetics (s/(Ks+s))\n2. **Population density** - Logistic growth limitation (1 - b/K)\n3. **Temperature** - Usually has an optimal range with decline at extremes\n4. **pH** - Similar to temperature, has an optimal range\n\nThe current implementation in `equation_v0` and `equation_v1` looks reasonable, but I should verify it captures all the physical relationships properly.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Unpack parameters (using more physically meaningful structure)\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]          # Half-saturation constant for substrate (concentration units)\n    Kb = params[2]          # Carrying capacity (density units)\n    T_opt = params[3]       # Optimal temperature (degrees C)\n    T_width = params[4]     # Temperature sensitivity width\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH sensitivity width\n    \n    # Prevent division by zero issues\n    s_safe = np.maximum(s, 1e-10)\n    b_safe = np.maximum(b, 1e-10)\n    \n    # 1. Substrate limitation using Monod kinetics\n    substrate_factor = s_safe / (Ks + s_safe)\n    \n    # 2. Density limitation (logistic growth)\n    # Using a smooth sigmoid to prevent negative growth rates\n    density_factor = 1.0 / (1.0 + np.exp((b - Kb) / (0.1 * Kb)))\n    \n    # 3. Temperature effect - using a broader, more realistic curve\n    # Using a double exponential (Arrhenius-type with cold and hot denaturation)\n    temp_factor = np.exp(-((temp - T_opt) / T_width) ** 2)\n    \n    # 4. pH effect - similar bell-shaped curve\n    # Using a smooth response that goes to zero at extreme",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.097075860016048,
+  "evaluate_time_seconds": 0.07038450241088867,
+  "usage": {
+    "prompt_tokens": 1024,
+    "completion_tokens": 512,
+    "total_tokens": 1536,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1024
+  }
+}

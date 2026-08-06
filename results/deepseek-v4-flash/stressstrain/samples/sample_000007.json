@@ -1,0 +1,22 @@
+{
+  "sample_order": 7,
+  "round": 2,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved stress model for aluminum rod incorporating:\n    - Elastic region (linear)\n    - Plastic region (power-law hardening)\n    - Temperature softening effects\n    \"\"\"\n    # Temperature softening factor (reduces strength at higher temps)\n    temp_factor = 1.0 / (1.0 + params[0] * np.exp(params[1] * (temp - 300)))\n    \n    # Temperature-dependent elastic modulus\n    E = params[2] * (1.0 - params[3] * (temp - 300))\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Yield stress (temperature-dependent)\n    yield_stress = params[4] * temp_factor\n    \n    # Plastic hardening (power law with threshold)\n    plastic_term = params[5] * np.power(np.maximum(strain - params[6], 0), params[7]) * temp_factor\n    \n    # Combined model: elastic until yield, then plastic hardening\n    # Smooth transition using softplus-like function\n    stress = elastic_stress * (1 - np.exp(-strain/params[6])) + plastic_term\n    \n    # Temperature modifies overall response\n    stress = stress * temp_factor\n    \n    return stress",
+  "raw_response": "I'll analyze this problem step by step. The task is to find a mathematical function that represents stress in an aluminum rod, given strain and temperature data, covering both elastic and plastic regions.\n\n**Physical Understanding:**\n1. **Elastic region**: Follows Hooke's Law - stress ∝ strain (linear relationship)\n2. **Plastic region**: Material yields and work-hardens, showing nonlinear behavior\n3. **Temperature effects**: Metals soften at higher temperatures, reducing yield strength and stiffness\n\n**Key considerations:**\n- Need to combine elastic (linear) and plastic (nonlinear) behaviors\n- Temperature should modify both the elastic modulus and yield behavior\n- The transition between elastic and plastic should be smooth\n\n**Proposed improved equation:**\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved stress model for aluminum rod incorporating:\n    - Elastic region (linear)\n    - Plastic region (power-law hardening)\n    - Temperature softening effects\n    \"\"\"\n    # Temperature softening factor (reduces strength at higher temps)\n    temp_factor = 1.0 / (1.0 + params[0] * np.exp(params[1] * (temp - 300)))\n    \n    # Temperature-dependent elastic modulus\n    E = params[2] * (1.0 - params[3] * (temp - 300))\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Yield stress (temperature-dependent)\n    yield_stress = params[4] * temp_factor\n    \n    # Plastic hardening (power law with threshold)\n    plastic_term = params[5] * np.power(np.maximum(strain - params[6], 0), params[7]) * temp_factor\n    \n    # Combined model: elastic until yield, then plastic hardening\n    # Smooth transition using softplus-like function\n    stress = elastic_stress * (1 - np.exp(-strain/params[6])) + plastic_term\n    \n    # Temperature modifies overall response\n    stress = stress * temp_factor\n    \n    return stress\n```\n\n**Why this works:**\n1. **temp_factor**: Models thermal softening - at room temp (300K), factor ≈ 1; at higher temps, reduces strength\n2. **E**: Temperature-dependent elastic modulus (materials get less stiff when hot)\n3. **Elastic region**: Linear stress-strain relationship via E*st",
+  "score": -0.0261394384405474,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.681012413930148,
+  "evaluate_time_seconds": 0.43776607513427734,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 512,
+    "total_tokens": 766,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

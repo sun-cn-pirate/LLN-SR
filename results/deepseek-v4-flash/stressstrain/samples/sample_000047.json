@@ -1,0 +1,22 @@
+{
+  "sample_order": 47,
+  "round": 12,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` with elastic-plastic behavior and temperature effects.\"\"\"\n    \n    # Elastic modulus decreases with temperature (linear approximation)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic region: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic region: Power-law hardening (Ramberg-Osgood type)\n    # Only activates at higher strains\n    plastic_stress = params[2] * np.power(strain, params[3]) * (1 + params[4] * temp)\n    \n    # Combine: Use a smooth transition between elastic and plastic\n    # Simple approach: max of elastic and plastic contributions with smooth blending\n    stress = elastic_stress * np.exp(-params[5] * np.maximum(0, strain - params[6])) + \\\n             plastic_stress * (1 - np.exp(-params[5] * np.maximum(0, strain - params[6])))\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an Aluminium rod considering both elastic and plastic regions, with strain and temperature as inputs.\n\nFor an Aluminium rod, the stress-strain relationship follows:\n- **Elastic region**: Hooke's law (linear), where stress = Young's modulus × strain\n- **Plastic region**: Non-linear behavior, often modeled with power-law hardening\n\nTemperature affects the material properties - typically Young's modulus decreases with temperature.\n\nA good mathematical structure would be:\n- A linear elastic term (E × strain)\n- A non-linear plastic term (strain^n)\n- Temperature dependence that affects both\n\nHere's my improved version:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` with elastic-plastic behavior and temperature effects.\"\"\"\n    \n    # Elastic modulus decreases with temperature (linear approximation)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic region: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic region: Power-law hardening (Ramberg-Osgood type)\n    # Only activates at higher strains\n    plastic_stress = params[2] * np.power(strain, params[3]) * (1 + params[4] * temp)\n    \n    # Combine: Use a smooth transition between elastic and plastic\n    # Simple approach: max of elastic and plastic contributions with smooth blending\n    stress = elastic_stress * np.exp(-params[5] * np.maximum(0, strain - params[6])) + \\\n             plastic_stress * (1 - np.exp(-params[5] * np.maximum(0, strain - params[6])))\n    \n    return stress\n```\n\nThis model captures:\n1. **Temperature-dependent elastic modulus** (params[0], params[1])\n2. **Linear elastic response** at low strains\n3. **Power-law hardening** in plastic region (params[2], params[3])\n4. **Temperature effects on plastic behavior** (params[4])\n5. **Smooth elastic-plastic transition** using exponential blending (params[5], params[6])\n\nThe transition parameter params[6] represents the yield strain, and params[5] controls the sharpness of the elastic-plastic transition.",
+  "score": -0.22472621446839225,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.898350854869932,
+  "evaluate_time_seconds": 0.07609057426452637,
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 499,
+    "total_tokens": 753,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 126
+  }
+}

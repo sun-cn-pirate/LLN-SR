@@ -1,0 +1,22 @@
+{
+  "sample_order": 239,
+  "round": 60,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Parameters:\n    # params[0]: Young's modulus at reference temperature\n    # params[1]: Thermal softening coefficient for modulus\n    # params[2]: Reference temperature\n    # params[3]: Yield strain\n    # params[4]: Hardening exponent for plastic region\n    # params[5]: Yield stress multiplier\n    # params[6]: Temperature softening coefficient for yield stress\n    \n    # Temperature-dependent modulus\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield strain decreases with temperature (material softens)\n    yield_strain = params[3] * (1 - params[6] * (temp - params[2]))\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening\n    plastic_stress = params[5] * E * yield_strain * (strain / yield_strain) ** params[4]\n    \n    # Combine using smooth transition (sigmoid-like)\n    transition = 1 / (1 + np.exp(-10 * (strain - yield_strain)))\n    \n    return elastic_stress * (1 - transition) + plastic_stress * transition",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. \n\nThe key physical relationships are:\n1. **Elastic region**: Hooke's law - stress = E × strain (linear)\n2. **Plastic region**: Nonlinear behavior, typically power-law hardening\n3. **Temperature effects**: Modulus decreases with temperature in elastic region, and flow stress decreases with temperature in plastic region\n\nFor aluminum, the typical behavior includes:\n- Linear elastic region followed by nonlinear plastic region\n- Temperature softening effect\n- Need to handle both regions with a single equation\n\nA good model would combine:\n- Temperature-dependent modulus: E(T) = E₀(1 - α(T - T₀))\n- Elastic-plastic transition\n- Power-law hardening in plastic region\n\nHere's my improved equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Parameters:\n    # params[0]: Young's modulus at reference temperature\n    # params[1]: Thermal softening coefficient for modulus\n    # params[2]: Reference temperature\n    # params[3]: Yield strain\n    # params[4]: Hardening exponent for plastic region\n    # params[5]: Yield stress multiplier\n    # params[6]: Temperature softening coefficient for yield stress\n    \n    # Temperature-dependent modulus\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield strain decreases with temperature (material softens)\n    yield_strain = params[3] * (1 - params[6] * (temp - params[2]))\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening\n    plastic_stress = params[5] * E * yield_strain * (strain / yield_strain) ** params[4]\n    \n    # Combine using smooth transition (sigmoid-like)\n    transition = 1 / (1 + np.exp(-10 * (strain - yield_strain)))\n    \n    return elastic_stress * (1 - transition) + plastic_stress * transition\n```",
+  "score": -0.171947169786148,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.123877849895507,
+  "evaluate_time_seconds": 0.0712587833404541,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 476,
+    "total_tokens": 787,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}
