@@ -1,0 +1,22 @@
+{
+  "sample_order": 3301,
+  "round": 826,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better temperature dependence and smooth transition.\"\"\"\n    \n    # Ensure non-negative strain\n    strain = np.maximum(strain, 0)\n    temp = np.maximum(temp, 0)  # Temperature in Kelvin or Celsius (absolute)\n    \n    # Temperature-dependent material properties\n    # Using linear decrease with temperature for simplicity and physical accuracy\n    E = params[0] * (1 - params[1] * temp)          # Young's modulus [MPa]\n    sigma_y = params[2] * (1 - params[3] * temp)    # Yield stress [MPa]\n    K = params[4] * (1 - params[5] * temp)          # Hardening coefficient\n    \n    # Ensure properties don't go negative\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    K = np.maximum(K, 1e-6)\n    \n    # Hardening exponent (typically between 0 and 1)\n    n = np.clip(params[6], 0.1, 1.0)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition using sigmoid function\n    # Transition sharpness controlled by params[7]\n    transition_sharpness = np.clip(params[7], 1, 100)\n    transition = 1 / (1 + np.exp(-transition_sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress\n    sigma_elastic = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E(T)·ε, where E decreases with temperature\n2. **Plastic region**: Stress follows strain hardening behavior: σ = σ_y(T) + K(T)·(ε - εy)^n\n3. **Temperature effects**: Material properties (E, σy, K) typically decrease with increasing temperature\n\nLet me create an improved version that captures these physics more accurately:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better temperature dependence and smooth transition.\"\"\"\n    \n    # Ensure non-negative strain\n    strain = np.maximum(strain, 0)\n    temp = np.maximum(temp, 0)  # Temperature in Kelvin or Celsius (absolute)\n    \n    # Temperature-dependent material properties\n    # Using linear decrease with temperature for simplicity and physical accuracy\n    E = params[0] * (1 - params[1] * temp)          # Young's modulus [MPa]\n    sigma_y = params[2] * (1 - params[3] * temp)    # Yield stress [MPa]\n    K = params[4] * (1 - params[5] * temp)          # Hardening coefficient\n    \n    # Ensure properties don't go negative\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    K = np.maximum(K, 1e-6)\n    \n    # Hardening exponent (typically between 0 and 1)\n    n = np.clip(params[6], 0.1, 1.0)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition using sigmoid function\n    # Transition sharpness controlled by params[7]\n    transition_sharpness = np.clip(params[7], 1, 100)\n    transition = 1 / (1 + np.exp(-transition_sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress\n    sigma_elastic = E * strain\n    \n    # Plastic stress\n    plastic_strain = np.maximum(strain - epsilon",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.736929032951593,
+  "evaluate_time_seconds": 0.06871628761291504,
+  "usage": {
+    "prompt_tokens": 972,
+    "completion_tokens": 512,
+    "total_tokens": 1484,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 76
+  }
+}

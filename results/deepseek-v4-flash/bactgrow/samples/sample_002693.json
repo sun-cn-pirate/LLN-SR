@@ -1,0 +1,22 @@
+{
+  "sample_order": 2693,
+  "round": 674,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints.\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate limitation\n    - Gaussian optima for temperature and pH\n    \"\"\"\n    \n    # Logistic growth: b * (1 - b/K) where K is carrying capacity\n    # This ensures growth stops when population reaches capacity\n    logistic_term = np.maximum(b * (1 - b / params[0]), 0)\n    \n    # Monod kinetics: s / (Ks + s)\n    # Growth increases with substrate but saturates\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect (Gaussian optimum)\n    # Optimal temperature for E. coli ~37°C\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect (Gaussian optimum)\n    # Optimal pH for E. coli ~7.0\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Combine all effects with maximum growth rate\n    # params[6] is the maximum specific growth rate\n    growth_rate = params[6] * monod_term * temp_effect * ph_effect * logistic_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to understand the physical relationships between the variables for E. coli bacterial growth:\n\n1. **Population density (b)**: Growth rate typically follows logistic growth - it increases with density but is limited by carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal range - growth decreases at both low and high temperatures\n4. **pH level (pH)**: Also has an optimal range for E. coli (typically 6.5-7.5)\n\nThe most physically accurate model combines these effects multiplicatively:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints.\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate limitation\n    - Gaussian optima for temperature and pH\n    \"\"\"\n    \n    # Logistic growth: b * (1 - b/K) where K is carrying capacity\n    # This ensures growth stops when population reaches capacity\n    logistic_term = np.maximum(b * (1 - b / params[0]), 0)\n    \n    # Monod kinetics: s / (Ks + s)\n    # Growth increases with substrate but saturates\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect (Gaussian optimum)\n    # Optimal temperature for E. coli ~37°C\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect (Gaussian optimum)\n    # Optimal pH for E. coli ~7.0\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Combine all effects with maximum growth rate\n    # params[6] is the maximum specific growth rate\n    growth_rate = params[6] * monod_term * temp_effect * ph_effect * logistic_term\n    \n    return growth_rate\n```\n\nThis model captures the key physical relationships:\n- **Logistic term** ensures growth rate decreases as population approaches carrying capacity\n- **Monod term** shows substrate limitation at low concentrations and saturation at high concentrations",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.802148431073874,
+  "evaluate_time_seconds": 0.07274436950683594,
+  "usage": {
+    "prompt_tokens": 904,
+    "completion_tokens": 512,
+    "total_tokens": 1416,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 8
+  }
+}

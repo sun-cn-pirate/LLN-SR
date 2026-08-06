@@ -1,0 +1,22 @@
+{
+  "sample_order": 2332,
+  "round": 583,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines Monod kinetics for substrate limitation, asymmetric temperature and pH\n    responses, and logistic-type density dependence.\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature (°C)\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    pH_opt = params[5]      # Optimal pH\n    pH_min = params[6]      # Minimum pH for growth\n    pH_max = params[7]      # Maximum pH for growth\n    K_d = params[8]         # Density limitation constant\n    \n    # Monod term for substrate limitation\n    # Saturating function: growth increases with substrate but plateaus\n    monod = s / (K_s + s)",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on several environmental factors. The key biological relationships are:\n\n1. **Substrate concentration**: Typically follows Monod kinetics (saturating function)\n2. **Temperature**: Has an optimal temperature with decreased growth above/below\n3. **pH**: Similar to temperature, has an optimal range\n4. **Population density**: Growth decreases with density due to resource competition\n\nThe current functions use multiplicative combination of these factors, which is biologically reasonable. However, I should consider whether there are improvements to make:\n\n- The density factor might be better represented with a logistic growth model\n- Temperature and pH effects might be better modeled with asymmetric functions (since bacteria often tolerate higher temperatures less than lower ones)\n- There might be interactions between factors\n\nLet me create an improved version that captures these nuances:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines Monod kinetics for substrate limitation, asymmetric temperature and pH\n    responses, and logistic-type density dependence.\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature (°C)\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    pH_opt = params[5]      # Optimal pH\n    pH_min = params[6]      # Minimum pH for growth\n    pH_max = params[7]      # Maximum pH for growth\n    K_d = params[8]         # Density limitation constant\n    \n    # Monod term for substrate limitation\n    # Saturating function: growth increases with substrate but plateaus\n    monod = s / (K_s + s)\n    \n    # Temperature factor - asymmetric response\n    # Using cardinal temperature model with inflection\n    temp_factor = np.where(temp <= T_opt,\n                          np.exp(-((temp - T_opt)**2) / (2 * (T_opt - T_min)**2)),\n                          np.exp(-((temp - T_opt)**2) / (2 * (T_max - T_opt)**",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.280715835746378,
+  "evaluate_time_seconds": 0.06868362426757812,
+  "usage": {
+    "prompt_tokens": 1004,
+    "completion_tokens": 512,
+    "total_tokens": 1516,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1004
+  }
+}

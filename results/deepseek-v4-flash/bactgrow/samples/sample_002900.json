@@ -1,0 +1,22 @@
+{
+  "sample_order": 2900,
+  "round": 725,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with asymmetric temperature/pH effects and interactions.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]       # Maximum growth rate\n    K_s = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]        # Optimal temperature\n    T_scale = params[3]      # Temperature sensitivity scale\n    T_asym = params[4]       # Temperature asymmetry parameter\n    pH_opt = params[5]       # Optimal pH\n    pH_scale = params[6]     # pH sensitivity scale\n    pH_asym = params[7]      # pH asymmetry parameter\n    K_d = params[8]          # Density inhibition constant\n    b_max = params[9]        # Maximum carrying capacity\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect (different rates above/below optimum)\n    temp_diff = temp - T_opt\n    temp_term = np.exp(-(temp_diff**2) / (T_scale**2 * (1 + T_asym * np.tanh(temp_diff))))\n    \n    # Asymmetric pH effect\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff**2) / (pH_scale**2 * (1 + pH_asym * np.tanh(pH_diff))))",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for E. Coli bacterial growth rate. Let me analyze the physical relationships:\n\n1. **Population density (b)**: Higher density typically reduces growth rate (logistic growth)\n2. **Substrate concentration (s)**: Follows Monod kinetics (saturating relationship)\n3. **Temperature (temp)**: Has an optimal temperature with reduced growth at extremes\n4. **pH level**: Also has an optimal pH with reduced growth at extremes\n\nThe previous versions already capture these key features well. Let me improve by:\n- Adding interaction terms between environmental factors\n- Considering that temperature and pH effects might be asymmetric\n- Including a more realistic density effect\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with asymmetric temperature/pH effects and interactions.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]       # Maximum growth rate\n    K_s = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]        # Optimal temperature\n    T_scale = params[3]      # Temperature sensitivity scale\n    T_asym = params[4]       # Temperature asymmetry parameter\n    pH_opt = params[5]       # Optimal pH\n    pH_scale = params[6]     # pH sensitivity scale\n    pH_asym = params[7]      # pH asymmetry parameter\n    K_d = params[8]          # Density inhibition constant\n    b_max = params[9]        # Maximum carrying capacity\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect (different rates above/below optimum)\n    temp_diff = temp - T_opt\n    temp_term = np.exp(-(temp_diff**2) / (T_scale**2 * (1 + T_asym * np.tanh(temp_diff))))\n    \n    # Asymmetric pH effect\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff**2) / (pH_scale**2 * (1 + pH_asym * np.tanh(pH_diff))))\n    \n    # Density-dependent inhibition with sharper cutoff\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.885023329872638,
+  "evaluate_time_seconds": 0.06806039810180664,
+  "usage": {
+    "prompt_tokens": 898,
+    "completion_tokens": 512,
+    "total_tokens": 1410,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 514
+  }
+}

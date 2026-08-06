@@ -1,0 +1,22 @@
+{
+  "sample_order": 3897,
+  "round": 975,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering:\n    - Temperature-dependent Young's modulus (linear decrease)\n    - Temperature-dependent yield strength (linear decrease)\n    - Power-law strain hardening in plastic region\n    - Smooth elastic-plastic transition using sigmoid\n    - Saturation of hardening at high strains\n    - Physically realistic parameters\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus: E(T) = E0 * (1 - α*T)\n    # params[0] = E0 (reference Young's modulus)\n    # params[1] = α (temperature coefficient, typically ~0.0004/K for aluminum)\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strain: ε_y(T) = ε_y0 * (1 - β*T)\n    # params[2] = ε_y0 (reference yield strain)\n    # params[3] = β (temperature softening coefficient)\n    yield_strain = params[2] * (1 - params[3] * temp)\n    \n    # Elastic stress\n    elastic_stress = E_T * strain\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Power-law hardening with saturation: σ_p = K * ε_p^n * (1 - exp(-m*ε_p))\n    # params[4] = K (hardening coefficient)\n    # params[5] = n (hardening exponent)\n    # params[6] = m (saturation rate)\n    hardening = np.power(plastic_strain, params[5])\n    saturation = 1 - np.exp(-params[6] * plastic_strain)\n    plastic_stress = params[4] * hardening * saturation",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, capturing both elastic and plastic deformation regions. Let me think through the physics:\n\n1. **Elastic region**: Linear relationship σ = E(T)·ε, where Young's modulus decreases with temperature\n2. **Plastic region**: Yield strength decreases with temperature, followed by strain hardening\n3. **Transition**: Smooth transition between elastic and plastic regions\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering:\n    - Temperature-dependent Young's modulus (linear decrease)\n    - Temperature-dependent yield strength (linear decrease)\n    - Power-law strain hardening in plastic region\n    - Smooth elastic-plastic transition using sigmoid\n    - Saturation of hardening at high strains\n    - Physically realistic parameters\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus: E(T) = E0 * (1 - α*T)\n    # params[0] = E0 (reference Young's modulus)\n    # params[1] = α (temperature coefficient, typically ~0.0004/K for aluminum)\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strain: ε_y(T) = ε_y0 * (1 - β*T)\n    # params[2] = ε_y0 (reference yield strain)\n    # params[3] = β (temperature softening coefficient)\n    yield_strain = params[2] * (1 - params[3] * temp)\n    \n    # Elastic stress\n    elastic_stress = E_T * strain\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Power-law hardening with saturation: σ_p = K * ε_p^n * (1 - exp(-m*ε_p))\n    # params[4] = K (hardening coefficient)\n    # params[5] = n (hardening exponent)\n    # params[6] = m (saturation rate)\n    hardening = np.power(plastic_strain, params[5])\n    saturation = 1 - np.exp(-params[6] * plastic_strain)\n    plastic_stress = params[4] * hardening * saturation\n    \n    # Temperature softening of plastic stress",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.097666056826711,
+  "evaluate_time_seconds": 0.0671231746673584,
+  "usage": {
+    "prompt_tokens": 1041,
+    "completion_tokens": 512,
+    "total_tokens": 1553,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 529
+  }
+}

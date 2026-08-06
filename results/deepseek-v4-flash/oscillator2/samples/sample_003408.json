@@ -1,0 +1,22 @@
+{
+  "sample_order": 3408,
+  "round": 852,
+  "island_id": 7,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with enhanced physical fidelity.\"\"\"\n    \n    # Extract parameters with physical meaning\n    omega0_sq = params[0]   # Linear stiffness (natural frequency squared)\n    alpha = params[1]       # Cubic nonlinearity (Duffing term)\n    beta = params[2]        # Linear damping coefficient\n    gamma = params[3]       # Quadratic damping (velocity-dependent)\n    F0 = params[4]          # Driving force amplitude\n    omega = params[5]       # Driving frequency\n    phi = params[6]         # Driving phase\n    delta = params[7]       # Fifth-order nonlinearity (optional)\n    epsilon = params[8]     # Cubic damping (velocity^3 term)\n    \n    # Core physics: damped Duffing oscillator with driving\n    # Restoring forces: linear + cubic + optional quintic\n    restoring = -omega0_sq * x - alpha * x**3 - delta * x**5\n    \n    # Damping terms: linear + quadratic (velocity magnitude) + cubic\n    damping = -beta * v - gamma * v * np.abs(v) - epsilon * v**3\n    \n    # External driving force\n    driving = F0 * np.cos(omega * t + phi)\n    \n    # Total acceleration (mass = 1 for simplicity)\n    acceleration = restoring + damping + driving\n    \n    # Numerical stability: clip extreme values\n    acceleration = np.clip(acceleration, -1e6, 1e6)\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to design a mathematical function for acceleration in a damped nonlinear oscillator with driving force. Let me analyze the physical components:\n\n1. **Restoring force**: Linear (-ω₀²x) and nonlinear (Duffing term -αx³)\n2. **Damping**: Linear (-βv) and possibly nonlinear damping terms\n3. **Driving force**: F₀cos(ωt + φ)\n\nThe key insight is that this is a damped Duffing oscillator, which is a common model in physics for nonlinear systems. Let me create a comprehensive version that captures all the essential physics while maintaining numerical stability.\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with enhanced physical fidelity.\"\"\"\n    \n    # Extract parameters with physical meaning\n    omega0_sq = params[0]   # Linear stiffness (natural frequency squared)\n    alpha = params[1]       # Cubic nonlinearity (Duffing term)\n    beta = params[2]        # Linear damping coefficient\n    gamma = params[3]       # Quadratic damping (velocity-dependent)\n    F0 = params[4]          # Driving force amplitude\n    omega = params[5]       # Driving frequency\n    phi = params[6]         # Driving phase\n    delta = params[7]       # Fifth-order nonlinearity (optional)\n    epsilon = params[8]     # Cubic damping (velocity^3 term)\n    \n    # Core physics: damped Duffing oscillator with driving\n    # Restoring forces: linear + cubic + optional quintic\n    restoring = -omega0_sq * x - alpha * x**3 - delta * x**5\n    \n    # Damping terms: linear + quadratic (velocity magnitude) + cubic\n    damping = -beta * v - gamma * v * np.abs(v) - epsilon * v**3\n    \n    # External driving force\n    driving = F0 * np.cos(omega * t + phi)\n    \n    # Total acceleration (mass = 1 for simplicity)\n    acceleration = restoring + damping + driving\n    \n    # Numerical stability: clip extreme values\n    acceleration = np.clip(acceleration, -1e6, 1e6)\n    \n    return acceleration\n```\n\nThis version captures:\n- **Linear restoring force** (spring constant ω",
+  "score": -0.030356585342588782,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.016333239618689,
+  "evaluate_time_seconds": 0.9162125587463379,
+  "usage": {
+    "prompt_tokens": 875,
+    "completion_tokens": 512,
+    "total_tokens": 1387,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 875
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2445,
+  "round": 612,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    - Asymmetric temperature response (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    - pH response with optimal and tolerance ranges (params[5]=pH_opt, params[6]=pH_range)\n    - Logistic density dependence (params[7]=K, params[8]=density exponent)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s / (Ks + s)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model with asymmetry\n    # Growth increases to optimum, then decreases more sharply\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Below optimal temperature (Arrhenius-like increase)\n    below_opt = np.exp(-((temp - Topt) / (Topt - Tmin))**2) * (temp >= Tmin)\n    # Above optimal temperature (sharper decrease)\n    above_opt = np.exp(-((temp - Topt) / (Tmax - Topt))**2) * (temp <= Tmax)\n    \n    # Combine temperature effects\n    temp_effect = np.where(temp <= Topt, below_opt, above_opt)\n    temp_effect = np.clip(temp_effect, 0, 1)  # Ensure non-negative\n    \n    # pH effect with Gaussian response\n    pH_opt, pH_range = params[5], params[6]\n    ph_",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. Let me analyze the key relationships:\n\n1. **Substrate concentration (s)**: Growth follows Monod kinetics - increases with substrate but saturates\n2. **Temperature (temp)**: Growth typically follows a bell-shaped curve with optimal temperature\n3. **pH**: Similar bell-shaped response with optimal pH\n4. **Population density (b)**: Growth decreases as population increases (logistic growth)\n\nLet me create an improved version that captures these relationships more precisely:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    - Asymmetric temperature response (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    - pH response with optimal and tolerance ranges (params[5]=pH_opt, params[6]=pH_range)\n    - Logistic density dependence (params[7]=K, params[8]=density exponent)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s / (Ks + s)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model with asymmetry\n    # Growth increases to optimum, then decreases more sharply\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Below optimal temperature (Arrhenius-like increase)\n    below_opt = np.exp(-((temp - Topt) / (Topt - Tmin))**2) * (temp >= Tmin)\n    # Above optimal temperature (sharper decrease)\n    above_opt = np.exp(-((temp - Topt) / (Tmax - Topt))**2) * (temp <= Tmax)\n    \n    # Combine temperature effects\n    temp_effect = np.where(temp <= Topt, below_opt, above_opt)\n    temp_effect = np.clip(temp_effect, 0, 1)  # Ensure non-negative\n    \n    # pH effect with Gaussian response\n    pH_opt, pH_range = params[5], params[6]\n    ph_",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'ph_' is not defined",
+  "sample_time_seconds": 4.869139592163265,
+  "evaluate_time_seconds": 0.06960391998291016,
+  "usage": {
+    "prompt_tokens": 1030,
+    "completion_tokens": 512,
+    "total_tokens": 1542,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 6
+  }
+}

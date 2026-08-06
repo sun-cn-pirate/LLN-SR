@@ -1,0 +1,22 @@
+{
+  "sample_order": 2681,
+  "round": 671,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. Coli growth rate model with biological realism:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (sharp decline above optimum)\n    - Asymmetric pH response\n    - Density-dependent inhibition with threshold\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (°C)\n        pH: pH level\n        params: [max_rate, Ks, T_opt, T_high_sensitivity, pH_opt, pH_low_sensitivity, K_inhibition, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric response\n    # Below optimum: gradual increase, above optimum: sharp decrease\n    temp_diff = temp - params[2]\n    temp_term = np.where(\n        temp_diff < 0,\n        np.exp(-(temp_diff**2) / (2 * params[3]**2)),  # gradual below\n        np.exp(-(temp_diff**2) / (2 * (params[3]*0.7)**2))  # sharp above\n    )",
+  "raw_response": "Looking at this problem, I need to discover a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nBased on biological knowledge of E. Coli growth:\n- E. Coli grows optimally at ~37°C\n- E. Coli prefers neutral pH (~7.0)\n- Growth follows Monod kinetics with substrate\n- There's a carrying capacity effect from population density\n\nLooking at the existing versions, they use:\n1. Monod kinetics for substrate: μ_max * S / (K_s + S)\n2. Gaussian temperature response\n3. Gaussian pH response\n4. Logistic/Langmuir type density limitation\n\nThe existing equations seem biologically reasonable, but I can improve them by:\n- Using a more realistic temperature response (asymmetric, with sharp drop above optimum)\n- Using a more realistic pH response (asymmetric)\n- Adding interactions between factors\n- Using better functional forms for density dependence\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. Coli growth rate model with biological realism:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (sharp decline above optimum)\n    - Asymmetric pH response\n    - Density-dependent inhibition with threshold\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (°C)\n        pH: pH level\n        params: [max_rate, Ks, T_opt, T_high_sensitivity, pH_opt, pH_low_sensitivity, K_inhibition, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric response\n    # Below optimum: gradual increase, above optimum: sharp decrease\n    temp_diff = temp - params[2]\n    temp_term = np.where(\n        temp_diff < 0,\n        np.exp(-(temp_diff**2) / (2 * params[3]**2)),  # gradual below\n        np.exp(-(temp_diff**2) / (2 * (params[3]*0.7)**2))  # sharp above\n    )\n    \n    # pH effect - asymmetric with stronger response to acidic conditions\n    pH_diff = pH - params[",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.644136313349009,
+  "evaluate_time_seconds": 0.06876397132873535,
+  "usage": {
+    "prompt_tokens": 965,
+    "completion_tokens": 512,
+    "total_tokens": 1477,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 453
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 3863,
+  "round": 966,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Elastic deformation (Hooke's law)\n    - Plastic deformation (Ramberg-Osgood type hardening)\n    - Temperature effects on material properties\n    \n    Physical relationships:\n    - E(T) = E₀ * (1 - α*T)  [modulus decreases with temperature]\n    - σ_y(T) = σ_y₀ * (1 - β*T)  [yield stress decreases with temperature]\n    - Elastic: σ = E*ε\n    - Plastic: σ = σ_y * (1 + K*ε_p)^n  [power law hardening]\n    \"\"\"\n    \n    # Temperature in Kelvin (assuming room temperature ~293K as reference)\n    T_ref = 293.0\n    T_diff = temp - T_ref\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T_ref\n    # params[1]: temperature coefficient (negative for softening)\n    E = params[0] * (1.0 + params[1] * T_diff/100.0)\n    E = np.maximum(E, 0.1 * params[0])  # Prevent unphysical negative modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T_ref\n    # params[3]: temperature softening coefficient\n    sigma_y = params[2] * (1.0 + params[3] * T_diff/100.0)\n    sigma_y = np.maximum(sigma_y, 0.05 * params[2])  # Prevent",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that accounts for both elastic and plastic deformation regions, with temperature effects.\n\nKey physical considerations:\n1. **Elastic region**: Linear relationship (Hooke's law) - stress = E × strain\n2. **Plastic region**: Non-linear hardening behavior\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with increasing temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nThe current implementations have some issues:\n- They mix units inconsistently (GPa vs MPa)\n- The temperature handling could be more physically realistic\n- The transition functions might not be optimal\n\nLet me create a more physically grounded approach:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Elastic deformation (Hooke's law)\n    - Plastic deformation (Ramberg-Osgood type hardening)\n    - Temperature effects on material properties\n    \n    Physical relationships:\n    - E(T) = E₀ * (1 - α*T)  [modulus decreases with temperature]\n    - σ_y(T) = σ_y₀ * (1 - β*T)  [yield stress decreases with temperature]\n    - Elastic: σ = E*ε\n    - Plastic: σ = σ_y * (1 + K*ε_p)^n  [power law hardening]\n    \"\"\"\n    \n    # Temperature in Kelvin (assuming room temperature ~293K as reference)\n    T_ref = 293.0\n    T_diff = temp - T_ref\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T_ref\n    # params[1]: temperature coefficient (negative for softening)\n    E = params[0] * (1.0 + params[1] * T_diff/100.0)\n    E = np.maximum(E, 0.1 * params[0])  # Prevent unphysical negative modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T_ref\n    # params[3]: temperature softening coefficient\n    sigma_y = params[2] * (1.0 + params[3] * T_diff/100.0)\n    sigma_y = np.maximum(sigma_y, 0.05 * params[2])  # Prevent",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.442060827277601,
+  "evaluate_time_seconds": 0.0685124397277832,
+  "usage": {
+    "prompt_tokens": 965,
+    "completion_tokens": 512,
+    "total_tokens": 1477,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 837
+  }
+}

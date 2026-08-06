@@ -1,0 +1,22 @@
+{
+  "sample_order": 3943,
+  "round": 986,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Extract parameters with biologically meaningful initialization\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C) ~37 for E. coli\n    T_sigma = params[3]     # Temperature tolerance width (°C)\n    pH_opt = params[4]      # Optimal pH ~7 for E. coli\n    pH_sigma = params[5]    # pH tolerance width\n    K_density = params[6]   # Half-saturation for density inhibition\n    n = params[7]           # Hill coefficient for density effect\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect - Gaussian profile\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * T_sigma**2))\n    \n    # pH effect - Gaussian profile\n    ph_effect = np.exp(-((pH - pH_opt)**2) / (2 * pH_sigma**2))\n    \n    # Density-dependent inhibition using Hill function\n    density_effect = 1 / (1 + (b / K_density)**n)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - affects growth through crowding/competition\n- Substrate concentration (s) - nutrient availability (Monod kinetics)\n- Temperature (temp) - E. coli has optimal temperature around 37°C\n- pH level - E. coli prefers near-neutral pH (~7)\n\nThe most biologically sound approach combines:\n1. **Monod kinetics** for substrate limitation: μ = μmax * s/(Ks + s)\n2. **Gaussian temperature profile** around optimal temperature\n3. **Gaussian pH profile** around optimal pH\n4. **Logistic inhibition** from population density\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Extract parameters with biologically meaningful initialization\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C) ~37 for E. coli\n    T_sigma = params[3]     # Temperature tolerance width (°C)\n    pH_opt = params[4]      # Optimal pH ~7 for E. coli\n    pH_sigma = params[5]    # pH tolerance width\n    K_density = params[6]   # Half-saturation for density inhibition\n    n = params[7]           # Hill coefficient for density effect\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect - Gaussian profile\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * T_sigma**2))\n    \n    # pH effect - Gaussian profile\n    ph_effect = np.exp(-((pH - pH_opt)**2) / (2 * pH_sigma**2))\n    \n    # Density-dependent inhibition using Hill function\n    density_effect = 1 / (1 + (b / K_density)**n)\n    \n    # Combine all effects multiplicatively\n    growth_rate = mu_max * substrate_term * temp_effect * ph_effect *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.623569069895893,
+  "evaluate_time_seconds": 0.06773781776428223,
+  "usage": {
+    "prompt_tokens": 1012,
+    "completion_tokens": 512,
+    "total_tokens": 1524,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1012
+  }
+}

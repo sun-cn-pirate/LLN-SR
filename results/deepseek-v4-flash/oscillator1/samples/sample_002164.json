@@ -1,0 +1,22 @@
+{
+  "sample_order": 2164,
+  "round": 541,
+  "island_id": 1,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with linear damping and driving force\n    a = -ω²x - γv - βx³ + F₀·cos(k·x) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω², γ, β, F₀, k, F₁, ...]\n    \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring constant term)\n    linear_spring = -params[0] * x\n    \n    # Linear damping (viscous friction)\n    damping = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear = -params[2] * x**3\n    \n    # Harmonic driving force (position-dependent)\n    driving = params[3] * np.cos(params[4] * x)\n    \n    # Constant force offset\n    constant = params[5]\n    \n    # Additional higher-order nonlinear damping if more parameters available\n    if len(params) > 6:\n        # Velocity-squared damping (aerodynamic drag)\n        damping += -params[6] * v * np.abs(v)\n    \n    # Additional position-dependent terms if available\n    if len(params) > 7:\n        # Quintic nonlinearity for stronger nonlinear systems\n        nonlinear",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. **Linear restoring force**: proportional to displacement (Hooke's law) → -ω²x\n2. **Damping force**: proportional to velocity → -γv\n3. **Nonlinear stiffness**: cubic term for Duffing oscillator → -βx³\n4. **Driving force**: typically harmonic, either in time or position\n\nThe challenge is that we only have position (x) and velocity (v) as inputs, not time. So I need to express the driving force in terms of available variables.\n\nFor the driving force, I can use:\n- Position-dependent periodic driving: F₀·cos(k·x) or F₀·sin(k·x)\n- Constant force offset\n- Or combinations of these\n\nLet me create a physically meaningful function that captures the essential dynamics:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with linear damping and driving force\n    a = -ω²x - γv - βx³ + F₀·cos(k·x) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω², γ, β, F₀, k, F₁, ...]\n    \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring constant term)\n    linear_spring = -params[0] * x\n    \n    # Linear damping (viscous friction)\n    damping = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear = -params[2] * x**3\n    \n    # Harmonic driving force (position-dependent)\n    driving = params[3] * np.cos(params[4] * x)\n    \n    # Constant force offset\n    constant = params[5]\n    \n    # Additional higher-order nonlinear damping if more parameters available\n    if len(params) > 6:\n        # Velocity-squared damping (aerodynamic drag)\n        damping += -params[6] * v * np.abs(v)\n    \n    # Additional position-dependent terms if available\n    if len(params) > 7:\n        # Quintic nonlinearity for stronger nonlinear systems\n        nonlinear",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.270612055901438,
+  "evaluate_time_seconds": 0.0726933479309082,
+  "usage": {
+    "prompt_tokens": 988,
+    "completion_tokens": 512,
+    "total_tokens": 1500,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 988
+  }
+}

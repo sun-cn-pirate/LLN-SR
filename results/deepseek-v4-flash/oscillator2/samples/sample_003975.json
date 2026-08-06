@@ -1,0 +1,22 @@
+{
+  "sample_order": 3975,
+  "round": 994,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physical terms.\n    \n    Physical model: m*a = -k*x - γ*x³ - β*v - δ*v³ + F₀*cos(ω_d*t + φ)\n    \n    Args:\n        t: Time array\n        x: Position array\n        v: Velocity array\n        params: [k, γ, β, δ, F₀, ω_d, φ]\n               k = linear stiffness\n               γ = cubic stiffness coefficient (nonlinearity)\n               β = linear damping coefficient\n               δ = nonlinear (cubic) damping coefficient\n               F₀ = driving force amplitude\n               ω_d = driving frequency\n               φ = phase offset\n    \"\"\"\n    # Restoring force (nonlinear spring): -kx - γx³\n    restoring = -params[0] * x - params[1] * x**3\n    \n    # Damping force (with nonlinear component): -βv - δv³\n    damping = -params[2] * v - params[3] * v**3\n    \n    # Driving force: F₀cos(ωt + φ)\n    driving = params[4] * np.cos(params[5] * t + params[6])\n    \n    # Total acceleration (assuming unit mass)\n    return restoring + damping + driving",
+  "raw_response": "Looking at this problem, I need to identify the mathematical structure for acceleration in a damped nonlinear oscillator with a driving force. Let me analyze the physical components:\n\n1. **Restoring force**: For a nonlinear oscillator, this typically includes both linear (-kx) and cubic (-γx³) terms\n2. **Damping force**: Proportional to velocity (-βv)\n3. **Driving force**: Periodic forcing, typically F₀cos(ωt + φ)\n\nThe current implementations look reasonable but could be improved by considering:\n\n- The possibility of velocity-dependent nonlinear damping\n- More general nonlinear restoring forces\n- Phase relationships in the driving force\n\nLet me create an improved version that captures more physical complexity:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physical terms.\n    \n    Physical model: m*a = -k*x - γ*x³ - β*v - δ*v³ + F₀*cos(ω_d*t + φ)\n    \n    Args:\n        t: Time array\n        x: Position array\n        v: Velocity array\n        params: [k, γ, β, δ, F₀, ω_d, φ]\n               k = linear stiffness\n               γ = cubic stiffness coefficient (nonlinearity)\n               β = linear damping coefficient\n               δ = nonlinear (cubic) damping coefficient\n               F₀ = driving force amplitude\n               ω_d = driving frequency\n               φ = phase offset\n    \"\"\"\n    # Restoring force (nonlinear spring): -kx - γx³\n    restoring = -params[0] * x - params[1] * x**3\n    \n    # Damping force (with nonlinear component): -βv - δv³\n    damping = -params[2] * v - params[3] * v**3\n    \n    # Driving force: F₀cos(ωt + φ)\n    driving = params[4] * np.cos(params[5] * t + params[6])\n    \n    # Total acceleration (assuming unit mass)\n    return restoring + damping + driving\n```\n\nThis improved version adds:\n- **Cubic damping** (-δv³) which captures nonlinear energy dissipation\n- **More flexible parameter structure** that allows for both linear and nonlinear effects in both displacement and velocity\n- **Phase offset** in the",
+  "score": -0.029321691448928367,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.476880133152008,
+  "evaluate_time_seconds": 0.9230401515960693,
+  "usage": {
+    "prompt_tokens": 640,
+    "completion_tokens": 512,
+    "total_tokens": 1152,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 640
+  }
+}

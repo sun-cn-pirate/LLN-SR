@@ -1,0 +1,22 @@
+{
+  "sample_order": 2567,
+  "round": 642,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more general nonlinear damping and stiffness.\"\"\"\n    \n    # Extract parameters with more flexibility\n    # params: [k1, k3, c1, c2, F0, omega, phi, gamma, beta]\n    k1, k3, c1, c2, F0, omega, phi = params[:7]\n    gamma = params[7] if len(params) > 7 else 0.0  # velocity-dependent damping exponent\n    beta = params[8] if len(params) > 8 else 0.0   # additional nonlinear stiffness\n    \n    # Linear restoring force (spring force)\n    F_linear = -k1 * x\n    \n    # Nonlinear restoring forces (cubic and higher-order terms)\n    F_nonlinear = -k3 * x**3 - beta * x**5\n    \n    # Linear damping (velocity-proportional)\n    F_damping_linear = -c1 * v\n    \n    # Nonlinear damping (quadratic and higher-order)\n    # Using |v|^gamma for more general nonlinear damping\n    F_damping_nonlinear = -c2 * np.sign(v) * np.abs(v)**(1 + gamma)\n    \n    # Driving force (periodic external force)\n    F_driving = F0 * np.cos(omega * t + phi)",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. Let me think about the physics:\n\nFor a damped nonlinear oscillator with driving force, the general equation of motion is:\n\nm·a = -k·x - α·x³ - c·v + F₀·cos(ωt)\n\nwhere:\n- The restoring force has both linear (-kx) and nonlinear (-αx³) components\n- The damping force is proportional to velocity (-cv)\n- There's an external driving force F₀·cos(ωt)\n\nFor unit mass (m = 1), the acceleration is:\n\na = -k·x - α·x³ - c·v + F₀·cos(ωt)\n\nThe equation_v1 function already captures this physics well. However, let me create an improved version that might be more general and better handle the physical relationships:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more general nonlinear damping and stiffness.\"\"\"\n    \n    # Extract parameters with more flexibility\n    # params: [k1, k3, c1, c2, F0, omega, phi, gamma, beta]\n    k1, k3, c1, c2, F0, omega, phi = params[:7]\n    gamma = params[7] if len(params) > 7 else 0.0  # velocity-dependent damping exponent\n    beta = params[8] if len(params) > 8 else 0.0   # additional nonlinear stiffness\n    \n    # Linear restoring force (spring force)\n    F_linear = -k1 * x\n    \n    # Nonlinear restoring forces (cubic and higher-order terms)\n    F_nonlinear = -k3 * x**3 - beta * x**5\n    \n    # Linear damping (velocity-proportional)\n    F_damping_linear = -c1 * v\n    \n    # Nonlinear damping (quadratic and higher-order)\n    # Using |v|^gamma for more general nonlinear damping\n    F_damping_nonlinear = -c2 * np.sign(v) * np.abs(v)**(1 + gamma)\n    \n    # Driving force (periodic external force)\n    F_driving = F0 * np.cos(omega * t + phi)\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.474941779859364,
+  "evaluate_time_seconds": 0.07246208190917969,
+  "usage": {
+    "prompt_tokens": 689,
+    "completion_tokens": 512,
+    "total_tokens": 1201,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 433
+  }
+}

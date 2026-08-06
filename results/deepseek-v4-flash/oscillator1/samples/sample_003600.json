@@ -1,0 +1,22 @@
+{
+  "sample_order": 3600,
+  "round": 900,
+  "island_id": 3,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved physical model for damped nonlinear oscillator with driving force.\n    \n    Physical model: a = F_drive - ω₀²x - γv - αx³ - βv³ - δx²v\n    where:\n    - params[0]: constant driving force (F₀)\n    - params[1]: linear stiffness (ω₀²)\n    - params[2]: linear damping (γ)\n    - params[3]: cubic stiffness coefficient (α) - Duffing nonlinearity\n    - params[4]: cubic damping coefficient (β) - Rayleigh damping\n    - params[5]: coupling coefficient (δ) - position-dependent damping\n    \"\"\"\n    \n    # Linear terms (restoring force and damping)\n    linear_restoring = -params[1] * x\n    linear_damping = -params[2] * v\n    \n    # Nonlinear terms\n    nonlinear_restoring = -params[3] * x**3  # Duffing term\n    nonlinear_damping = -params[4] * v**3    # Rayleigh damping\n    coupling = -params[5] * x**2 * v         # Position-dependent damping\n    \n    # Driving force\n    drive = params[0]",
+  "raw_response": "Looking at this damped nonlinear oscillator problem, I need to think about the physical meaning of each term. The acceleration in such a system typically includes:\n\n1. **Restoring force**: -k*x (linear) and possibly nonlinear terms like -k₃*x³ (Duffing oscillator)\n2. **Damping**: -c*v (linear) and possibly nonlinear like -c₃*v³ (Rayleigh damping)\n3. **Driving force**: Could be constant F₀ or time-dependent\n4. **Additional coupling terms**: x²v, xv² etc. for more complex nonlinear interactions\n\nThe current implementations already capture the main physics well. Let me think about what could be improved:\n\n- The v0 version has a good structure but the velocity-dependent drive term (params[7]*v) is unusual - it's essentially modifying the damping\n- v1 adds more terms but might be overcomplicating things\n- A cleaner physical model would focus on the standard Duffing oscillator with Rayleigh damping\n\nLet me create a version that's physically more grounded:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved physical model for damped nonlinear oscillator with driving force.\n    \n    Physical model: a = F_drive - ω₀²x - γv - αx³ - βv³ - δx²v\n    where:\n    - params[0]: constant driving force (F₀)\n    - params[1]: linear stiffness (ω₀²)\n    - params[2]: linear damping (γ)\n    - params[3]: cubic stiffness coefficient (α) - Duffing nonlinearity\n    - params[4]: cubic damping coefficient (β) - Rayleigh damping\n    - params[5]: coupling coefficient (δ) - position-dependent damping\n    \"\"\"\n    \n    # Linear terms (restoring force and damping)\n    linear_restoring = -params[1] * x\n    linear_damping = -params[2] * v\n    \n    # Nonlinear terms\n    nonlinear_restoring = -params[3] * x**3  # Duffing term\n    nonlinear_damping = -params[4] * v**3    # Rayleigh damping\n    coupling = -params[5] * x**2 * v         # Position-dependent damping\n    \n    # Driving force\n    drive = params[0]\n    \n    return drive +",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.428629246074706,
+  "evaluate_time_seconds": 0.07065892219543457,
+  "usage": {
+    "prompt_tokens": 853,
+    "completion_tokens": 512,
+    "total_tokens": 1365,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 853
+  }
+}

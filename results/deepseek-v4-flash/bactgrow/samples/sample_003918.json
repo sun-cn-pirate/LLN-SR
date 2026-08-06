@@ -1,0 +1,22 @@
+{
+  "sample_order": 3918,
+  "round": 980,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Complete model with logistic growth, Monod kinetics, and optimal temperature/pH effects.\"\"\"\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Logistic growth term - population density limits growth\n    # K is carrying capacity\n    K = params[1]\n    logistic_term = (1 - b / K)\n    logistic_term = np.maximum(logistic_term, 0)  # Prevent negative growth\n    \n    # Monod kinetics for substrate limitation\n    # Ks is half-saturation constant\n    Ks = params[2]\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect - Gaussian curve around optimal temperature\n    # T_opt is optimal temperature, T_width controls sensitivity\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect - Gaussian curve around optimal pH\n    # pH_opt is optimal pH, pH_width controls sensitivity\n    pH_opt = params[5]\n    pH_width = params[6]\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all effects multiplicatively\n    growth_rate = mu_max * logistic_term * monod_term * temp_term * pH_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents bacterial growth rate. The key physical relationships are:\n\n1. **Population density (b)**: Growth rate typically decreases with higher population density (logistic growth)\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature with decrease on both sides (thermal inactivation)\n4. **pH level**: Also has an optimal pH with decrease on both sides\n\nThe equation should capture all these effects multiplicatively, as they are independent biological constraints.\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Complete model with logistic growth, Monod kinetics, and optimal temperature/pH effects.\"\"\"\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Logistic growth term - population density limits growth\n    # K is carrying capacity\n    K = params[1]\n    logistic_term = (1 - b / K)\n    logistic_term = np.maximum(logistic_term, 0)  # Prevent negative growth\n    \n    # Monod kinetics for substrate limitation\n    # Ks is half-saturation constant\n    Ks = params[2]\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect - Gaussian curve around optimal temperature\n    # T_opt is optimal temperature, T_width controls sensitivity\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect - Gaussian curve around optimal pH\n    # pH_opt is optimal pH, pH_width controls sensitivity\n    pH_opt = params[5]\n    pH_width = params[6]\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all effects multiplicatively\n    growth_rate = mu_max * logistic_term * monod_term * temp_term * pH_term\n    \n    return growth_rate\n```\n\nThis equation captures:\n- **Logistic growth**: The `(1 - b/K)` term limits growth when population approaches carrying capacity\n- **Monod kinetics**: The `s",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.312750943005085,
+  "evaluate_time_seconds": 0.0745849609375,
+  "usage": {
+    "prompt_tokens": 568,
+    "completion_tokens": 512,
+    "total_tokens": 1080,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 184
+  }
+}

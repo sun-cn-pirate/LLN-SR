@@ -1,0 +1,22 @@
+{
+  "sample_order": 2848,
+  "round": 712,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more robust physical modeling.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Logistic term for population density\n    - Cardinal temperature model (modified Ratkowsky) for temperature\n    - Cardinal pH model for pH effects\n    - Proper handling of boundary conditions\n    \"\"\"\n    \n    # Monod kinetics for substrate (saturating function)\n    # params[0] = half-saturation constant (Ks)\n    monod = s / (params[0] + s)\n    \n    # Logistic growth limitation (carrying capacity)\n    # params[1] = carrying capacity (K)\n    logistic = np.clip(1 - b / params[1], 0, None)\n    \n    # Temperature effect - Cardinal Temperature Model\n    # params[2] = T_min, params[3] = T_opt, params[4] = T_max\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    if np.any(mask):\n        T_opt = params[3]\n        T_min = params[2]\n        T_max = params[4]",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate based on four environmental/biological factors. The physical relationships are:\n\n1. **Population density (b)**: Logistic growth - growth slows as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal range - too cold or too hot reduces growth\n4. **pH level**: Also has an optimal range - too acidic or too basic reduces growth\n\nA physically accurate model should combine these effects multiplicatively since they're independent limiting factors:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more robust physical modeling.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Logistic term for population density\n    - Cardinal temperature model (modified Ratkowsky) for temperature\n    - Cardinal pH model for pH effects\n    - Proper handling of boundary conditions\n    \"\"\"\n    \n    # Monod kinetics for substrate (saturating function)\n    # params[0] = half-saturation constant (Ks)\n    monod = s / (params[0] + s)\n    \n    # Logistic growth limitation (carrying capacity)\n    # params[1] = carrying capacity (K)\n    logistic = np.clip(1 - b / params[1], 0, None)\n    \n    # Temperature effect - Cardinal Temperature Model\n    # params[2] = T_min, params[3] = T_opt, params[4] = T_max\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    if np.any(mask):\n        T_opt = params[3]\n        T_min = params[2]\n        T_max = params[4]\n        \n        # Modified Ratkowsky model\n        temp_effect[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[mask] - T_opt) - \n                            (T_opt - T_max) * (T_opt + T_min - 2*temp[m",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.024665037635714,
+  "evaluate_time_seconds": 0.06909298896789551,
+  "usage": {
+    "prompt_tokens": 904,
+    "completion_tokens": 512,
+    "total_tokens": 1416,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 8
+  }
+}

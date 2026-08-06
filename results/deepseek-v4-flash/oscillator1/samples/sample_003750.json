@@ -1,0 +1,22 @@
+{
+  "sample_order": 3750,
+  "round": 938,
+  "island_id": 5,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring force)\n    linear_restoring = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing cubic term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping = -params[2] * v\n    \n    # Driving force - using velocity-dependent phase to capture time-dependence\n    # This creates a phase that advances with the oscillator's motion\n    phase = params[3] * np.sin(params[4] * x + params[5] * v)\n    \n    # Additional quadratic damping term for nonlinear dissipation\n    nonlinear_damping = -params[6] * v * np.abs(v)\n    \n    # Total acceleration\n    acceleration = linear_restoring + nonlinear_restoring + damping + phase + nonlinear_damping\n    \n    return acceleration",
+  "raw_response": "Looking at the physical system, I need to create a more robust mathematical function for a damped nonlinear oscillator with driving force. Let me analyze the key physical components:\n\n1. **Linear restoring force**: -kx (Hooke's law)\n2. **Nonlinear restoring force**: -βx³ (Duffing nonlinearity)  \n3. **Damping**: -γv (viscous damping)\n4. **Driving force**: Typically time-dependent, but we only have x and v\n\nSince we don't have explicit time, I'll use a more physically meaningful approach that captures the essential dynamics:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring force)\n    linear_restoring = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing cubic term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping = -params[2] * v\n    \n    # Driving force - using velocity-dependent phase to capture time-dependence\n    # This creates a phase that advances with the oscillator's motion\n    phase = params[3] * np.sin(params[4] * x + params[5] * v)\n    \n    # Additional quadratic damping term for nonlinear dissipation\n    nonlinear_damping = -params[6] * v * np.abs(v)\n    \n    # Total acceleration\n    acceleration = linear_restoring + nonlinear_restoring + damping + phase + nonlinear_damping\n    \n    return acceleration\n```\n\nThis version:\n- Uses params[0] for linear stiffness (ω₀²)\n- Uses params[1] for Duffing nonlinearity (β)\n- Uses params[2] for linear damping (γ)\n- Uses params[3] for driving force amplitude\n- Uses params[4] for spatial frequency of driving\n- Uses params[5] for velocity coupling in phase\n- Uses params[6] for quadratic damping (accounts for velocity-squared drag)\n\nThis captures the essential physics while providing more flexibility for fitting real oscillator data.",
+  "score": -0.00030548094427044575,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.221177592407912,
+  "evaluate_time_seconds": 0.49609994888305664,
+  "usage": {
+    "prompt_tokens": 914,
+    "completion_tokens": 460,
+    "total_tokens": 1374,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 914
+  }
+}

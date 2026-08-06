@@ -1,0 +1,22 @@
+{
+  "sample_order": 2116,
+  "round": 529,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with logistic growth and cardinal temperature model.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity (logistic term)\n    T_min = params[3]       # Minimum temperature for growth\n    T_opt = params[4]       # Optimal temperature\n    T_max = params[5]       # Maximum temperature for growth\n    pH_opt = params[6]      # Optimal pH\n    sigma_pH = params[7]    # pH sensitivity\n    \n    # Substrate limitation (Monod kinetics)\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky equation)\n    # This gives a more realistic asymmetric response\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    if np.any(valid_temp):\n        # Ratkowsky-type equation: (T - T_min) * (1 - exp((T - T_max) / (T_opt - T_max)))\n        # Normalized to have maximum = 1 at T_opt\n        temp_term[valid_temp]",
+  "raw_response": "Looking at this problem, I need to understand the biological relationships:\n\n1. **Population density (b)**: Growth rate typically increases with population density (more cells = more growth), but this could be more complex\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n3. **Temperature (temp)**: Has an optimal range - too low or too high reduces growth\n4. **pH**: Also has an optimal range\n\nThe existing equations use reasonable biological models (Monod kinetics + Gaussian optima for temperature and pH). However, I can improve them by considering:\n\n- **Logistic growth**: Population growth might be self-limiting (carrying capacity)\n- **Interaction effects**: Temperature and pH might interact\n- **More realistic temperature response**: Cardinal temperature model (minimum, optimum, maximum)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with logistic growth and cardinal temperature model.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity (logistic term)\n    T_min = params[3]       # Minimum temperature for growth\n    T_opt = params[4]       # Optimal temperature\n    T_max = params[5]       # Maximum temperature for growth\n    pH_opt = params[6]      # Optimal pH\n    sigma_pH = params[7]    # pH sensitivity\n    \n    # Substrate limitation (Monod kinetics)\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky equation)\n    # This gives a more realistic asymmetric response\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    if np.any(valid_temp):\n        # Ratkowsky-type equation: (T - T_min) * (1 - exp((T - T_max) / (T_opt - T_max)))\n        # Normalized to have maximum = 1 at T_opt\n        temp_term[valid_temp]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.431751039810479,
+  "evaluate_time_seconds": 0.0674588680267334,
+  "usage": {
+    "prompt_tokens": 842,
+    "completion_tokens": 512,
+    "total_tokens": 1354,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 74
+  }
+}

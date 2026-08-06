@@ -1,0 +1,22 @@
+{
+  "sample_order": 2918,
+  "round": 730,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus (linear decrease with T)\n    - Temperature-dependent yield stress\n    - Power law hardening in plastic region\n    - Smooth transition using sigmoid function\n    \n    Physical relationships:\n    - E(T) = E₀(1 - α·T)  where α is thermal expansion coefficient effect\n    - σ_y(T) = σ_y₀(1 - β·T)  where β is thermal softening\n    - Plastic region: σ = σ_y + K·ε_p^n  (power law hardening)\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature sensitivity for modulus\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # Prevent non-physical negative modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature softening coefficient\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 0.1 * params[2])  # Ensure positive yield stress\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear relationship\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where E is temperature-dependent\n2. **Plastic region**: Material hardening occurs, typically following power law behavior\n3. **Temperature effects**: Both modulus and yield stress decrease with temperature\n\nLet me design an improved version that better captures the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus (linear decrease with T)\n    - Temperature-dependent yield stress\n    - Power law hardening in plastic region\n    - Smooth transition using sigmoid function\n    \n    Physical relationships:\n    - E(T) = E₀(1 - α·T)  where α is thermal expansion coefficient effect\n    - σ_y(T) = σ_y₀(1 - β·T)  where β is thermal softening\n    - Plastic region: σ = σ_y + K·ε_p^n  (power law hardening)\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature sensitivity for modulus\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # Prevent non-physical negative modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature softening coefficient\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 0.1 * params[2])  # Ensure positive yield stress\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power law hardening\n    # params[4]: hardening coefficient\n    # params[5]: hardening exponent (typically 0.1-0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.791724607814103,
+  "evaluate_time_seconds": 0.06662464141845703,
+  "usage": {
+    "prompt_tokens": 1014,
+    "completion_tokens": 512,
+    "total_tokens": 1526,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 502
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2914,
+  "round": 729,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with additional physical constraints.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C) - typically ~37°C for E. coli\n    T_width = params[3]     # Temperature tolerance width (°C)\n    pH_opt = params[4]      # Optimal pH - typically ~7 for E. coli\n    pH_width = params[5]    # pH tolerance width\n    K_capacity = params[6]  # Carrying capacity (cells/mL)\n    \n    # Ensure non-negative inputs\n    s = np.maximum(s, 0)\n    b = np.maximum(b, 0)\n    \n    # Monod kinetics for substrate limitation (with small epsilon to avoid division by zero)\n    epsilon = 1e-10\n    substrate_term = s / (K_s + s + epsilon)\n    \n    # Temperature effect using asymmetric Gaussian (E. coli grows better slightly above optimum)\n    temp_diff = temp - T_opt\n    temp_term = np.where(temp_diff > 0, \n                         np.exp(-(temp_diff**2) / (2 * T_width**2 * 1.5)),  # Wider above optimum\n                         np.exp(-(temp_diff**2) / (2 * T_width**2)))         # Narrower below optimum",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe most physically meaningful approach combines well-known biological models:\n\n1. **Monod kinetics** for substrate limitation: μ = μ_max * s/(Ks + s)\n2. **Temperature effects**: E. coli has optimal growth around 37°C with a Gaussian-like response\n3. **pH effects**: E. coli prefers neutral pH (around 7) with tolerance to slight variations\n4. **Population density effects**: Logistic growth limitation as density approaches carrying capacity\n\nLet me provide a more refined version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with additional physical constraints.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C) - typically ~37°C for E. coli\n    T_width = params[3]     # Temperature tolerance width (°C)\n    pH_opt = params[4]      # Optimal pH - typically ~7 for E. coli\n    pH_width = params[5]    # pH tolerance width\n    K_capacity = params[6]  # Carrying capacity (cells/mL)\n    \n    # Ensure non-negative inputs\n    s = np.maximum(s, 0)\n    b = np.maximum(b, 0)\n    \n    # Monod kinetics for substrate limitation (with small epsilon to avoid division by zero)\n    epsilon = 1e-10\n    substrate_term = s / (K_s + s + epsilon)\n    \n    # Temperature effect using asymmetric Gaussian (E. coli grows better slightly above optimum)\n    temp_diff = temp - T_opt\n    temp_term = np.where(temp_diff > 0, \n                         np.exp(-(temp_diff**2) / (2 * T_width**2 * 1.5)),  # Wider above optimum\n                         np.exp(-(temp_diff**2) / (2 * T_width**2)))         # Narrower below optimum",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.336928460281342,
+  "evaluate_time_seconds": 0.06781291961669922,
+  "usage": {
+    "prompt_tokens": 996,
+    "completion_tokens": 512,
+    "total_tokens": 1508,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 356
+  }
+}

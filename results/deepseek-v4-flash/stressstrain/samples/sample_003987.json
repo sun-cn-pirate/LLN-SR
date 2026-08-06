@@ -1,0 +1,22 @@
+{
+  "sample_order": 3987,
+  "round": 997,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling.\n    \n    Uses:\n    - Temperature-dependent elastic modulus with linear decay\n    - Temperature-dependent yield stress with exponential decay\n    - Ramberg-Osgood type model with smooth transition\n    - Better parameter scaling for optimization\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature sensitivity (per degree)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # prevent negative\n    \n    # Temperature-dependent yield stress (exponential decay)\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature softening rate\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Hardening parameters\n    # params[4]: hardening coefficient\n    # params[5]: hardening exponent (typically 0.1-0.5 for aluminum)\n    # params[6]: transition sharpness\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress with power law hardening\n    plastic_strain = np.maximum(strain - epsilon_y, 0)",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that depends on both strain and temperature, covering both elastic and plastic regions.\n\nKey physical considerations:\n1. **Elastic region**: Linear relationship between stress and strain (Hooke's law)\n2. **Plastic region**: Non-linear hardening behavior\n3. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n4. **Smooth transition**: Between elastic and plastic regions\n\nLet me analyze the existing versions and improve upon them:\n\n**Issues with current versions:**\n- v0 uses hyperbolic tangent for transition but may have issues with extreme values\n- v1 uses smoothstep but the transition parameter may not be well-scaled\n- Both need better handling of the elastic-plastic boundary\n\n**My improved approach:**\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling.\n    \n    Uses:\n    - Temperature-dependent elastic modulus with linear decay\n    - Temperature-dependent yield stress with exponential decay\n    - Ramberg-Osgood type model with smooth transition\n    - Better parameter scaling for optimization\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature sensitivity (per degree)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # prevent negative\n    \n    # Temperature-dependent yield stress (exponential decay)\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature softening rate\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Hardening parameters\n    # params[4]: hardening coefficient\n    # params[5]: hardening exponent (typically 0.1-0.5 for aluminum)\n    # params[6]: transition sharpness\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress with power law hardening\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    plastic_stress = sigma_y + params[4",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.622163731139153,
+  "evaluate_time_seconds": 0.06723952293395996,
+  "usage": {
+    "prompt_tokens": 1030,
+    "completion_tokens": 512,
+    "total_tokens": 1542,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 646
+  }
+}

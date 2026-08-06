@@ -1,0 +1,22 @@
+{
+  "sample_order": 2239,
+  "round": 560,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering nonlinear temperature effects and better elastic-plastic transition.\n    \n    Physical model:\n    - Elastic: σ = E(T) * ε\n    - Plastic: σ = σ_y(T) * (1 + ε_plastic/ε_ref)^n\n    - Smooth transition using sigmoid function with temperature-dependent sharpness\n    \n    Temperature dependencies (more realistic):\n    - E(T) = E₀ * exp(-α₁*T)  (exponential decay)\n    - σ_y(T) = σ_y₀ * exp(-α₂*T)  (exponential decay)\n    - K(T) = K₀ * (1 - α₃*T)  (linear decay)\n    \"\"\"\n    \n    # Temperature-dependent material properties with exponential decay\n    E = params[0] * np.exp(-params[1] * temp)          # Young's modulus\n    sigma_y = params[2] * np.exp(-params[3] * temp)     # Yield stress\n    K = params[4] * (1 - params[5] * temp)              # Hardening coefficient\n    n = params[6]                                      # Hardening exponent\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition function with temperature-dependent sharpness\n    # Higher temperatures make the transition more gradual\n    transition_sharpness = params[7] * np.exp(-params[8] * temp)\n    transition = 1 / (1 + np.exp(-transition_sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress\n    sigma",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, considering both elastic and plastic regions. Let me analyze the physical behavior:\n\n1. **Elastic region**: Linear relationship σ = E(T) × ε, where E decreases with temperature\n2. **Plastic region**: Non-linear behavior with strain hardening, σ = σ_y(T) + K(T) × ε^n\n3. **Material properties** depend on temperature\n\nThe key improvements needed for `equation_v2`:\n\n- More realistic temperature dependence (not just linear)\n- Better transition between elastic and plastic regions\n- Physical constraints (stress should be positive, etc.)\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering nonlinear temperature effects and better elastic-plastic transition.\n    \n    Physical model:\n    - Elastic: σ = E(T) * ε\n    - Plastic: σ = σ_y(T) * (1 + ε_plastic/ε_ref)^n\n    - Smooth transition using sigmoid function with temperature-dependent sharpness\n    \n    Temperature dependencies (more realistic):\n    - E(T) = E₀ * exp(-α₁*T)  (exponential decay)\n    - σ_y(T) = σ_y₀ * exp(-α₂*T)  (exponential decay)\n    - K(T) = K₀ * (1 - α₃*T)  (linear decay)\n    \"\"\"\n    \n    # Temperature-dependent material properties with exponential decay\n    E = params[0] * np.exp(-params[1] * temp)          # Young's modulus\n    sigma_y = params[2] * np.exp(-params[3] * temp)     # Yield stress\n    K = params[4] * (1 - params[5] * temp)              # Hardening coefficient\n    n = params[6]                                      # Hardening exponent\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition function with temperature-dependent sharpness\n    # Higher temperatures make the transition more gradual\n    transition_sharpness = params[7] * np.exp(-params[8] * temp)\n    transition = 1 / (1 + np.exp(-transition_sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress\n    sigma",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'sigma' is not defined",
+  "sample_time_seconds": 4.812621504068375,
+  "evaluate_time_seconds": 0.06737160682678223,
+  "usage": {
+    "prompt_tokens": 979,
+    "completion_tokens": 512,
+    "total_tokens": 1491,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 83
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2769,
+  "round": 693,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model:\n    - Cardinal temperature model with minimum, optimum, maximum\n    - pH with optimal range\n    - Monod kinetics for substrate\n    - Logistic population limitation\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    monod = s / (params[0] + s)\n    \n    # Cardinal temperature model (Rosso et al., 1995)\n    Tmin, Topt, Tmax = params[1], params[2], params[3]\n    temp_effect = np.where(\n        (temp > Tmin) & (temp < Tmax),\n        ((temp - Tmax) * (temp - Tmin)**2) / ((Topt - Tmin) * ((Topt - Tmin) * (temp - Topt) - (Topt - Tmax) * (Topt + Tmin - 2*temp))),\n        0.0\n    )\n    \n    # pH effect (Gaussian-like with optimal pH and width)\n    pH_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Population density limitation (Verhulst logistic)\n    K = params[6]  # carrying capacity\n    density_effect = np.maximum(0, 1 - b/K)\n    \n    # Maximum growth rate\n    mu_max = params[7]\n    \n    # Combine effects multiplicatively (common in microbial growth models)\n    growth_rate = mu_max * monod * temp_effect * pH_",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple biological factors. The Monod kinetics approach in equation_v0 is biologically sound, but let me think about improvements:\n\n1. **Monod kinetics** - substrate limitation is well-established\n2. **Temperature** - typically has an optimal range with decline on both sides (can use Arrhenius or cardinal temperature model)\n3. **pH** - similar optimal range behavior\n4. **Population density** - logistic growth limitation\n\nThe v0 version captures the essence but could be improved with:\n- Cardinal temperature model (more biologically accurate than Gaussian)\n- Better pH response modeling\n- Interactive effects between temperature and pH\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model:\n    - Cardinal temperature model with minimum, optimum, maximum\n    - pH with optimal range\n    - Monod kinetics for substrate\n    - Logistic population limitation\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    monod = s / (params[0] + s)\n    \n    # Cardinal temperature model (Rosso et al., 1995)\n    Tmin, Topt, Tmax = params[1], params[2], params[3]\n    temp_effect = np.where(\n        (temp > Tmin) & (temp < Tmax),\n        ((temp - Tmax) * (temp - Tmin)**2) / ((Topt - Tmin) * ((Topt - Tmin) * (temp - Topt) - (Topt - Tmax) * (Topt + Tmin - 2*temp))),\n        0.0\n    )\n    \n    # pH effect (Gaussian-like with optimal pH and width)\n    pH_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Population density limitation (Verhulst logistic)\n    K = params[6]  # carrying capacity\n    density_effect = np.maximum(0, 1 - b/K)\n    \n    # Maximum growth rate\n    mu_max = params[7]\n    \n    # Combine effects multiplicatively (common in microbial growth models)\n    growth_rate = mu_max * monod * temp_effect * pH_",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'pH_' is not defined",
+  "sample_time_seconds": 5.351477830205113,
+  "evaluate_time_seconds": 0.07154726982116699,
+  "usage": {
+    "prompt_tokens": 659,
+    "completion_tokens": 512,
+    "total_tokens": 1171,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 19
+  }
+}

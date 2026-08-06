@@ -1,0 +1,22 @@
+{
+  "sample_order": 2259,
+  "round": 565,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved bacterial growth rate model incorporating:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (min, opt, max)\n    - Asymmetric pH response\n    - Logistic density dependence\n    \"\"\"\n    # Monod kinetics for substrate (params[0] = half-saturation constant)\n    monod = s / (params[0] + s)\n    \n    # Cardinal temperature model (params[1]=Tmin, params[2]=Topt, params[3]=Tmax)\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[1]) & (temp < params[3])",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nFrom biological knowledge, bacterial growth typically follows:\n1. **Monod kinetics** for substrate limitation: growth rate increases with substrate but saturates\n2. **Optimal temperature range**: growth is maximal at optimal temperature, decreasing at both low and high extremes\n3. **Optimal pH range**: similar bell-shaped response to pH\n4. **Density dependence**: growth rate is proportional to current biomass/population density (exponential phase) but may decrease at high densities\n\nThe first equation (v0) captures these key relationships well:\n- Monod kinetics for substrate: `s/(k_s + s)`\n- Gaussian temperature effect around optimal temperature\n- Gaussian pH effect around optimal pH\n- Proportional to biomass\n\nHowever, I can improve it by:\n1. Adding a logistic term for density-dependent growth (carrying capacity)\n2. Making the temperature effect more realistic using a cardinal temperature model with minimum, optimal, and maximum temperatures\n3. Using a more flexible pH response\n\nLet me propose an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved bacterial growth rate model incorporating:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (min, opt, max)\n    - Asymmetric pH response\n    - Logistic density dependence\n    \"\"\"\n    # Monod kinetics for substrate (params[0] = half-saturation constant)\n    monod = s / (params[0] + s)\n    \n    # Cardinal temperature model (params[1]=Tmin, params[2]=Topt, params[3]=Tmax)\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[1]) & (temp < params[3])\n    temp_effect[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[1])**2) / \\\n                        ((params[2] - params[1]) * ((params[2] - params[1]) * (temp[mask] - params[2]) - \n                         (params[2] - params[3]) * (params[2] + params[1]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.268774578347802,
+  "evaluate_time_seconds": 0.06501126289367676,
+  "usage": {
+    "prompt_tokens": 500,
+    "completion_tokens": 512,
+    "total_tokens": 1012,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 116
+  }
+}

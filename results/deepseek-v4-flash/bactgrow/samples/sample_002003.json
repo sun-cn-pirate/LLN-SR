@@ -1,0 +1,22 @@
+{
+  "sample_order": 2003,
+  "round": 501,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Asymmetric Gaussian responses for temperature and pH\n    - Logistic density dependence with explicit carrying capacity\n    - Temperature-pH interaction term\n    - Baseline growth rate\n    \"\"\"\n    \n    # Monod kinetics (params[0]=μmax, params[1]=Ks)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Temperature effect with asymmetric response\n    # params[2]=optimal temp, params[3]=lower width, params[4]=upper width\n    temp_diff = temp - params[2]\n    temp_term = np.where(temp_diff < 0, \n                        np.exp(-0.5 * (temp_diff / params[3])**2),\n                        np.exp(-0.5 * (temp_diff / params[4])**2))\n    \n    # pH effect with asymmetric response\n    # params[5]=optimal pH, params[6]=lower width, params[7]=upper width\n    ph_diff = pH - params[5]\n    ph_term = np.where(ph_diff < 0,\n                      np.exp(-0.5 * (ph_diff / params[6])**2),\n                      np.exp(-0.5 * (ph_diff / params[7])**2))",
+  "raw_response": "Looking at this bacterial growth rate modeling problem, I need to consider the key biological factors:\n\n1. **Population density** - typically follows logistic growth with carrying capacity\n2. **Substrate concentration** - Monod kinetics (Michaelis-Menten type)\n3. **Temperature** - typically has an optimal temperature with decline on both sides\n4. **pH** - similar to temperature, has an optimal range\n\nThe existing versions already capture these main effects. Let me think about what could be improved:\n\n- The density term should possibly consider that at very low density, growth is not limited\n- The temperature and pH effects might have different sensitivities above vs below optimal\n- There might be interactions between temperature and pH\n- The substrate term should saturate at high concentrations\n\nLet me create a more refined version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Asymmetric Gaussian responses for temperature and pH\n    - Logistic density dependence with explicit carrying capacity\n    - Temperature-pH interaction term\n    - Baseline growth rate\n    \"\"\"\n    \n    # Monod kinetics (params[0]=μmax, params[1]=Ks)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Temperature effect with asymmetric response\n    # params[2]=optimal temp, params[3]=lower width, params[4]=upper width\n    temp_diff = temp - params[2]\n    temp_term = np.where(temp_diff < 0, \n                        np.exp(-0.5 * (temp_diff / params[3])**2),\n                        np.exp(-0.5 * (temp_diff / params[4])**2))\n    \n    # pH effect with asymmetric response\n    # params[5]=optimal pH, params[6]=lower width, params[7]=upper width\n    ph_diff = pH - params[5]\n    ph_term = np.where(ph_diff < 0,\n                      np.exp(-0.5 * (ph_diff / params[6])**2),\n                      np.exp(-0.5 * (ph_diff / params[7])**2))\n    \n    # Logistic density dependence (params[8]=carrying capacity)\n    density_term = np.maximum(0, ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.641993383876979,
+  "evaluate_time_seconds": 0.0700995922088623,
+  "usage": {
+    "prompt_tokens": 970,
+    "completion_tokens": 512,
+    "total_tokens": 1482,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 970
+  }
+}

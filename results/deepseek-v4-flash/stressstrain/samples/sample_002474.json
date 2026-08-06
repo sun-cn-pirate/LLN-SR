@@ -1,0 +1,22 @@
+{
+  "sample_order": 2474,
+  "round": 619,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress\n    - Ramberg-Osgood type hardening in plastic region\n    - Smooth transition using error function\n    \"\"\"\n    # Temperature-dependent elastic modulus (linear decrease with T)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature sensitivity (fraction decrease per degree)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 1e-6)  # Ensure positive\n    \n    # Temperature-dependent yield stress\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature sensitivity for yield stress\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 1e-6)  # Ensure positive\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Linear relationship between stress and strain (Hooke's law), with temperature-dependent Young's modulus\n2. **Plastic region**: Non-linear hardening behavior after yield point\n3. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n\nThe key physical considerations:\n- Young's modulus decreases linearly with temperature for aluminum\n- Yield stress decreases with temperature\n- Smooth transition between elastic and plastic regions\n- Power-law or exponential hardening in plastic region\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus (linear decrease)\n    - Temperature-dependent yield stress\n    - Ramberg-Osgood type hardening in plastic region\n    - Smooth transition using error function\n    \"\"\"\n    # Temperature-dependent elastic modulus (linear decrease with T)\n    # params[0]: reference modulus at T=0 (GPa)\n    # params[1]: temperature sensitivity (fraction decrease per degree)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 1e-6)  # Ensure positive\n    \n    # Temperature-dependent yield stress\n    # params[2]: yield stress at T=0 (MPa)\n    # params[3]: temperature sensitivity for yield stress\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 1e-6)  # Ensure positive\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    \n    # Plastic stress using Ramberg-Osgood hardening law\n    # params[4]: hardening coefficient\n    # params[5]: hardening exponent (typically 0.1-0.5)\n    # params[6]: additional strain hardening parameter\n    plastic_stress = sigma_y * (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.657251083292067,
+  "evaluate_time_seconds": 0.06792140007019043,
+  "usage": {
+    "prompt_tokens": 1017,
+    "completion_tokens": 512,
+    "total_tokens": 1529,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 505
+  }
+}

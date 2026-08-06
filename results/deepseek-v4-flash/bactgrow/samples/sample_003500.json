@@ -1,0 +1,22 @@
+{
+  "sample_order": 3500,
+  "round": 875,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for E. coli bacterial growth rate.\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Logistic growth inhibition for population density\n    - Gaussian temperature optimum (E. coli optimal ~37°C)\n    - Gaussian pH optimum (E. coli optimal ~7.0)\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth inhibition (params[2] = carrying capacity)\n    logistic_term = np.maximum(0, 1 - b / params[2])  # Ensure non-negative\n    \n    # Temperature response - narrower Gaussian (E. coli is sensitive to temperature)\n    # params[3] = optimal temperature (~37°C), params[4] = temperature sensitivity\n    temp_term = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH response - broader Gaussian (E. coli can tolerate pH 6-8)\n    # params[5] = optimal pH (~7.0), params[6] = pH tolerance\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Combine all terms - multiplicative model (limiting factors multiply)\n    growth_rate = monod_term * logistic_term * temp_term * ph_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to think about the physical meaning of bacterial growth rate in E. coli. The growth rate depends on:\n\n1. **Population density (b)**: Logistic growth - growth slows as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature where growth is maximized\n4. **pH level**: Has an optimal pH where growth is maximized\n\nBased on this physical understanding, here's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for E. coli bacterial growth rate.\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Logistic growth inhibition for population density\n    - Gaussian temperature optimum (E. coli optimal ~37°C)\n    - Gaussian pH optimum (E. coli optimal ~7.0)\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth inhibition (params[2] = carrying capacity)\n    logistic_term = np.maximum(0, 1 - b / params[2])  # Ensure non-negative\n    \n    # Temperature response - narrower Gaussian (E. coli is sensitive to temperature)\n    # params[3] = optimal temperature (~37°C), params[4] = temperature sensitivity\n    temp_term = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH response - broader Gaussian (E. coli can tolerate pH 6-8)\n    # params[5] = optimal pH (~7.0), params[6] = pH tolerance\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Combine all terms - multiplicative model (limiting factors multiply)\n    growth_rate = monod_term * logistic_term * temp_term * ph_term\n    \n    return growth_rate\n```\n\nThis version:\n- Uses multiplicative combination of factors (standard in microbial growth models)\n- Ensures non-negative growth through `np.maximum",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.140018836595118,
+  "evaluate_time_seconds": 0.07632827758789062,
+  "usage": {
+    "prompt_tokens": 876,
+    "completion_tokens": 512,
+    "total_tokens": 1388,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 108
+  }
+}

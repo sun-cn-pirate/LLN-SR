@@ -1,0 +1,22 @@
+{
+  "sample_order": 2102,
+  "round": 526,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with density dependence\"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity (density effect)\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate\n    monod_term = s / (K_s + s)\n    \n    # Density-dependent term (logistic growth)\n    density_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature factor - asymmetric Gaussian (broader on lower side)\n    temp_diff = temp - T_opt\n    temp_factor = np.exp(-(temp_diff**2) / (2 * sigma_T**2 * (1 + 0.1 * (temp_diff < 0))))\n    \n    # pH factor - Gaussian\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    # Combined growth rate\n    growth_rate = mu_max * monod_term * density_term * temp_factor * ph_factor",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe physical relationships are:\n- **Population density (b)**: Higher density typically reduces growth rate (logistic growth)\n- **Substrate concentration (s)**: Follows Monod kinetics (saturation curve)\n- **Temperature (temp)**: Has an optimal range (Gaussian-like response)\n- **pH level**: Also has an optimal range (Gaussian-like response)\n\nThe provided equations already have the right structure. Let me improve upon them by:\n1. Adding a density-dependent term (logistic growth)\n2. Making the temperature and pH responses more realistic (asymmetric or with broader optima)\n\nHere's my improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with density dependence\"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity (density effect)\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate\n    monod_term = s / (K_s + s)\n    \n    # Density-dependent term (logistic growth)\n    density_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature factor - asymmetric Gaussian (broader on lower side)\n    temp_diff = temp - T_opt\n    temp_factor = np.exp(-(temp_diff**2) / (2 * sigma_T**2 * (1 + 0.1 * (temp_diff < 0))))\n    \n    # pH factor - Gaussian\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    # Combined growth rate\n    growth_rate = mu_max * monod_term * density_term * temp_factor * ph_factor\n    \n    # Ensure non-negative growth\n    return np.maximum(",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.258330942131579,
+  "evaluate_time_seconds": 0.07101106643676758,
+  "usage": {
+    "prompt_tokens": 618,
+    "completion_tokens": 512,
+    "total_tokens": 1130,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 106
+  }
+}

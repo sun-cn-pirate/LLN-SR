@@ -1,0 +1,22 @@
+{
+  "sample_order": 2370,
+  "round": 593,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic E. coli growth dynamics.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum growth rate\n    K_s = params[1]              # Half-saturation constant for substrate\n    K_d = params[2]              # Density inhibition constant\n    T_opt = params[3]            # Optimal temperature\n    sigma_T = params[4]          # Temperature tolerance\n    pH_opt = params[5]           # Optimal pH\n    sigma_pH = params[6]         # pH tolerance\n    n = params[7]                # Hill coefficient for density effect\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Density-dependent inhibition using Hill function\n    # This provides smoother inhibition than simple logistic\n    density_term = 1.0 / (1.0 + (b / K_d)**n)\n    \n    # Temperature effect - Gaussian profile centered at optimal\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b) - typically causes inhibition at high densities\n- Substrate concentration (s) - typically follows Monod kinetics\n- Temperature (temp) - has optimal range\n- pH level - has optimal range\n\nLet me analyze the existing versions:\n\n**v0** has a good structure with Monod kinetics, Gaussian temperature/pH responses, and density inhibition, but the density term uses a Hill function that might be too complex.\n\n**v1** is simpler with logistic density term, Monod kinetics, and Gaussian responses, but the logistic term `(1 - b/K)` decreases linearly which may not be realistic.\n\n**v2** is incomplete.\n\nFor E. coli specifically:\n- Temperature optimum is typically ~37°C\n- pH optimum is typically ~7.0\n- Growth follows Monod kinetics for substrate\n- High density inhibits growth\n\nI'll create an improved version that combines the best aspects:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic E. coli growth dynamics.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum growth rate\n    K_s = params[1]              # Half-saturation constant for substrate\n    K_d = params[2]              # Density inhibition constant\n    T_opt = params[3]            # Optimal temperature\n    sigma_T = params[4]          # Temperature tolerance\n    pH_opt = params[5]           # Optimal pH\n    sigma_pH = params[6]         # pH tolerance\n    n = params[7]                # Hill coefficient for density effect\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Density-dependent inhibition using Hill function\n    # This provides smoother inhibition than simple logistic\n    density_term = 1.0 / (1.0 + (b / K_d)**n)\n    \n    # Temperature effect - Gaussian profile centered at optimal\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH effect - Gaussian profile centered at optimal\n    ph_term = np.exp(-((pH - pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.113836626987904,
+  "evaluate_time_seconds": 0.06600499153137207,
+  "usage": {
+    "prompt_tokens": 973,
+    "completion_tokens": 512,
+    "total_tokens": 1485,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 973
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2929,
+  "round": 733,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical representation.\n    \n    Physical model:\n    - Elastic: σ = E(T) * ε\n    - Plastic: σ = σ_y(T) + K(T) * (ε - ε_y)^n\n    - Sharp transition at yield point\n    \n    Temperature dependencies (linear decrease):\n    - E(T) = E₀ * (1 - α₁*T)\n    - σ_y(T) = σ_y₀ * (1 - α₂*T)\n    - K(T) = K₀ * (1 - α₃*T)\n    - ε_y = σ_y(T) / E(T) (yield strain follows from yield stress and modulus)\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    E = params[0] * (1 - params[1] * temp)                     # Young's modulus\n    sigma_y = params[2] * (1 - params[3] * temp)               # Yield stress\n    K = params[4] * (1 - params[5] * temp)                     # Hardening coefficient\n    n = params[6]                                              # Hardening exponent\n    \n    # Yield strain (physically consistent: ε_y = σ_y / E)\n    epsilon_y = sigma_y / E\n    \n    # Create stress-strain relationship with sharp transition\n    # Use maximum to select elastic or plastic regime\n    sigma_elastic = E * strain\n    \n    # Plastic stress (only valid beyond yield)\n    sigma_plastic = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Use conditional selection - elastic if strain < yield strain, else plastic\n    stress = np.where(strain <= epsilon_y, sigma_elastic, sigma_plastic)\n    \n    return stress",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature effects. The key physical relationships are:\n\n1. **Elastic region**: Hooke's Law σ = E·ε where E is temperature-dependent\n2. **Plastic region**: σ = σ_y + K·(ε - ε_y)^n (strain hardening)\n3. **Temperature effects**: Material properties generally decrease with temperature\n\nLet me create a more robust version that better captures the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical representation.\n    \n    Physical model:\n    - Elastic: σ = E(T) * ε\n    - Plastic: σ = σ_y(T) + K(T) * (ε - ε_y)^n\n    - Sharp transition at yield point\n    \n    Temperature dependencies (linear decrease):\n    - E(T) = E₀ * (1 - α₁*T)\n    - σ_y(T) = σ_y₀ * (1 - α₂*T)\n    - K(T) = K₀ * (1 - α₃*T)\n    - ε_y = σ_y(T) / E(T) (yield strain follows from yield stress and modulus)\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    E = params[0] * (1 - params[1] * temp)                     # Young's modulus\n    sigma_y = params[2] * (1 - params[3] * temp)               # Yield stress\n    K = params[4] * (1 - params[5] * temp)                     # Hardening coefficient\n    n = params[6]                                              # Hardening exponent\n    \n    # Yield strain (physically consistent: ε_y = σ_y / E)\n    epsilon_y = sigma_y / E\n    \n    # Create stress-strain relationship with sharp transition\n    # Use maximum to select elastic or plastic regime\n    sigma_elastic = E * strain\n    \n    # Plastic stress (only valid beyond yield)\n    sigma_plastic = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Use conditional selection - elastic if strain < yield strain, else plastic\n    stress = np.where(strain <= epsilon_y, sigma_elastic, sigma_plastic)\n    \n    return stress\n```\n\nThis",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.187549671623856,
+  "evaluate_time_seconds": 0.0683908462524414,
+  "usage": {
+    "prompt_tokens": 1021,
+    "completion_tokens": 512,
+    "total_tokens": 1533,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 125
+  }
+}

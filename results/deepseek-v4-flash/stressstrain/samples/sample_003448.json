@@ -1,0 +1,22 @@
+{
+  "sample_order": 3448,
+  "round": 862,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic temperature effects.\"\"\"\n    \n    # Temperature in Kelvin (assuming input is in Celsius, add 273.15)\n    T = temp + 273.15\n    \n    # Temperature-dependent elastic modulus (empirical relationship for Aluminium)\n    # E(T) = E0 * (1 - 0.00042*T) for moderate temperatures\n    E = params[0] * (1 - params[1] * T)\n    \n    # Temperature-dependent yield stress (decreases with temperature)\n    sigma_y = params[2] * (1 - params[3] * T)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Temperature-dependent hardening parameters\n    K = params[4] * (1 + params[5] * T)  # Strength coefficient\n    n = params[6] * (1 - params[7] * T)  # Hardening exponent (decreases with temperature)\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening from yield point)\n    plastic_stress = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using hyperbolic tangent (better than sigmoid)\n    # This provides a more natural transition between elastic and plastic regions\n    transition_width = params[8]",
+  "raw_response": "Looking at the problem, we need to model stress in an Aluminium rod considering both elastic and plastic regions, with temperature effects. Let me analyze the physics:\n\n1. **Elastic region**: Hooke's law σ = E(T)·ε, where E decreases with temperature\n2. **Plastic region**: Power-law hardening σ = K(T)·ε^n, where K and n depend on temperature\n3. **Transition**: Smooth transition between elastic and plastic behavior\n\nThe key improvements I can make:\n\n1. **Better temperature dependence**: Aluminium's elastic modulus has a more complex temperature dependence than linear\n2. **Proper yield point**: The transition should be based on yield stress, not just strain\n3. **More realistic plastic behavior**: Include temperature effects on hardening exponent\n4. **Smoother transition**: Use a better blending function\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic temperature effects.\"\"\"\n    \n    # Temperature in Kelvin (assuming input is in Celsius, add 273.15)\n    T = temp + 273.15\n    \n    # Temperature-dependent elastic modulus (empirical relationship for Aluminium)\n    # E(T) = E0 * (1 - 0.00042*T) for moderate temperatures\n    E = params[0] * (1 - params[1] * T)\n    \n    # Temperature-dependent yield stress (decreases with temperature)\n    sigma_y = params[2] * (1 - params[3] * T)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Temperature-dependent hardening parameters\n    K = params[4] * (1 + params[5] * T)  # Strength coefficient\n    n = params[6] * (1 - params[7] * T)  # Hardening exponent (decreases with temperature)\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening from yield point)\n    plastic_stress = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using hyperbolic tangent (better than sigmoid)\n    # This provides a more natural transition between elastic and plastic regions\n    transition_width = params[8]\n    transition =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.3158086920157075,
+  "evaluate_time_seconds": 0.06583881378173828,
+  "usage": {
+    "prompt_tokens": 782,
+    "completion_tokens": 512,
+    "total_tokens": 1294,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 14
+  }
+}

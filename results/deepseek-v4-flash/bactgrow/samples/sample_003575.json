@@ -1,0 +1,22 @@
+{
+  "sample_order": 3575,
+  "round": 894,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Logistic growth with density dependence\n    - Cardinal temperature model (not just Gaussian)\n    - Cardinal pH model with broader tolerance\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic term for density (params[2] = carrying capacity)\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Temperature effect - Cardinal Temperature Model (params[3] = T_min, params[4] = T_opt, params[5] = T_max)\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                     ((T_opt - T_min) * ((T_opt - T_min) * (temp[mask] - T_opt) - \\\n                     (T_opt - T_max) * (T_opt + T_min - 2*temp[mask])))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. Let me analyze the key biological relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Population density (b)**: Logistic growth - growth decreases as population approaches carrying capacity\n3. **Temperature (temp)**: Has an optimal range - cells grow best at optimal temperature\n4. **pH level**: Also has an optimal range - cells grow best at optimal pH\n\nLet me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Logistic growth with density dependence\n    - Cardinal temperature model (not just Gaussian)\n    - Cardinal pH model with broader tolerance\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation)\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic term for density (params[2] = carrying capacity)\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Temperature effect - Cardinal Temperature Model (params[3] = T_min, params[4] = T_opt, params[5] = T_max)\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                     ((T_opt - T_min) * ((T_opt - T_min) * (temp[mask] - T_opt) - \\\n                     (T_opt - T_max) * (T_opt + T_min - 2*temp[mask])))\n    \n    # pH effect - Cardinal pH Model (params[6] = pH_min, params[7] = pH_opt, params[8] = pH_max)\n    pH_min, pH_opt, pH_max = params[6], params[",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.416500632185489,
+  "evaluate_time_seconds": 0.06943488121032715,
+  "usage": {
+    "prompt_tokens": 854,
+    "completion_tokens": 512,
+    "total_tokens": 1366,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 342
+  }
+}

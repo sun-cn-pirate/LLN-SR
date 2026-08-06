@@ -1,0 +1,22 @@
+{
+  "sample_order": 3833,
+  "round": 959,
+  "island_id": 6,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁x - k₂x³ - k₃x⁵ - c₁v - c₂v²·sign(v) + F₀·sin(ωx)\n    \n    This represents a generalized Duffing oscillator with:\n    - Linear and nonlinear restoring forces (up to 5th order)\n    - Linear and quadratic damping\n    - Position-dependent sinusoidal driving force\n    \n    The driving force term F₀·sin(ωx) captures external periodic forcing\n    that depends on position rather than time, which is common in systems\n    with spatial periodic potentials.\n    \n    Args:\n        x: Position array\n        v: Velocity array\n        params: [k₁, k₂, k₃, c₁, c₂, F₀, ω] - oscillator parameters\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Restoring forces (linear + nonlinear)\n    linear_restoring = -params[0] * x\n    cubic_nonlinearity = -params[1] * x**3\n    quintic_nonlinearity = -params[2] * x**5\n    \n    # Damping forces (linear + quadratic)\n    linear_damping = -params[3] * v\n    quadratic_damping = -params[4] * v * np.abs(v)  # v|v| for directional damping",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. Let me think through the physics:\n\n1. **Linear restoring force** (Hooke's law): `-k*x`\n2. **Nonlinear restoring force** (Duffing term): `-α*x³`\n3. **Linear damping**: `-c*v`\n4. **Driving force**: `F₀*sin(ω*t)` - but since we don't have time explicitly, we need to express this in terms of position and velocity\n\nThe key challenge is that we don't have time as an input, so the driving force needs to be expressed using position and/or velocity. One approach is to use position-dependent forcing, which can represent various physical scenarios.\n\nLooking at the existing versions, I'll create a more physically complete model that captures all the essential nonlinearities:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁x - k₂x³ - k₃x⁵ - c₁v - c₂v²·sign(v) + F₀·sin(ωx)\n    \n    This represents a generalized Duffing oscillator with:\n    - Linear and nonlinear restoring forces (up to 5th order)\n    - Linear and quadratic damping\n    - Position-dependent sinusoidal driving force\n    \n    The driving force term F₀·sin(ωx) captures external periodic forcing\n    that depends on position rather than time, which is common in systems\n    with spatial periodic potentials.\n    \n    Args:\n        x: Position array\n        v: Velocity array\n        params: [k₁, k₂, k₃, c₁, c₂, F₀, ω] - oscillator parameters\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Restoring forces (linear + nonlinear)\n    linear_restoring = -params[0] * x\n    cubic_nonlinearity = -params[1] * x**3\n    quintic_nonlinearity = -params[2] * x**5\n    \n    # Damping forces (linear + quadratic)\n    linear_damping = -params[3] * v\n    quadratic_damping = -params[4] * v * np.abs(v)  # v|v| for directional damping\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.435147812124342,
+  "evaluate_time_seconds": 0.0717933177947998,
+  "usage": {
+    "prompt_tokens": 872,
+    "completion_tokens": 512,
+    "total_tokens": 1384,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 872
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 3447,
+  "round": 862,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strength\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Strain hardening parameters for plastic region\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate yield strain (where elastic stress equals yield strength)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with offset)\n    # Using Ramberg-Osgood type relationship\n    plastic_stress = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using sigmoid function with sharpness parameter\n    sharpness = params[6]  # Controls transition sharpness\n    transition = 1 / (1 + np.exp(-sharpness * (strain - epsilon_y) / np.maximum(epsilon_y, 1e-10)))\n    \n    # Combined stress\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, considering both elastic and plastic regions.\n\nThe physical behavior should include:\n1. **Elastic region**: Linear relationship (Hooke's law) where stress = E × strain, with E decreasing with temperature\n2. **Yield point**: Where the material transitions from elastic to plastic behavior\n3. **Plastic region**: Nonlinear hardening behavior with power-law characteristics\n4. **Temperature effects**: Both the elastic modulus and yield strength typically decrease with temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strength\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Strain hardening parameters for plastic region\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate yield strain (where elastic stress equals yield strength)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with offset)\n    # Using Ramberg-Osgood type relationship\n    plastic_stress = sigma_y + K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using sigmoid function with sharpness parameter\n    sharpness = params[6]  # Controls transition sharpness\n    transition = 1 / (1 + np.exp(-sharpness * (strain - epsilon_y) / np.maximum(epsilon_y, 1e-10)))\n    \n    # Combined stress\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis version:\n1. **Separates yield strength from elastic modulus** (more physically accurate)\n2. **Computes yield strain properly** as σ_y/E\n3. **Uses proper Ramberg-Osgood style hardening** with offset strain\n4. **Includes temperature effects on both E and σ_y**\n5. **Provides smooth transition** between",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 5.34850005293265,
+  "evaluate_time_seconds": 0.06698870658874512,
+  "usage": {
+    "prompt_tokens": 782,
+    "completion_tokens": 512,
+    "total_tokens": 1294,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 14
+  }
+}

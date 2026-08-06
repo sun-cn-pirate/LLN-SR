@@ -1,0 +1,22 @@
+{
+  "sample_order": 3992,
+  "round": 998,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T)·ε_p^n (power-law hardening)\n    - Temperature effects: E(T) = E₀(1 - α_T·T), σ_y(T) = σ_y0(1 - β_T·T)\n    - Smooth transition between regions using sigmoid function\n    \n    Args:\n        strain: Array of strain observations\n        temp: Array of temperature observations (in appropriate units)\n        params: Array of [E₀, α_T, σ_y0, β_T, K, n, sharpness]\n    \"\"\"\n    # Ensure non-negative temperature\n    T = np.maximum(temp, 0)\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    E = params[0] * (1 - params[1] * T)\n    E = np.maximum(E, 1e-6)  # Prevent negative modulus\n    \n    # Temperature-dependent yield stress (linear decrease)\n    sigma_y = params[2] * (1 - params[3] * T)\n    sigma_y = np.maximum(sigma_y, 1e-6)  # Prevent negative yield stress\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic deformation regions, with temperature dependence. \n\nThe key physical relationships are:\n1. **Elastic region**: Hooke's law (σ = E·ε) where E decreases with temperature\n2. **Plastic region**: Yield stress decreases with temperature, and hardening occurs with increasing strain\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n\nThe current implementations use a Voce hardening law with a smooth transition, which is physically reasonable. However, I can improve the temperature dependence and make the transition more physically accurate.\n\nHere's my improved version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T)·ε_p^n (power-law hardening)\n    - Temperature effects: E(T) = E₀(1 - α_T·T), σ_y(T) = σ_y0(1 - β_T·T)\n    - Smooth transition between regions using sigmoid function\n    \n    Args:\n        strain: Array of strain observations\n        temp: Array of temperature observations (in appropriate units)\n        params: Array of [E₀, α_T, σ_y0, β_T, K, n, sharpness]\n    \"\"\"\n    # Ensure non-negative temperature\n    T = np.maximum(temp, 0)\n    \n    # Temperature-dependent elastic modulus (linear decrease)\n    E = params[0] * (1 - params[1] * T)\n    E = np.maximum(E, 1e-6)  # Prevent negative modulus\n    \n    # Temperature-dependent yield stress (linear decrease)\n    sigma_y = params[2] * (1 - params[3] * T)\n    sigma_y = np.maximum(sigma_y, 1e-6)  # Prevent negative yield stress\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # σ = σ_y + K·ε_p^n\n    plastic_strain = np.maximum(strain - epsilon_y, 0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.5219687251374125,
+  "evaluate_time_seconds": 0.06723856925964355,
+  "usage": {
+    "prompt_tokens": 1029,
+    "completion_tokens": 512,
+    "total_tokens": 1541,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 517
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2894,
+  "round": 724,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate\n    - Temperature optimum (Gaussian-like)\n    - pH optimum (Gaussian-like)\n    - Logistic growth for population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    # params[1] = maximum specific growth rate (μ_max)\n    monod_factor = s / (params[0] + s)\n    \n    # Temperature effect - optimal temperature with symmetric falloff\n    # params[2] = optimal temperature\n    # params[3] = temperature sensitivity (width)\n    temp_factor = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect - optimal pH with symmetric falloff\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity (width)\n    ph_factor = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Population density effect - logistic growth\n    # params[6] = carrying capacity\n    # params[7] = density dependence strength\n    density_factor = b * (1 - b/params[6]) if params[6] > 0 else b\n    \n    # Combined growth rate\n    growth_rate = params[1] * density_factor * monod_factor * temp_factor * ph_factor\n    \n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. Let me think through the physics and biology:\n\n1. **Population density (b)**: Higher density typically leads to higher overall growth, but there's also carrying capacity effects\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Enzymes have optimal temperature, with reduced activity at extremes\n4. **pH level**: Enzymes also have optimal pH range\n\nThe key insight is that these factors interact multiplicatively rather than additively. Let me develop a physically meaningful model:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate\n    - Temperature optimum (Gaussian-like)\n    - pH optimum (Gaussian-like)\n    - Logistic growth for population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    # params[1] = maximum specific growth rate (μ_max)\n    monod_factor = s / (params[0] + s)\n    \n    # Temperature effect - optimal temperature with symmetric falloff\n    # params[2] = optimal temperature\n    # params[3] = temperature sensitivity (width)\n    temp_factor = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect - optimal pH with symmetric falloff\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity (width)\n    ph_factor = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Population density effect - logistic growth\n    # params[6] = carrying capacity\n    # params[7] = density dependence strength\n    density_factor = b * (1 - b/params[6]) if params[6] > 0 else b\n    \n    # Combined growth rate\n    growth_rate = params[1] * density_factor * monod_factor * temp_factor * ph_factor\n    \n    return np.maximum(growth_rate, 0)\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.3068166160956025,
+  "evaluate_time_seconds": 0.0750880241394043,
+  "usage": {
+    "prompt_tokens": 714,
+    "completion_tokens": 502,
+    "total_tokens": 1216,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 202
+  }
+}

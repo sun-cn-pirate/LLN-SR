@@ -1,0 +1,22 @@
+{
+  "sample_order": 2103,
+  "round": 526,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # params: [linear_stiffness, linear_damping, cubic_stiffness, \n    #          cubic_damping, driving_amplitude, driving_frequency, \n    #          phase_shift, quintic_stiffness, x²v_coupling, v³_damping]\n    \n    # Restoring forces (negative = opposes displacement)\n    restoring_linear = -params[0] * x\n    restoring_cubic = -params[2] * x**3\n    restoring_quintic = -params[7] * x**5\n    \n    # Damping forces (negative = opposes velocity)\n    damping_linear = -params[1] * v\n    damping_cubic = -params[3] * v**3\n    damping_v3 = -params[9] * v**3\n    \n    # Cross-coupling term (position-dependent damping)\n    cross_coupling = -params[8] * x**2 * v\n    \n    # Driving force\n    driving = params[4] * np.cos(params[5] * t + params[6])\n    \n    # Total acceleration (unit mass assumed)\n    return",
+  "raw_response": "Looking at this problem, I need to design a mathematical function for acceleration in a damped nonlinear oscillator with driving force. Let me think through the physical principles:\n\n1. **Damped oscillator basics**: The acceleration should include restoring forces (proportional to position) and damping forces (proportional to velocity)\n2. **Nonlinearity**: Could include higher-order terms like x³ and v³\n3. **Driving force**: Periodic forcing, typically sinusoidal\n\nLet me analyze the existing versions and improve:\n\n**Version 0** has all the basic physics terms but is quite rigid.\n\n**Version 1** is more flexible but has some issues:\n- The signs might not be physically correct (should have negative coefficients for restoring/damping forces)\n- Missing some important coupling terms\n- The quadratic damping term `v*|v|` is good but could be improved\n\n**Improved version** should:\n- Have proper physical signs (negative for restoring and damping)\n- Include both linear and nonlinear terms\n- Have flexibility for various nonlinear responses\n- Include cross-coupling between position and velocity effects\n\nHere's my improved version:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # params: [linear_stiffness, linear_damping, cubic_stiffness, \n    #          cubic_damping, driving_amplitude, driving_frequency, \n    #          phase_shift, quintic_stiffness, x²v_coupling, v³_damping]\n    \n    # Restoring forces (negative = opposes displacement)\n    restoring_linear = -params[0] * x\n    restoring_cubic = -params[2] * x**3\n    restoring_quintic = -params[7] * x**5\n    \n    # Damping forces (negative = opposes velocity)\n    damping_linear = -params[1] * v\n    damping_cubic = -params[3] * v**3\n    damping_v3 = -params[9] * v**3\n    \n    # Cross-coupling term (position-dependent damping)\n    cross_coupling = -params[8] * x**2 * v\n    \n    # Driving force\n    driving = params[4] * np.cos(params[5] * t + params[6])\n    \n    # Total acceleration (unit mass assumed)\n    return",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.106315438169986,
+  "evaluate_time_seconds": 0.0721290111541748,
+  "usage": {
+    "prompt_tokens": 822,
+    "completion_tokens": 512,
+    "total_tokens": 1334,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 54
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2306,
+  "round": 577,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved bacterial growth rate model with separable environmental factors.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Substrate half-saturation constant\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance\n    K_carry = params[6]     # Carrying capacity\n    \n    # Monod kinetics for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian)\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Logistic growth term (density dependent)\n    b_safe = np.maximum(b, 0)  # Ensure non-negative\n    density_term = np.maximum(1 - b_safe / K_carry, 0)  # Prevent negative growth\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * substrate_term * temp_term * ph_term * density_term * b_safe\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental and biological factors. The key physical relationships are:\n\n1. **Substrate limitation**: Monod kinetics (saturation curve) - growth increases with substrate but plateaus\n2. **Temperature**: Optimal growth at specific temperature, declining on both sides (Gaussian-like)\n3. **pH**: Similar optimal range behavior\n4. **Population density**: Logistic growth - growth decreases as population approaches carrying capacity\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved bacterial growth rate model with separable environmental factors.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Substrate half-saturation constant\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance\n    K_carry = params[6]     # Carrying capacity\n    \n    # Monod kinetics for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian)\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Logistic growth term (density dependent)\n    b_safe = np.maximum(b, 0)  # Ensure non-negative\n    density_term = np.maximum(1 - b_safe / K_carry, 0)  # Prevent negative growth\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * substrate_term * temp_term * ph_term * density_term * b_safe\n    \n    return growth_rate\n```\n\nThis model captures the key biological relationships:\n- **Monod kinetics** for substrate limitation (saturating curve)\n- **Gaussian functions** for temperature and pH optima\n- **Logistic growth** for population density effects\n- **Multiplicative combination** of all factors, reflecting",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.607115091755986,
+  "evaluate_time_seconds": 0.07579517364501953,
+  "usage": {
+    "prompt_tokens": 1022,
+    "completion_tokens": 512,
+    "total_tokens": 1534,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 126
+  }
+}

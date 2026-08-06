@@ -1,0 +1,22 @@
+{
+  "sample_order": 2297,
+  "round": 575,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering elastic-plastic behavior with temperature effects.\n    \n    Physical basis:\n    - Elastic: σ = E(T)·ε, where E decreases with temperature\n    - Yield stress: σ_y(T) = σ_y0·(1 - α·T)\n    - Plastic: σ = σ_y(T) + K·ε_p^n (power law hardening)\n    - Smooth transition using a smoothstep function\n    - Temperature affects both modulus and yield strength\n    \"\"\"\n    \n    # Material parameters (physical constants)\n    E_0 = params[0]      # Young's modulus at 0K (reference temperature)\n    alpha_E = params[1]  # Temperature coefficient for modulus\n    sigma_y0 = params[2] # Yield stress at reference temperature\n    alpha_y = params[3]  # Temperature coefficient for yield stress\n    K = params[4]        # Hardening coefficient\n    n = params[5]        # Strain hardening exponent\n    T_ref = params[6]    # Reference temperature\n    \n    # Temperature-dependent properties\n    E_T = E_0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E_T\n    \n    # Elastic contribution\n    elastic = E_T * strain\n    \n    # Plastic strain (only positive part)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models stress in an aluminum rod considering both elastic and plastic regions with temperature effects. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where Young's modulus E decreases with temperature\n2. **Plastic region**: Follows power-law hardening, where yield strength decreases with temperature\n3. **Transition**: Needs to be smooth between elastic and plastic regions\n\nKey physical considerations:\n- Aluminum has a well-defined yield point\n- Temperature softens the material (reduces both modulus and yield strength)\n- The transition from elastic to plastic should be smooth\n- Strain hardening occurs in the plastic region\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering elastic-plastic behavior with temperature effects.\n    \n    Physical basis:\n    - Elastic: σ = E(T)·ε, where E decreases with temperature\n    - Yield stress: σ_y(T) = σ_y0·(1 - α·T)\n    - Plastic: σ = σ_y(T) + K·ε_p^n (power law hardening)\n    - Smooth transition using a smoothstep function\n    - Temperature affects both modulus and yield strength\n    \"\"\"\n    \n    # Material parameters (physical constants)\n    E_0 = params[0]      # Young's modulus at 0K (reference temperature)\n    alpha_E = params[1]  # Temperature coefficient for modulus\n    sigma_y0 = params[2] # Yield stress at reference temperature\n    alpha_y = params[3]  # Temperature coefficient for yield stress\n    K = params[4]        # Hardening coefficient\n    n = params[5]        # Strain hardening exponent\n    T_ref = params[6]    # Reference temperature\n    \n    # Temperature-dependent properties\n    E_T = E_0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E_T\n    \n    # Elastic contribution\n    elastic = E_T * strain\n    \n    # Plastic strain (only positive part)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    \n    # Plastic contribution (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.101943794172257,
+  "evaluate_time_seconds": 0.06872057914733887,
+  "usage": {
+    "prompt_tokens": 1030,
+    "completion_tokens": 512,
+    "total_tokens": 1542,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 518
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 3045,
+  "round": 762,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # Monod kinetics for substrate limitation\n    # params[0] = Ks (half-saturation constant for substrate)\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian (bell-shaped) curve\n    # params[1] = T_opt (optimal temperature ~37°C for E. Coli)\n    # params[2] = sigma_T (temperature tolerance range)\n    temp_effect = np.exp(-((temp - params[1])**2) / (2 * params[2]**2))\n    \n    # pH effect - Gaussian (bell-shaped) curve\n    # params[3] = pH_opt (optimal pH ~7 for E. Coli)\n    # params[4] = sigma_pH (pH tolerance range)\n    ph_effect = np.exp(-((pH - params[3])**2) / (2 * params[4]**2))\n    \n    # Growth rate combines all factors\n    # params[5] = mu_max (maximum specific growth rate)\n    # Growth is proportional to biomass (b)\n    growth_rate = params[5] * b * monod_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth (no negative growth rates)\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe key biological relationships are:\n1. **Substrate limitation**: Monod kinetics - growth increases with substrate but saturates\n2. **Temperature**: Has an optimal range with decline at extremes (Gaussian/bell-shaped)\n3. **pH**: Also has an optimal range (bell-shaped)\n4. **Biomass**: Growth rate is proportional to existing population\n\nI'll complete the function with these biological constraints:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    # Monod kinetics for substrate limitation\n    # params[0] = Ks (half-saturation constant for substrate)\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian (bell-shaped) curve\n    # params[1] = T_opt (optimal temperature ~37°C for E. Coli)\n    # params[2] = sigma_T (temperature tolerance range)\n    temp_effect = np.exp(-((temp - params[1])**2) / (2 * params[2]**2))\n    \n    # pH effect - Gaussian (bell-shaped) curve\n    # params[3] = pH_opt (optimal pH ~7 for E. Coli)\n    # params[4] = sigma_pH (pH tolerance range)\n    ph_effect = np.exp(-((pH - params[3])**2) / (2 * params[4]**2))\n    \n    # Growth rate combines all factors\n    # params[5] = mu_max (maximum specific growth rate)\n    # Growth is proportional to biomass (b)\n    growth_rate = params[5] * b * monod_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth (no negative growth rates)\n    return np.maximum(growth_rate, 0)\n```\n\nThis function captures:\n- **Monod kinetics** for substrate: growth increases with substrate but saturates at high concentrations\n- **Gaussian temperature response**: optimal growth at ~37°C with decline at temperature extremes\n- **Gaussian pH response**: optimal growth at neutral pH (~7) with decline at acidic/basic",
+  "score": -0.0209077612775452,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.806106075178832,
+  "evaluate_time_seconds": 0.11793041229248047,
+  "usage": {
+    "prompt_tokens": 803,
+    "completion_tokens": 512,
+    "total_tokens": 1315,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 803
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 3714,
+  "round": 929,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better temperature dependence and smooth transitions.\"\"\"\n    \n    # Physical parameters (with realistic bounds)\n    E0 = params[0]       # Young's modulus at 0K (Pa) - ~70 GPa for aluminum\n    alpha_T = params[1]  # Temperature coefficient for modulus (1/K) - ~5e-4\n    T_ref = params[2]    # Reference temperature (K) - ~300K\n    \n    # Yield stress parameters\n    sigma_y0 = params[3]  # Yield strength at reference temperature (Pa) - ~50 MPa\n    beta_T = params[4]    # Temperature softening coefficient - ~2e-3\n    \n    # Hardening parameters\n    K = params[5]        # Hardening coefficient (Pa) - ~150 MPa\n    n = params[6]        # Strain hardening exponent - ~0.2-0.5\n    \n    # Additional temperature-dependent softening for plastic region\n    gamma_T = params[7]  # Plastic temperature softening\n    \n    # Ensure physically meaningful parameters\n    E0 = max(E0, 1e9)    # Minimum modulus 1 GPa\n    sigma_y0 = max(sigma_y0, 1e6)  # Minimum yield stress 1 MPa\n    n = np.clip(n, 0.1, 1.0)  # Hardening exponent between 0.1 and 1\n    \n    # Temperature-dependent properties (linear approximation for moderate temperature range)\n    E = E0 * (1 - alpha_T * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta_T * (temp - T_ref))",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law (σ = Eε), where E is temperature-dependent\n2. **Plastic region**: Yield stress + strain hardening\n3. **Temperature effects**: Both modulus and yield strength decrease with increasing temperature\n\nThe `equation_v1` already captures these physics well. Let me improve it further by adding more realistic temperature-dependent behavior and ensuring smooth transitions:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better temperature dependence and smooth transitions.\"\"\"\n    \n    # Physical parameters (with realistic bounds)\n    E0 = params[0]       # Young's modulus at 0K (Pa) - ~70 GPa for aluminum\n    alpha_T = params[1]  # Temperature coefficient for modulus (1/K) - ~5e-4\n    T_ref = params[2]    # Reference temperature (K) - ~300K\n    \n    # Yield stress parameters\n    sigma_y0 = params[3]  # Yield strength at reference temperature (Pa) - ~50 MPa\n    beta_T = params[4]    # Temperature softening coefficient - ~2e-3\n    \n    # Hardening parameters\n    K = params[5]        # Hardening coefficient (Pa) - ~150 MPa\n    n = params[6]        # Strain hardening exponent - ~0.2-0.5\n    \n    # Additional temperature-dependent softening for plastic region\n    gamma_T = params[7]  # Plastic temperature softening\n    \n    # Ensure physically meaningful parameters\n    E0 = max(E0, 1e9)    # Minimum modulus 1 GPa\n    sigma_y0 = max(sigma_y0, 1e6)  # Minimum yield stress 1 MPa\n    n = np.clip(n, 0.1, 1.0)  # Hardening exponent between 0.1 and 1\n    \n    # Temperature-dependent properties (linear approximation for moderate temperature range)\n    E = E0 * (1 - alpha_T * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta_T * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E,",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.820788620971143,
+  "evaluate_time_seconds": 0.0715174674987793,
+  "usage": {
+    "prompt_tokens": 648,
+    "completion_tokens": 512,
+    "total_tokens": 1160,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 392
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2996,
+  "round": 749,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε where E decreases with temperature\n    - Plastic region: Ramberg-Osgood or power-law hardening\n    - Temperature-dependent yield stress\n    - Smooth transition using hyperbolic tangent\n    \"\"\"\n    \n    # Temperature in Kelvin (assume room temp ~300K as reference)\n    T_ref = 300.0\n    \n    # Young's modulus: decreases linearly with temperature\n    # E(T) = E0 * (1 - alpha * (T - T_ref))\n    E0 = params[0]  # Young's modulus at reference temperature\n    alpha_E = params[1]  # Temperature coefficient for E (~0.0005/K for aluminum)\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    \n    # Yield stress: decreases with temperature\n    sigma_y0 = params[2]  # Yield stress at reference temperature\n    alpha_y = params[3]  # Temperature coefficient for yield stress\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent (typically 0.2-0.3 for aluminum)\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Plastic strain (strain beyond yield)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod across both elastic and plastic regions, considering temperature effects. Let me analyze the physics:\n\n1. **Elastic region**: Hooke's law σ = E·ε, where E (Young's modulus) decreases with temperature for aluminum\n2. **Plastic region**: Power-law hardening σ = K·ε^n, where K and n depend on temperature\n3. **Transition**: Need smooth blending between regions\n\nLet me improve the equation by considering:\n\n- More accurate temperature dependence (E typically decreases linearly with T)\n- Better yield point characterization\n- Smoother transition between regions\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε where E decreases with temperature\n    - Plastic region: Ramberg-Osgood or power-law hardening\n    - Temperature-dependent yield stress\n    - Smooth transition using hyperbolic tangent\n    \"\"\"\n    \n    # Temperature in Kelvin (assume room temp ~300K as reference)\n    T_ref = 300.0\n    \n    # Young's modulus: decreases linearly with temperature\n    # E(T) = E0 * (1 - alpha * (T - T_ref))\n    E0 = params[0]  # Young's modulus at reference temperature\n    alpha_E = params[1]  # Temperature coefficient for E (~0.0005/K for aluminum)\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    \n    # Yield stress: decreases with temperature\n    sigma_y0 = params[2]  # Yield stress at reference temperature\n    alpha_y = params[3]  # Temperature coefficient for yield stress\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent (typically 0.2-0.3 for aluminum)\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Plastic strain (strain beyond yield)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    \n    # Plastic stress using power-law hardening\n    # σ_plastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.460241834167391,
+  "evaluate_time_seconds": 0.06600236892700195,
+  "usage": {
+    "prompt_tokens": 646,
+    "completion_tokens": 512,
+    "total_tokens": 1158,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 390
+  }
+}

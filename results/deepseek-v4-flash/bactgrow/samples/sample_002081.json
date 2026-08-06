@@ -1,0 +1,22 @@
+{
+  "sample_order": 2081,
+  "round": 521,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling for E. Coli growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Logistic growth term for population density\n    # params[1] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[1])\n    \n    # Temperature effect - asymmetric bell curve using cardinal temperature model\n    # params[2] = optimal temperature, params[3] = temperature width\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect - bell curve with optimal pH\n    # params[4] = optimal pH, params[5] = pH width\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Maximum specific growth rate\n    # params[6] = maximum growth rate\n    max_rate = params[6]\n    \n    # Combine all effects multiplicatively (they act independently)\n    growth_rate = max_rate * monod * logistic * temp_effect * ph_effect\n    \n    # Add small baseline growth rate (params[7]) to prevent zero growth\n    return growth_rate + params[7]",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics where growth decreases as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics where growth increases with substrate but saturates\n3. **Temperature (temp)**: Has optimal temperature with decreased growth at extremes\n4. **pH level**: Has optimal pH with decreased growth at extremes\n\nHere's my improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling for E. Coli growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Logistic growth term for population density\n    # params[1] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[1])\n    \n    # Temperature effect - asymmetric bell curve using cardinal temperature model\n    # params[2] = optimal temperature, params[3] = temperature width\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect - bell curve with optimal pH\n    # params[4] = optimal pH, params[5] = pH width\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Maximum specific growth rate\n    # params[6] = maximum growth rate\n    max_rate = params[6]\n    \n    # Combine all effects multiplicatively (they act independently)\n    growth_rate = max_rate * monod * logistic * temp_effect * ph_effect\n    \n    # Add small baseline growth rate (params[7]) to prevent zero growth\n    return growth_rate + params[7]\n```\n\nThis equation incorporates:\n- **Monod kinetics** for substrate limitation (saturating function)\n- **Logistic growth** to account for population density effects\n- **Gaussian temperature profile** with optimal temperature around 37°C for E. Coli\n- **Gaussian pH profile** with",
+  "score": -0.01939558518915182,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.100365669000894,
+  "evaluate_time_seconds": 0.08010697364807129,
+  "usage": {
+    "prompt_tokens": 916,
+    "completion_tokens": 512,
+    "total_tokens": 1428,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 660
+  }
+}

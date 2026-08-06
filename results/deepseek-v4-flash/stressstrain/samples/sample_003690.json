@@ -1,0 +1,22 @@
+{
+  "sample_order": 3690,
+  "round": 923,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # params[0]: Young's modulus at 0°C (typically ~70 GPa for aluminum)\n    # params[1]: Temperature coefficient for modulus (~0.0005/°C)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strength\n    # params[2]: Yield strength at 0°C\n    # params[3]: Temperature coefficient for yield strength\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Yield strain (derived from yield strength and modulus)\n    epsilon_y = sigma_y / E\n    \n    # Strain hardening exponent (typically 0.1-0.3 for aluminum alloys)\n    n = params[4]\n    \n    # Strength coefficient for plastic region\n    # Related to yield strength and hardening: K = sigma_y * (epsilon_y)^(-n)\n    K = params[5] * (1 + params[6] * temp)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with yield offset)\n    # Only active when strain exceeds yield point\n    plastic_stress = K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using sigmoid function\n    # params[7]: Transition sharpness parameter\n    sharpness = params[7]\n    transition = 1 / (1 + np.exp(-sharpness * (strain - epsilon_y)))",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents stress in an aluminum rod based on strain and temperature, covering both elastic and plastic regions.\n\nThe physical behavior of aluminum under stress shows:\n1. **Elastic region**: Linear relationship (Hooke's law) where σ = E·ε, with E decreasing as temperature increases\n2. **Plastic region**: Power-law hardening where σ = K·ε^n\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with increasing temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # params[0]: Young's modulus at 0°C (typically ~70 GPa for aluminum)\n    # params[1]: Temperature coefficient for modulus (~0.0005/°C)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield strength\n    # params[2]: Yield strength at 0°C\n    # params[3]: Temperature coefficient for yield strength\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Yield strain (derived from yield strength and modulus)\n    epsilon_y = sigma_y / E\n    \n    # Strain hardening exponent (typically 0.1-0.3 for aluminum alloys)\n    n = params[4]\n    \n    # Strength coefficient for plastic region\n    # Related to yield strength and hardening: K = sigma_y * (epsilon_y)^(-n)\n    K = params[5] * (1 + params[6] * temp)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with yield offset)\n    # Only active when strain exceeds yield point\n    plastic_stress = K * np.power(np.maximum(strain - epsilon_y, 0), n)\n    \n    # Smooth transition using sigmoid function\n    # params[7]: Transition sharpness parameter\n    sharpness = params[7]\n    transition = 1 / (1 + np.exp(-sharpness * (strain - epsilon_y)))\n    \n    # Combined stress with smooth blending\n    # This ensures continuity at the yield point\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.058206291869283,
+  "evaluate_time_seconds": 0.10770082473754883,
+  "usage": {
+    "prompt_tokens": 919,
+    "completion_tokens": 512,
+    "total_tokens": 1431,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 23
+  }
+}

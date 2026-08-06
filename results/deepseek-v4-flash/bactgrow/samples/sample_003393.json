@@ -1,0 +1,22 @@
+{
+  "sample_order": 3393,
+  "round": 849,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with full biophysical model.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature tolerance width\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH tolerance width\n    K_d = params[6]         # Density inhibition constant\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH effect (Gaussian optimum)\n    ph_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent inhibition (logistic-like)\n    density_term = 1.0 - (b / (K_d + b))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * substrate_term * temp_term * ph_term * density_term\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on four key ecological factors: population density, substrate concentration, temperature, and pH. \n\nThe most physically meaningful model would combine:\n1. **Monod kinetics** for substrate limitation (standard in microbial growth)\n2. **Temperature optimum** (Gaussian-like response since bacteria have optimal temperature ranges)\n3. **pH optimum** (similar Gaussian response for pH)\n4. **Density-dependent inhibition** (logistic-like growth limitation)\n\nHere's my improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with full biophysical model.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature tolerance width\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH tolerance width\n    K_d = params[6]         # Density inhibition constant\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH effect (Gaussian optimum)\n    ph_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent inhibition (logistic-like)\n    density_term = 1.0 - (b / (K_d + b))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * substrate_term * temp_term * ph_term * density_term\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)\n```\n\nThis model captures:\n- **Substrate limitation** through Monod kinetics (standard for bacterial growth)\n- **Temperature optimum** through Gaussian response (bacteria have optimal growth temperatures)\n- **pH optimum** through Gaussian response (E. coli prefers neutral pH ~7)\n- **Density dependence** through logistic inhibition (population can't",
+  "score": -0.02090842888791198,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.531854034867138,
+  "evaluate_time_seconds": 0.1000056266784668,
+  "usage": {
+    "prompt_tokens": 665,
+    "completion_tokens": 512,
+    "total_tokens": 1177,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 25
+  }
+}

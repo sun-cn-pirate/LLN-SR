@@ -1,0 +1,22 @@
+{
+  "sample_order": 2461,
+  "round": 616,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod with temperature-dependent elastic-plastic behavior.\n    \n    Physics-based model:\n    - Elastic region: σ = E(T)·ε\n    - Plastic region: σ = σ_y(T) + K(T)·(ε - ε_y(T))^n\n    - Temperature affects both elastic modulus and yield strength\n    \"\"\"\n    \n    # Extract normalized parameters (will be optimized)\n    E0 = params[0] * 70.0      # Young's modulus at room temp (~70 GPa for Al)\n    alpha_E = params[1] * 1e-3  # Temperature coefficient for E (~0.5e-3 /°C)\n    sigma_y0 = params[2] * 200.0  # Initial yield stress (~200 MPa for Al)\n    alpha_y = params[3] * 1e-3    # Temperature coefficient for yield (~0.3e-3 /°C)\n    K0 = params[4] * 100.0        # Strength coefficient (~100 MPa)\n    n = params[5] * 0.2 + 0.1     # Strain hardening exponent (0.1-0.3 typical)\n    T_ref = 25.0                   # Reference temperature (room temp)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 0.1 * E0)\n    sigma_y = np.maximum(sigma_y, 0.05 * sigma_y0)\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like",
+  "raw_response": "Looking at this problem, I need to understand the physical behavior of stress in an aluminum rod under varying strain and temperature. The key relationships are:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε)\n2. **Plastic region**: Stress follows work-hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with temperature\n\nLet me create an improved version that captures these physics more accurately:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod with temperature-dependent elastic-plastic behavior.\n    \n    Physics-based model:\n    - Elastic region: σ = E(T)·ε\n    - Plastic region: σ = σ_y(T) + K(T)·(ε - ε_y(T))^n\n    - Temperature affects both elastic modulus and yield strength\n    \"\"\"\n    \n    # Extract normalized parameters (will be optimized)\n    E0 = params[0] * 70.0      # Young's modulus at room temp (~70 GPa for Al)\n    alpha_E = params[1] * 1e-3  # Temperature coefficient for E (~0.5e-3 /°C)\n    sigma_y0 = params[2] * 200.0  # Initial yield stress (~200 MPa for Al)\n    alpha_y = params[3] * 1e-3    # Temperature coefficient for yield (~0.3e-3 /°C)\n    K0 = params[4] * 100.0        # Strength coefficient (~100 MPa)\n    n = params[5] * 0.2 + 0.1     # Strain hardening exponent (0.1-0.3 typical)\n    T_ref = 25.0                   # Reference temperature (room temp)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 0.1 * E0)\n    sigma_y = np.maximum(sigma_y, 0.05 * sigma_y0)\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.715021105948836,
+  "evaluate_time_seconds": 0.06823611259460449,
+  "usage": {
+    "prompt_tokens": 1012,
+    "completion_tokens": 512,
+    "total_tokens": 1524,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 116
+  }
+}

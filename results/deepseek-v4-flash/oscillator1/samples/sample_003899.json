@@ -1,0 +1,22 @@
+{
+  "sample_order": 3899,
+  "round": 975,
+  "island_id": 0,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - α*x³ - γ*v + F₀*sin(ω*t)\n    \n    Since we don't have explicit time, we estimate the driving phase from the\n    system state using the relationship between position and velocity.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k/m, α/m, γ/m, F₀/m, ω, phase_offset]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear spring force (restoring force)\n    linear_spring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_spring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Driving force - using a phase that depends on both x and v\n    # This estimates the oscillator's phase without explicit time\n    # phase ≈ ω*t + φ₀, estimated from state variables\n    phase = np.arctan2(v, x)  # Phase of oscillator\n    \n    # Amplitude-dependent driving force\n    amplitude = np.sqrt(x**2 + v**2/params[0])  # Estimate amplitude\n    \n    # Driving force with amplitude modulation\n    driving_force = params[3] * np.sin(params[4] * phase + params[5]) * amplitude\n    \n    # Combine all forces\n    acceleration = linear_spring + nonlinear_spring + linear_d",
+  "raw_response": "Looking at this problem, I need to design an equation for acceleration in a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Linear spring force**: -kx (restoring force proportional to displacement)\n2. **Nonlinear (Duffing) term**: -αx³ (cubic nonlinearity)\n3. **Linear damping**: -γv (viscous friction proportional to velocity)\n4. **Driving force**: Needs to capture periodic forcing\n\nThe challenge with the driving force is that we only have x and v as inputs, not time. A physically reasonable approach is to use the phase of the oscillator itself as a proxy for time evolution.\n\nHere's my refined version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - α*x³ - γ*v + F₀*sin(ω*t)\n    \n    Since we don't have explicit time, we estimate the driving phase from the\n    system state using the relationship between position and velocity.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k/m, α/m, γ/m, F₀/m, ω, phase_offset]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear spring force (restoring force)\n    linear_spring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_spring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Driving force - using a phase that depends on both x and v\n    # This estimates the oscillator's phase without explicit time\n    # phase ≈ ω*t + φ₀, estimated from state variables\n    phase = np.arctan2(v, x)  # Phase of oscillator\n    \n    # Amplitude-dependent driving force\n    amplitude = np.sqrt(x**2 + v**2/params[0])  # Estimate amplitude\n    \n    # Driving force with amplitude modulation\n    driving_force = params[3] * np.sin(params[4] * phase + params[5]) * amplitude\n    \n    # Combine all forces\n    acceleration = linear_spring + nonlinear_spring + linear_d",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'linear_d' is not defined",
+  "sample_time_seconds": 5.872045390773565,
+  "evaluate_time_seconds": 0.07208538055419922,
+  "usage": {
+    "prompt_tokens": 780,
+    "completion_tokens": 512,
+    "total_tokens": 1292,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 780
+  }
+}

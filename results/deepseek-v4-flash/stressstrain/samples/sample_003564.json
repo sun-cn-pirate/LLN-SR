@@ -1,0 +1,22 @@
+{
+  "sample_order": 3564,
+  "round": 891,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature effect (linear softening with temperature)\n    # Reference temperature ~293K (room temperature)\n    temp_diff = temp - 293.0\n    temp_factor = 1.0 - params[3] * np.maximum(temp_diff, 0) / 293.0\n    temp_factor = np.maximum(temp_factor, 0.1)  # Prevent negative modulus\n    \n    # Elastic modulus (temperature dependent)\n    E = params[0] * temp_factor\n    \n    # Yield stress (temperature dependent)\n    yield_stress = params[4] * temp_factor\n    \n    # Yield strain\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power law hardening)\n    # Only active when strain exceeds yield strain\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    plastic_stress = params[1] * plastic_strain**params[2]\n    \n    # Smooth transition using hyperbolic tangent (more physical than sigmoid)\n    # Sharpness controlled by params[5]\n    transition = 0.5 * (1.0 + np.tanh(params[5] * (strain - yield_strain)))\n    \n    # Combined stress with smooth transition\n    stress = elastic_stress * (1.0 - transition) + (yield_stress + plastic_stress) * transition\n    \n    return stress",
+  "raw_response": "Looking at the physical problem, I need to model stress in an aluminium rod considering both elastic and plastic deformation regions, with temperature effects.\n\nThe key physical relationships are:\n1. **Elastic region**: Linear stress-strain relationship (Hooke's Law): σ = E·ε\n2. **Plastic region**: Non-linear hardening behavior (power law)\n3. **Temperature effects**: Material properties (elastic modulus, yield strength) decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nHere's my improved equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature effect (linear softening with temperature)\n    # Reference temperature ~293K (room temperature)\n    temp_diff = temp - 293.0\n    temp_factor = 1.0 - params[3] * np.maximum(temp_diff, 0) / 293.0\n    temp_factor = np.maximum(temp_factor, 0.1)  # Prevent negative modulus\n    \n    # Elastic modulus (temperature dependent)\n    E = params[0] * temp_factor\n    \n    # Yield stress (temperature dependent)\n    yield_stress = params[4] * temp_factor\n    \n    # Yield strain\n    yield_strain = yield_stress / E\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power law hardening)\n    # Only active when strain exceeds yield strain\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    plastic_stress = params[1] * plastic_strain**params[2]\n    \n    # Smooth transition using hyperbolic tangent (more physical than sigmoid)\n    # Sharpness controlled by params[5]\n    transition = 0.5 * (1.0 + np.tanh(params[5] * (strain - yield_strain)))\n    \n    # Combined stress with smooth transition\n    stress = elastic_stress * (1.0 - transition) + (yield_stress + plastic_stress) * transition\n    \n    return stress\n```\n\nThe key improvements in v2:\n1. **Better temperature model**: Uses linear temperature difference from reference (293K) rather than exponential, which is more physically accurate for metals in moderate temperature ranges\n2. **Hyperbolic tangent transition**: More smooth and",
+  "score": -0.07654667013167633,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.5627342402003706,
+  "evaluate_time_seconds": 0.1283707618713379,
+  "usage": {
+    "prompt_tokens": 646,
+    "completion_tokens": 512,
+    "total_tokens": 1158,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 6
+  }
+}

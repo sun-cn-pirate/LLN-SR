@@ -1,0 +1,22 @@
+{
+  "sample_order": 2577,
+  "round": 645,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Ensure parameters are reasonable\n    params = np.abs(params)\n    \n    # Maximum growth rate (param[0])\n    mu_max = params[0]\n    \n    # Logistic growth for density limitation\n    # Carrying capacity (param[1])\n    # Growth decreases as b approaches carrying capacity\n    density_term = np.maximum(0, 1 - b / params[1])\n    \n    # Monod kinetics for substrate\n    # Half-saturation constant (param[2])\n    substrate_term = s / (params[2] + s)\n    \n    # Temperature effect - Cardinal temperature model\n    # T_min (param[3]), T_opt (param[4]), T_max (param[5])\n    # This is more realistic than Gaussian for biological systems\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[5])\n    temp_term[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[5])) / \\\n                      ((temp[mask] - params[3]) * (temp[mask] - params[5]) - \\\n                       (temp[mask] - params[4])**2)\n    temp_term = np.clip(temp_term, 0, 1)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental and biological factors. Let me analyze the key relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - growth rate decreases as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal range with decreased growth at extremes\n4. **pH level**: Also has an optimal range with inhibition at extreme values\n\nThe most physically meaningful approach combines these multiplicative effects since they all act as limiting factors. Let me refine the equation to ensure it's physically realistic:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Ensure parameters are reasonable\n    params = np.abs(params)\n    \n    # Maximum growth rate (param[0])\n    mu_max = params[0]\n    \n    # Logistic growth for density limitation\n    # Carrying capacity (param[1])\n    # Growth decreases as b approaches carrying capacity\n    density_term = np.maximum(0, 1 - b / params[1])\n    \n    # Monod kinetics for substrate\n    # Half-saturation constant (param[2])\n    substrate_term = s / (params[2] + s)\n    \n    # Temperature effect - Cardinal temperature model\n    # T_min (param[3]), T_opt (param[4]), T_max (param[5])\n    # This is more realistic than Gaussian for biological systems\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[5])\n    temp_term[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[5])) / \\\n                      ((temp[mask] - params[3]) * (temp[mask] - params[5]) - \\\n                       (temp[mask] - params[4])**2)\n    temp_term = np.clip(temp_term, 0, 1)\n    \n    # pH effect - Gaussian optimum\n    # Optimal pH (param[6]), width (param[7])\n    ph_term = np.exp(-((pH - params[6])**2)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.853937660809606,
+  "evaluate_time_seconds": 0.06707048416137695,
+  "usage": {
+    "prompt_tokens": 953,
+    "completion_tokens": 512,
+    "total_tokens": 1465,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 57
+  }
+}

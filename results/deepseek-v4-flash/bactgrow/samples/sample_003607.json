@@ -1,0 +1,22 @@
+{
+  "sample_order": 3607,
+  "round": 902,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with explicit temperature and pH bounds for E. coli\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    temp_opt = params[3]    # Optimal temperature (should be ~37)\n    temp_range = params[4]  # Temperature range parameter\n    pH_opt = params[5]      # Optimal pH (should be ~7)\n    pH_range = params[6]    # pH range parameter\n    \n    # Logistic growth for population\n    logistic = mu_max * b * (1 - b / K)\n    \n    # Monod kinetics for substrate\n    mon",
+  "raw_response": "Looking at this problem, I need to discover a mathematical function that represents E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nFrom the given equations, I can see the development of the function structure:\n- v0 uses Monod kinetics with Gaussian temperature and pH effects\n- v1 adds logistic growth and fixes optimal temperature (37°C) and pH (7)\n\nLet me think about what's missing or could be improved:\n\n1. **Population density effect**: The logistic term in v1 `b * (1 - b/params[1])` is good, but it might be better to have the carrying capacity as a parameter that can be optimized.\n\n2. **Temperature effect**: E. coli has a sharp optimal temperature around 37°C. The Gaussian function is appropriate, but we might want to include both lower and upper temperature limits.\n\n3. **pH effect**: Similarly, there's an optimal pH around 7 with sharp falloff at extremes.\n\n4. **Substrate limitation**: Monod kinetics is standard, but we might want to consider that at very low substrate, growth should be zero.\n\nLet me create an improved version that:\n- Uses logistic growth with carrying capacity as a parameter\n- Includes sharp temperature bounds (E. coli can't grow below ~10°C or above ~50°C)\n- Includes pH bounds (E. coli grows in pH 4.5-9 range)\n- Maintains Monod kinetics for substrate\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with explicit temperature and pH bounds for E. coli\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    temp_opt = params[3]    # Optimal temperature (should be ~37)\n    temp_range = params[4]  # Temperature range parameter\n    pH_opt = params[5]      # Optimal pH (should be ~7)\n    pH_range = params[6]    # pH range parameter\n    \n    # Logistic growth for population\n    logistic = mu_max * b * (1 - b / K)\n    \n    # Monod kinetics for substrate\n    mon",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'mon' is not defined",
+  "sample_time_seconds": 5.715000849217176,
+  "evaluate_time_seconds": 0.07034945487976074,
+  "usage": {
+    "prompt_tokens": 866,
+    "completion_tokens": 512,
+    "total_tokens": 1378,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 98
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2899,
+  "round": 725,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic and plastic regions with temperature dependence.\n    \n    The model uses:\n    - Temperature-dependent Young's modulus for elastic region\n    - Power-law hardening for plastic region  \n    - Smooth transition using exponential weighting\n    - Physical constraints to ensure positive stress values\n    \"\"\"\n    \n    # Extract parameters with physical meaning\n    E_0 = params[0]       # Young's modulus at 0K reference (GPa)\n    alpha_E = params[1]   # Temperature coefficient for modulus (1/K)\n    n = params[2]         # Strain hardening exponent (typically 0.1-0.5)\n    K_0 = params[3]       # Strength coefficient at 0K reference (MPa)\n    alpha_K = params[4]   # Temperature coefficient for strength (1/K)\n    sigma_y0 = params[5]  # Initial yield stress at 0K (MPa)\n    beta = params[6]      # Temperature sensitivity for yield stress (1/K)\n    transition_sharpness = params[7]  # Sharpness of elastic-plastic transition\n    \n    # Ensure physically valid parameters\n    E_0 = np.abs(E_0)\n    K_0 = np.abs(K_0)\n    sigma_y0 = np.abs(sigma_y0)\n    n = np.clip(n, 0.01, 1.0)  # Strain hardening exponent between 0 and 1\n    \n    # Temperature-dependent properties (linear decrease with temperature)\n    E = E_0 * (1 - alpha_E * np.abs(temp))\n    K = K_0 * (1 - alpha_K * np.abs(temp))",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod under both elastic and plastic deformation with temperature dependence. Let me think through the physics:\n\n1. **Elastic region**: Stress follows Hooke's law σ = E(T)·ε, where Young's modulus decreases with temperature\n2. **Plastic region**: Material follows work hardening behavior, typically modeled as σ = K(T)·ε^n\n3. **Temperature effects**: Both E and K decrease with temperature\n4. **Transition**: Need smooth transition between elastic and plastic regions\n\nHere's my implementation:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod considering elastic and plastic regions with temperature dependence.\n    \n    The model uses:\n    - Temperature-dependent Young's modulus for elastic region\n    - Power-law hardening for plastic region  \n    - Smooth transition using exponential weighting\n    - Physical constraints to ensure positive stress values\n    \"\"\"\n    \n    # Extract parameters with physical meaning\n    E_0 = params[0]       # Young's modulus at 0K reference (GPa)\n    alpha_E = params[1]   # Temperature coefficient for modulus (1/K)\n    n = params[2]         # Strain hardening exponent (typically 0.1-0.5)\n    K_0 = params[3]       # Strength coefficient at 0K reference (MPa)\n    alpha_K = params[4]   # Temperature coefficient for strength (1/K)\n    sigma_y0 = params[5]  # Initial yield stress at 0K (MPa)\n    beta = params[6]      # Temperature sensitivity for yield stress (1/K)\n    transition_sharpness = params[7]  # Sharpness of elastic-plastic transition\n    \n    # Ensure physically valid parameters\n    E_0 = np.abs(E_0)\n    K_0 = np.abs(K_0)\n    sigma_y0 = np.abs(sigma_y0)\n    n = np.clip(n, 0.01, 1.0)  # Strain hardening exponent between 0 and 1\n    \n    # Temperature-dependent properties (linear decrease with temperature)\n    E = E_0 * (1 - alpha_E * np.abs(temp))\n    K = K_0 * (1 - alpha_K * np.abs(temp))\n    sigma_y = sigma_y0 * (1 - beta * np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.884747811127454,
+  "evaluate_time_seconds": 0.06678438186645508,
+  "usage": {
+    "prompt_tokens": 949,
+    "completion_tokens": 512,
+    "total_tokens": 1461,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 53
+  }
+}

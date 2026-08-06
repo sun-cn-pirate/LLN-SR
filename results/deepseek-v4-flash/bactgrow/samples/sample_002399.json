@@ -1,0 +1,22 @@
+{
+  "sample_order": 2399,
+  "round": 600,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with enhanced biological realism\"\"\"\n    \n    # Ensure parameters are positive where needed\n    params = np.abs(params)\n    \n    # 1. Logistic growth for density dependence\n    # params[0] = maximum specific growth rate\n    # params[1] = carrying capacity\n    # Growth decreases linearly as density approaches carrying capacity\n    density_factor = np.maximum(0, 1 - b / params[1])\n    \n    # 2. Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant\n    # Hyperbolic relationship: at low s, growth proportional to s; at high s, saturates\n    substrate_factor = s / (params[2] + s)\n    \n    # 3. Temperature effect using asymmetric bell curve (Cardinal Temperature Model)\n    # params[3] = minimum temperature for growth\n    # params[4] = optimal temperature\n    # params[5] = maximum temperature for growth\n    # This captures the asymmetric response - growth drops sharply above optimal temp\n    T_min, T_opt, T_max = params[3], params[4], params[5]",
+  "raw_response": "Looking at this bacterial growth rate problem, I need to consider the key biological relationships:\n\n1. **Population density (b)**: Logistic growth - growth decreases as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics - hyperbolic relationship where growth increases with substrate but saturates\n3. **Temperature (temp)**: Optimal temperature with decline at both extremes\n4. **pH level**: Optimal pH with decline at both extremes\n\nThe current `equation_v0` and `equation_v1` have several issues:\n- The density term in v0 is problematic (division by b+params[3] creates issues)\n- v1 has a logical error (multiplying by params[0] twice)\n- Both use Gaussian curves which may not capture the asymmetric nature of temperature effects\n\nHere's my improved version that better captures biological reality:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with enhanced biological realism\"\"\"\n    \n    # Ensure parameters are positive where needed\n    params = np.abs(params)\n    \n    # 1. Logistic growth for density dependence\n    # params[0] = maximum specific growth rate\n    # params[1] = carrying capacity\n    # Growth decreases linearly as density approaches carrying capacity\n    density_factor = np.maximum(0, 1 - b / params[1])\n    \n    # 2. Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant\n    # Hyperbolic relationship: at low s, growth proportional to s; at high s, saturates\n    substrate_factor = s / (params[2] + s)\n    \n    # 3. Temperature effect using asymmetric bell curve (Cardinal Temperature Model)\n    # params[3] = minimum temperature for growth\n    # params[4] = optimal temperature\n    # params[5] = maximum temperature for growth\n    # This captures the asymmetric response - growth drops sharply above optimal temp\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    temp_factor = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.1537437019869685,
+  "evaluate_time_seconds": 0.06770944595336914,
+  "usage": {
+    "prompt_tokens": 953,
+    "completion_tokens": 512,
+    "total_tokens": 1465,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 57
+  }
+}

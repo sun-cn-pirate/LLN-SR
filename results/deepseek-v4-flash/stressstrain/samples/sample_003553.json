@@ -1,0 +1,22 @@
+{
+  "sample_order": 3553,
+  "round": 889,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved Ramberg-Osgood model with linear temperature dependence\"\"\"\n    \n    # Physical parameters (with realistic values for aluminum)\n    E0 = params[0]       # Young's modulus at T_ref (GPa) ~ 70 GPa\n    alpha_T = params[1]  # Temperature coefficient for modulus (1/K) ~ -0.0005\n    T_ref = params[2]    # Reference temperature (K) ~ 293 K\n    sigma_y0 = params[3] # Yield strength at T_ref (MPa) ~ 250 MPa\n    n = params[4]        # Ramberg-Osgood hardening exponent ~ 5-10\n    beta_T = params[5]   # Temperature softening coefficient (1/K) ~ 0.002\n    \n    # Temperature-dependent properties (linear approximation)\n    E = E0 * (1 + alpha_T * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta_T * (temp - T_ref))\n    \n    # Ensure properties remain positive\n    E = np.maximum(E, 0.1 * E0)\n    sigma_y = np.maximum(sigma_y, 0.1 * sigma_y0)\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e-10)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, accounting for both elastic and plastic regions. The Ramberg-Osgood relationship is a good starting point, but I should refine it for better physical accuracy.\n\nKey physical considerations:\n1. Elastic modulus decreases linearly (not exponentially) with temperature for aluminum\n2. Yield strength decreases approximately linearly with temperature near room temperature\n3. The transition between elastic and plastic regions should be smooth\n4. At very high strains, stress should approach a saturation value\n5. The model should reduce to Hooke's law (σ = Eε) at small strains\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved Ramberg-Osgood model with linear temperature dependence\"\"\"\n    \n    # Physical parameters (with realistic values for aluminum)\n    E0 = params[0]       # Young's modulus at T_ref (GPa) ~ 70 GPa\n    alpha_T = params[1]  # Temperature coefficient for modulus (1/K) ~ -0.0005\n    T_ref = params[2]    # Reference temperature (K) ~ 293 K\n    sigma_y0 = params[3] # Yield strength at T_ref (MPa) ~ 250 MPa\n    n = params[4]        # Ramberg-Osgood hardening exponent ~ 5-10\n    beta_T = params[5]   # Temperature softening coefficient (1/K) ~ 0.002\n    \n    # Temperature-dependent properties (linear approximation)\n    E = E0 * (1 + alpha_T * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta_T * (temp - T_ref))\n    \n    # Ensure properties remain positive\n    E = np.maximum(E, 0.1 * E0)\n    sigma_y = np.maximum(sigma_y, 0.1 * sigma_y0)\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e-10)\n    \n    # Ramberg-Osgood relationship\n    # stress = E*strain / (1 + (E*strain/sigma_y)^n)^(1/n)\n    # This naturally transitions from elastic to plastic behavior\n    \n    # For small strains, this reduces to: stress ≈ E*",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.891034486237913,
+  "evaluate_time_seconds": 0.06541013717651367,
+  "usage": {
+    "prompt_tokens": 906,
+    "completion_tokens": 512,
+    "total_tokens": 1418,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 394
+  }
+}

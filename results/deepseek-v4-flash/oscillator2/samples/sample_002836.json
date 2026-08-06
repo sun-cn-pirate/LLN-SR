@@ -1,0 +1,22 @@
+{
+  "sample_order": 2836,
+  "round": 709,
+  "island_id": 2,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    driving = params[0] * np.sin(params[1] * t)     # F₀sin(ωt)\n    restoring = -params[2] * x                       # -kx\n    damping = -params[3] * v                         # -cv  \n    nonlinear = -params[4] * x**3                    # -βx³\n    dv = driving + restoring + damping + nonlinear\n    return dv",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for a damped nonlinear oscillator with driving force. \n\nThe physical system described is a classic Duffing oscillator, which has:\n- Linear restoring force (spring): -kx\n- Linear damping: -cv\n- Nonlinear cubic term: -βx³\n- External harmonic driving force: F₀sin(ωt) or F₀cos(ωt)\n\nThe key insight is that I should look at the structure of `equation_v0` which already has the correct physical form. Let me analyze it:\n\n```python\ndef equation_v0(t, x, v, params):\n    driving = params[0] * np.sin(params[1] * t)     # F₀sin(ωt)\n    restoring = -params[2] * x                       # -kx\n    damping = -params[3] * v                         # -cv  \n    nonlinear = -params[4] * x**3                    # -βx³\n    dv = driving + restoring + damping + nonlinear\n    return dv\n```\n\nThis is the standard form. However, I notice that `equation_v1` uses cosine for the driving force and has different parameter ordering. \n\nLet me think about what might be an improved version. The key improvements could be:\n\n1. **Parameter normalization**: Using ω² instead of k for the spring constant (since ω = √(k/m) for unit mass)\n2. **More physically meaningful parameters**\n3. **Better numerical stability**\n\nLooking at `equation_v1`:\n- params[0] = ω² (linear stiffness)\n- params[1] = β (damping coefficient)  \n- params[2] = γ (nonlinear coefficient)\n- params[3] = F₀ (driving force amplitude)\n- params[4] = ω_d (driving frequency)\n\nThis is actually quite good! The use of ω² for the linear term is more physically meaningful for oscillators.\n\nLet me create an improved version that combines the best of both:\n\n```python\ndef equation_v2(t, x, v, params):\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n    \n    Return:\n        A numpy array representing acceleration\n   ",
+  "score": -0.030716396342054884,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.3796897530555725,
+  "evaluate_time_seconds": 0.30568766593933105,
+  "usage": {
+    "prompt_tokens": 764,
+    "completion_tokens": 512,
+    "total_tokens": 1276,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 764
+  }
+}

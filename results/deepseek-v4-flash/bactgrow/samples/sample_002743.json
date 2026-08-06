@@ -1,0 +1,22 @@
+{
+  "sample_order": 2743,
+  "round": 686,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_density = params[6]   # Carrying capacity (density limit)\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect using Gaussian-like function with asymmetry\n    # E. coli grows well between ~20-45°C with optimum at ~37°C\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH effect using Gaussian-like function\n    # E. coli prefers pH 6.5-7.5 with optimum at ~7.0\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent inhibition (logistic growth)\n    # As population increases, growth rate decreases\n    density_term = np.maximum(0, 1 - b/K_density)\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * density_term\n    \n    return growth_rate",
+  "raw_response": "Looking at the problem, we need to model E. coli bacterial growth rate considering:\n- Population density (b) - affects growth through crowding/competition\n- Substrate concentration (s) - Monod kinetics for nutrient limitation\n- Temperature (temp) - has optimal range for E. coli (~37°C)\n- pH level - has optimal range for E. coli (~7.0)\n\nThe growth rate should combine these factors multiplicatively since they represent independent biological constraints. Let me develop the equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_density = params[6]   # Carrying capacity (density limit)\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect using Gaussian-like function with asymmetry\n    # E. coli grows well between ~20-45°C with optimum at ~37°C\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH effect using Gaussian-like function\n    # E. coli prefers pH 6.5-7.5 with optimum at ~7.0\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent inhibition (logistic growth)\n    # As population increases, growth rate decreases\n    density_term = np.maximum(0, 1 - b/K_density)\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * density_term\n    \n    return growth_rate\n```\n\nThis equation captures:\n1. **Monod kinetics**: Growth limited by substrate concentration, following Michaelis-Menten type saturation\n2. **Temperature optima**: Gaussian function centered at optimal",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.910639765206724,
+  "evaluate_time_seconds": 0.07670283317565918,
+  "usage": {
+    "prompt_tokens": 829,
+    "completion_tokens": 512,
+    "total_tokens": 1341,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 61
+  }
+}

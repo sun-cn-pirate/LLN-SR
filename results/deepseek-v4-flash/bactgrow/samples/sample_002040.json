@@ -1,0 +1,22 @@
+{
+  "sample_order": 2040,
+  "round": 510,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Ensure parameters are positive for physical meaning\n    params = np.abs(params)\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Logistic growth term (density-dependent inhibition)\n    # params[1] = carrying capacity\n    logistic = np.maximum(1 - b / params[1], 0)  # Prevent negative growth\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant\n    ks = params[2] + 1e-10  # Avoid division by zero\n    monod = s / (ks + s)\n    \n    # Temperature response - cardinal temperature model\n    # params[3] = optimal temperature, params[4] = min temp, params[5] = max temp\n    t_min = params[4]\n    t_opt = params[3]\n    t_max = params[5]",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that models E. coli bacterial growth rate based on four key environmental factors: population density, substrate concentration, temperature, and pH level.\n\nLet me analyze the physical relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - growth decreases as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal range - too cold or too hot reduces growth (Gaussian-like response)\n4. **pH level**: Also has an optimal range - too acidic or too basic reduces growth (Gaussian-like response)\n\nThe most biologically accurate model would combine these factors multiplicatively, since each environmental factor acts as a limiting factor.\n\nLooking at `equation_v0`, it already captures these physical relationships well with:\n- Logistic growth term for population density\n- Monod kinetics for substrate\n- Gaussian responses for temperature and pH\n\nHowever, let me check if there's a simpler but still physically meaningful form. The `equation_v1` is too simple (linear combination doesn't capture the nonlinear limiting effects).\n\nLet me provide an improved version that maintains the biological realism while potentially being more robust:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Ensure parameters are positive for physical meaning\n    params = np.abs(params)\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Logistic growth term (density-dependent inhibition)\n    # params[1] = carrying capacity\n    logistic = np.maximum(1 - b / params[1], 0)  # Prevent negative growth\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant\n    ks = params[2] + 1e-10  # Avoid division by zero\n    monod = s / (ks + s)\n    \n    # Temperature response - cardinal temperature model\n    # params[3] = optimal temperature, params[4] = min temp, params[5] = max temp\n    t_min = params[4]\n    t_opt = params[3]\n    t_max = params[5]\n    \n    # Piecewise temperature function (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.5557309607975185,
+  "evaluate_time_seconds": 0.07176613807678223,
+  "usage": {
+    "prompt_tokens": 714,
+    "completion_tokens": 512,
+    "total_tokens": 1226,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 714
+  }
+}

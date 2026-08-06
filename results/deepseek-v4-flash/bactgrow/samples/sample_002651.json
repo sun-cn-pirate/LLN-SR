@@ -1,0 +1,22 @@
+{
+  "sample_order": 2651,
+  "round": 663,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling of E. Coli growth\"\"\"\n    \n    # Logistic growth term - carrying capacity effect\n    # params[0] = carrying capacity (K)\n    logistic = np.maximum(0, 1 - b / params[0])\n    \n    # Monod kinetics for substrate limitation\n    # params[1] = half-saturation constant (Ks)\n    monod = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric bell curve (optimal ~37°C)\n    # params[2] = optimal temperature, params[3] = temperature sensitivity\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect - asymmetric bell curve (optimal ~7.0)\n    # params[4] = optimal pH, params[5] = pH sensitivity\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Maximum specific growth rate\n    # params[6] = maximum growth rate (umax)\n    growth_rate = params[6] * b * logistic * monod * temp_effect * ph_effect\n    \n    # Ensure non-negative growth and handle numerical stability\n    return np.maximum(0, growth_rate)",
+  "raw_response": "Looking at the physical meaning of E. Coli bacterial growth, I need to consider:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics with carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics describe substrate-limited growth\n3. **Temperature (temp)**: E. Coli has optimal growth around 37°C with sharp decline outside\n4. **pH level**: E. Coli grows best around pH 7.0 with tolerance range\n\nThe most physically accurate model would combine these effects multiplicatively:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling of E. Coli growth\"\"\"\n    \n    # Logistic growth term - carrying capacity effect\n    # params[0] = carrying capacity (K)\n    logistic = np.maximum(0, 1 - b / params[0])\n    \n    # Monod kinetics for substrate limitation\n    # params[1] = half-saturation constant (Ks)\n    monod = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric bell curve (optimal ~37°C)\n    # params[2] = optimal temperature, params[3] = temperature sensitivity\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect - asymmetric bell curve (optimal ~7.0)\n    # params[4] = optimal pH, params[5] = pH sensitivity\n    ph_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Maximum specific growth rate\n    # params[6] = maximum growth rate (umax)\n    growth_rate = params[6] * b * logistic * monod * temp_effect * ph_effect\n    \n    # Ensure non-negative growth and handle numerical stability\n    return np.maximum(0, growth_rate)\n```\n\nThis formulation captures:\n- **Logistic growth**: Population cannot exceed carrying capacity\n- **Monod kinetics**: Growth limited by substrate availability\n- **Temperature response**: Gaussian-shaped curve with optimal ~37°C\n- **pH response**: Gaussian-shaped curve with optimal ~7.0\n- **Multiplicative interactions**: All factors combine to determine",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.82573021389544,
+  "evaluate_time_seconds": 0.0705263614654541,
+  "usage": {
+    "prompt_tokens": 873,
+    "completion_tokens": 512,
+    "total_tokens": 1385,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 617
+  }
+}

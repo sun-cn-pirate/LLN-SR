@@ -1,0 +1,22 @@
+{
+  "sample_order": 2362,
+  "round": 591,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological terms\"\"\"\n    \n    # Ensure parameters are positive\n    params = np.abs(params)\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum growth rate (μ_max)\n    # params[1] = carrying capacity (K)\n    # params[2] = shape parameter for density dependence\n    density_term = np.maximum(0, 1 - (b / params[1])**params[2])\n    \n    # Monod kinetics with substrate inhibition at high concentrations\n    # params[3] = half-saturation constant (Ks)\n    # params[4] = substrate inhibition constant (Ki)\n    substrate_term = s / (params[3] + s + (s**2 / params[4]))\n    \n    # Temperature with asymmetric response (cardinal temperatures model)\n    # params[5] = minimum temperature\n    # params[6] = optimal temperature  \n    # params[7] = maximum temperature\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[5]) & (temp < params[7])\n    temp_term[mask] = ((temp[mask] - params[5]) / (params[6] - params[5])) * \\\n                      ((params[7] - temp[mask]) / (params[7] - params[6]))**((params[7] - params[6]) / (params[6] - params[5]))",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for E. Coli bacterial growth rate. Let me analyze the physical relationships:\n\n1. **Population density (b)**: Growth should decrease as density increases (logistic growth)\n2. **Substrate concentration (s)**: Growth should follow Monod kinetics (saturating response)\n3. **Temperature (temp)**: Growth should have an optimal temperature with decrease on both sides\n4. **pH level**: Growth should have an optimal pH with decrease on both sides\n\nThe existing versions use multiplicative combination of these factors, which makes physical sense since all are limiting factors. Let me create an improved version that better captures the biological reality:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological terms\"\"\"\n    \n    # Ensure parameters are positive\n    params = np.abs(params)\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum growth rate (μ_max)\n    # params[1] = carrying capacity (K)\n    # params[2] = shape parameter for density dependence\n    density_term = np.maximum(0, 1 - (b / params[1])**params[2])\n    \n    # Monod kinetics with substrate inhibition at high concentrations\n    # params[3] = half-saturation constant (Ks)\n    # params[4] = substrate inhibition constant (Ki)\n    substrate_term = s / (params[3] + s + (s**2 / params[4]))\n    \n    # Temperature with asymmetric response (cardinal temperatures model)\n    # params[5] = minimum temperature\n    # params[6] = optimal temperature  \n    # params[7] = maximum temperature\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[5]) & (temp < params[7])\n    temp_term[mask] = ((temp[mask] - params[5]) / (params[6] - params[5])) * \\\n                      ((params[7] - temp[mask]) / (params[7] - params[6]))**((params[7] - params[6]) / (params[6] - params[5]))\n    \n    # pH with asymmetric response\n    # params[8] = minimum",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.508002866990864,
+  "evaluate_time_seconds": 0.0682528018951416,
+  "usage": {
+    "prompt_tokens": 998,
+    "completion_tokens": 512,
+    "total_tokens": 1510,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 998
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 3549,
+  "round": 888,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` using Ramberg-Osgood model with temperature dependence.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # Typical for aluminum: E ≈ 69 GPa at room temp, decreasing ~5% per 100°C\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Yield stress (decreases with temperature)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Ramberg-Osgood parameters\n    # n: hardening exponent (typically 5-10 for metals, decreases with temperature)\n    n = params[4] / (1 + params[5] * temp)\n    \n    # Strength coefficient\n    K = params[6] * (1 - params[7] * temp)\n    \n    # Offset strain for yield point definition (0.2% typically)\n    offset = 0.002\n    \n    # Elastic strain at yield\n    epsilon_elastic = sigma_y / E\n    \n    # Total strain using Ramberg-Osgood relationship\n    # ε = σ/E + α(σ/σ_y)^n\n    # We need to solve for σ given ε\n    \n    # For small strains (elastic region), use Hooke's law\n    elastic_stress = E * strain",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: Follows Hooke's law (σ = Eε), where E is temperature-dependent\n2. **Plastic region**: Shows strain hardening behavior, typically modeled with power-law hardening\n3. **Temperature effects**: \n   - Elastic modulus decreases with temperature\n   - Yield stress decreases with temperature\n   - Material becomes more ductile at higher temperatures\n\nThe current versions have some issues:\n- They use `np.maximum` which creates non-smooth transitions\n- The transition might not be physically accurate\n- Temperature dependence could be more realistic\n\nLet me create a better version using the Ramberg-Osgood model, which is specifically designed for stress-strain curves in metals:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` using Ramberg-Osgood model with temperature dependence.\"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # Typical for aluminum: E ≈ 69 GPa at room temp, decreasing ~5% per 100°C\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Yield stress (decreases with temperature)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Ramberg-Osgood parameters\n    # n: hardening exponent (typically 5-10 for metals, decreases with temperature)\n    n = params[4] / (1 + params[5] * temp)\n    \n    # Strength coefficient\n    K = params[6] * (1 - params[7] * temp)\n    \n    # Offset strain for yield point definition (0.2% typically)\n    offset = 0.002\n    \n    # Elastic strain at yield\n    epsilon_elastic = sigma_y / E\n    \n    # Total strain using Ramberg-Osgood relationship\n    # ε = σ/E + α(σ/σ_y)^n\n    # We need to solve for σ given ε\n    \n    # For small strains (elastic region), use Hooke's law\n    elastic_stress = E * strain\n    \n    # For large strains, solve Ramberg-Osgood iteratively\n    # Initialize with elastic guess\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.824141952674836,
+  "evaluate_time_seconds": 0.07172822952270508,
+  "usage": {
+    "prompt_tokens": 971,
+    "completion_tokens": 512,
+    "total_tokens": 1483,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 843
+  }
+}

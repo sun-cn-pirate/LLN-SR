@@ -1,0 +1,22 @@
+{
+  "sample_order": 3792,
+  "round": 948,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth rate model with realistic biological constraints\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]       # Maximum specific growth rate\n    Ks = params[1]           # Half-saturation constant for substrate\n    T_min = params[2]        # Minimum temperature for growth\n    T_max = params[3]        # Maximum temperature for growth\n    T_opt = params[4]        # Optimal temperature\n    pH_min = params[5]       # Minimum pH for growth\n    pH_max = params[6]       # Maximum pH for growth\n    pH_opt = params[7]       # Optimal pH\n    K_density = params[8]    # Density inhibition constant\n    alpha = params[9]        # Density effect exponent\n    \n    # Substrate limitation using Monod kinetics\n    substrate_term = s / (Ks + s)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Substrate concentration** - follows Monod kinetics (saturating function)\n2. **Temperature** - typically has an optimal range with decreased growth at extremes\n3. **pH** - also has an optimal range\n4. **Population density** - often shows logistic-type inhibition\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth rate model with realistic biological constraints\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]       # Maximum specific growth rate\n    Ks = params[1]           # Half-saturation constant for substrate\n    T_min = params[2]        # Minimum temperature for growth\n    T_max = params[3]        # Maximum temperature for growth\n    T_opt = params[4]        # Optimal temperature\n    pH_min = params[5]       # Minimum pH for growth\n    pH_max = params[6]       # Maximum pH for growth\n    pH_opt = params[7]       # Optimal pH\n    K_density = params[8]    # Density inhibition constant\n    alpha = params[9]        # Density effect exponent\n    \n    # Substrate limitation using Monod kinetics\n    substrate_term = s / (Ks + s)\n    \n    # Temperature response using cardinal temperature model with inflection\n    # This gives a more realistic asymmetric response\n    if T_min < T_opt < T_max:\n        temp_term = np.where(\n            (temp >= T_min) & (temp <= T_max),\n            ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - \n             (T_opt - T_max) * (T_opt + T_min - 2*temp))) * \n            ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - \n             (T_opt - T_max) * (T_opt + T_min - 2*temp))),\n            ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.739778097253293,
+  "evaluate_time_seconds": 0.12752532958984375,
+  "usage": {
+    "prompt_tokens": 924,
+    "completion_tokens": 512,
+    "total_tokens": 1436,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 412
+  }
+}

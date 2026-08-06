@@ -1,0 +1,22 @@
+{
+  "sample_order": 2559,
+  "round": 640,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better temperature dependence and smoother transitions.\n    \n    Physical model:\n    - Temperature-dependent Young's modulus: E(T) = E₀ * (1 - α₁*T - α₂*T²)\n    - Temperature-dependent yield stress: σ_y(T) = σ_y₀ * (1 - β₁*T)\n    - Power-law hardening: σ = σ_y + K * (ε - ε_y)^n\n    - Smooth elastic-plastic transition using sigmoid function\n    \n    Temperature dependencies:\n    - E(T) = E₀ * (1 - α₁*T - α₂*T²)  # quadratic for better fit\n    - σ_y(T) = σ_y₀ * (1 - β₁*T)       # linear decrease\n    - K(T) = K₀ * (1 - γ₁*T)           # linear decrease\n    \n    The transition between elastic and plastic regions is handled with a sigmoid \n    function that has a tunable sharpness parameter.\n    \"\"\"\n    \n    # Temperature-dependent material properties with more flexibility\n    E = params[0] * (1 - params[1] * temp - params[2] * temp**2)  # Young's modulus\n    sigma_y = params[3] * (1 - params[4] * temp)                   # Yield stress\n    K = params[5] * (1 - params[6] * temp)                        # Hardening coefficient\n    n = params[7]                                                  # Hardening exponent\n    \n    # Calculate temperature-dependent yield strain\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition function with adjustable sharpness\n    sharpness = params[8]",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. The physical relationships suggest:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε) where E is temperature-dependent Young's modulus\n2. **Plastic region**: Stress follows power-law hardening (σ = σ_y + K·ε_p^n) where σ_y is yield stress and K is hardening coefficient\n3. **Temperature effects**: Both E, σ_y, and K decrease with temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better temperature dependence and smoother transitions.\n    \n    Physical model:\n    - Temperature-dependent Young's modulus: E(T) = E₀ * (1 - α₁*T - α₂*T²)\n    - Temperature-dependent yield stress: σ_y(T) = σ_y₀ * (1 - β₁*T)\n    - Power-law hardening: σ = σ_y + K * (ε - ε_y)^n\n    - Smooth elastic-plastic transition using sigmoid function\n    \n    Temperature dependencies:\n    - E(T) = E₀ * (1 - α₁*T - α₂*T²)  # quadratic for better fit\n    - σ_y(T) = σ_y₀ * (1 - β₁*T)       # linear decrease\n    - K(T) = K₀ * (1 - γ₁*T)           # linear decrease\n    \n    The transition between elastic and plastic regions is handled with a sigmoid \n    function that has a tunable sharpness parameter.\n    \"\"\"\n    \n    # Temperature-dependent material properties with more flexibility\n    E = params[0] * (1 - params[1] * temp - params[2] * temp**2)  # Young's modulus\n    sigma_y = params[3] * (1 - params[4] * temp)                   # Yield stress\n    K = params[5] * (1 - params[6] * temp)                        # Hardening coefficient\n    n = params[7]                                                  # Hardening exponent\n    \n    # Calculate temperature-dependent yield strain\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition function with adjustable sharpness\n    sharpness = params[8]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.356185462791473,
+  "evaluate_time_seconds": 0.06762456893920898,
+  "usage": {
+    "prompt_tokens": 1001,
+    "completion_tokens": 512,
+    "total_tokens": 1513,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 873
+  }
+}

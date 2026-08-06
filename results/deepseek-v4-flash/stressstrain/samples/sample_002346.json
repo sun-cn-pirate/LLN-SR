@@ -1,0 +1,22 @@
+{
+  "sample_order": 2346,
+  "round": 587,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved stress model for aluminum rod with temperature-dependent properties\"\"\"\n    \n    # Reference temperature (room temperature in Kelvin)\n    T_ref = 293.0\n    \n    # Temperature-dependent Young's modulus (decreases with temp)\n    # params[0]: E at reference temp, params[1]: temperature sensitivity\n    E = params[0] * (1 - params[1] * (temp - T_ref))\n    \n    # Temperature-dependent yield stress (decreases with temp)\n    # params[2]: σ_y at reference temp, params[3]: temperature sensitivity\n    yield_stress = params[2] * (1 - params[3] * (temp - T_ref))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate yield strain (temperature-dependent)\n    yield_strain = yield_stress / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region (strain <= yield_strain)\n    elastic_mask = strain <= yield_strain\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region (strain > yield_strain)\n    plastic_mask = ~elastic_mask\n    if np.any(plastic_mask):\n        # Plastic stress = yield_stress + K * (ε - ε_y)^n\n        stress[plastic_mask] = (yield_stress[plastic_mask] + \n                               K * np.power(strain[plastic_mask] - yield_strain[plastic_mask], n))",
+  "raw_response": "Looking at the physical problem of stress in an aluminum rod under elastic and plastic deformation, I need to consider:\n\n1. **Elastic region**: Hooke's law (σ = E·ε) where E depends on temperature\n2. **Plastic region**: Power-law hardening with temperature-dependent yield stress\n3. **Temperature effects**: Both E and yield stress decrease with temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved stress model for aluminum rod with temperature-dependent properties\"\"\"\n    \n    # Reference temperature (room temperature in Kelvin)\n    T_ref = 293.0\n    \n    # Temperature-dependent Young's modulus (decreases with temp)\n    # params[0]: E at reference temp, params[1]: temperature sensitivity\n    E = params[0] * (1 - params[1] * (temp - T_ref))\n    \n    # Temperature-dependent yield stress (decreases with temp)\n    # params[2]: σ_y at reference temp, params[3]: temperature sensitivity\n    yield_stress = params[2] * (1 - params[3] * (temp - T_ref))\n    \n    # Strain hardening parameters\n    K = params[4]  # Strength coefficient\n    n = params[5]  # Strain hardening exponent\n    \n    # Calculate yield strain (temperature-dependent)\n    yield_strain = yield_stress / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region (strain <= yield_strain)\n    elastic_mask = strain <= yield_strain\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region (strain > yield_strain)\n    plastic_mask = ~elastic_mask\n    if np.any(plastic_mask):\n        # Plastic stress = yield_stress + K * (ε - ε_y)^n\n        stress[plastic_mask] = (yield_stress[plastic_mask] + \n                               K * np.power(strain[plastic_mask] - yield_strain[plastic_mask], n))\n    \n    # Smooth transition using sigmoid to avoid discontinuity\n    # params[6]: transition sharpness parameter\n    transition = 1.0 / (1.0 + np.exp(-params[6] * (strain - yield_strain) / np.maximum(yield",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.562982253730297,
+  "evaluate_time_seconds": 0.06668615341186523,
+  "usage": {
+    "prompt_tokens": 1004,
+    "completion_tokens": 512,
+    "total_tokens": 1516,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 492
+  }
+}

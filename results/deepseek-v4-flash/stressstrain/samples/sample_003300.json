@@ -1,0 +1,22 @@
+{
+  "sample_order": 3300,
+  "round": 825,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physics.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = K(T)·ε^n with power-law hardening\n    - Temperature affects: E(T), K(T), and yield strain\n    - Smooth transition using hyperbolic tangent function\n    \"\"\"\n    \n    # Temperature in Celsius (assuming room temperature range 20-300°C)\n    # Elastic modulus decreases linearly with temperature\n    # For aluminum: E ≈ 70 GPa at 20°C, decreases ~0.5% per 10°C\n    E = params[0] * (1 - params[1] * (temp - 20) / 100)\n    \n    # Strength coefficient increases slightly with temperature for aluminum\n    # (due to thermal activation of dislocation motion)\n    K = params[2] * (1 + params[3] * (temp - 20) / 100)\n    \n    # Strain hardening exponent (typically 0.2-0.3 for aluminum)\n    n = params[4]\n    \n    # Yield strain decreases with temperature\n    epsilon_y = params[5] * (1 - params[6] * (temp - 20) / 100)\n    \n    # Elastic stress\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E·ε, where E is the elastic modulus\n2. **Plastic region**: Stress follows work hardening behavior, typically described by power law: σ = K·ε^n\n3. **Temperature effects**: \n   - Elastic modulus decreases with temperature\n   - Yield strength typically decreases with temperature\n   - Work hardening behavior changes with temperature\n\nLet me improve the model by considering:\n- More accurate temperature dependence\n- Better transition between elastic and plastic regions\n- Physical constraints on parameters\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physics.\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = K(T)·ε^n with power-law hardening\n    - Temperature affects: E(T), K(T), and yield strain\n    - Smooth transition using hyperbolic tangent function\n    \"\"\"\n    \n    # Temperature in Celsius (assuming room temperature range 20-300°C)\n    # Elastic modulus decreases linearly with temperature\n    # For aluminum: E ≈ 70 GPa at 20°C, decreases ~0.5% per 10°C\n    E = params[0] * (1 - params[1] * (temp - 20) / 100)\n    \n    # Strength coefficient increases slightly with temperature for aluminum\n    # (due to thermal activation of dislocation motion)\n    K = params[2] * (1 + params[3] * (temp - 20) / 100)\n    \n    # Strain hardening exponent (typically 0.2-0.3 for aluminum)\n    n = params[4]\n    \n    # Yield strain decreases with temperature\n    epsilon_y = params[5] * (1 - params[6] * (temp - 20) / 100)\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress - using Ramberg-Osgood type formulation for smooth transition\n    # σ = K·(ε - ε_y)^n when ε > ε_y\n    plastic_stress = K * np.power(np.maximum",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.319929773919284,
+  "evaluate_time_seconds": 0.08932042121887207,
+  "usage": {
+    "prompt_tokens": 646,
+    "completion_tokens": 512,
+    "total_tokens": 1158,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 6
+  }
+}

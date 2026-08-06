@@ -1,0 +1,22 @@
+{
+  "sample_order": 2222,
+  "round": 556,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved mathematical function for stress in Aluminium rod\n    \n    Uses a smooth Ramberg-Osgood model with:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield strength\n    - Smooth transition between elastic and plastic regions\n    - Better numerical stability\n    \"\"\"\n    \n    # Physical parameters with physical constraints\n    E0 = np.abs(params[0]) + 50.0      # Young's modulus at reference temp (GPa) - typical aluminum ~70 GPa\n    alpha = np.abs(params[1]) * 0.001  # Temperature coefficient for modulus (1/K) - typically 0.0005-0.001\n    T_ref = params[2]                    # Reference temperature (K) - typically 293K\n    sigma_y0 = np.abs(params[3]) + 20.0  # Yield strength at reference temp (MPa) - typical ~250 MPa\n    n = np.abs(params[4]) + 0.05         # Ramberg-Osgood hardening exponent (0.1-0.5 typical)\n    beta = np.abs(params[5]) * 0.001    # Temperature softening coefficient for yield (1/K)\n    K = np.abs(params[6]) + 100.0        # Strength coefficient for plastic hardening (MPa)\n    \n    # Temperature-dependent properties\n    dT = temp - T_ref\n    # Use exponential decay for better physical behavior\n    E = E0 * np.exp(-alpha * dT)\n    sigma_y = sigma_y0 * np.exp(-beta * dT)",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physics:\n\n1. **Elastic region**: σ = E(T) × ε (Hooke's law)\n2. **Plastic region**: Power-law hardening after yield point\n3. **Temperature effects**: Both E and yield strength decrease with temperature\n\nThe Ramberg-Osgood relationship in `equation_v0` provides a smooth transition but may not capture the exact behavior. The piecewise model in `equation_v1` is more physically accurate but might have discontinuities.\n\nLet me create an improved version that combines the best aspects:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved mathematical function for stress in Aluminium rod\n    \n    Uses a smooth Ramberg-Osgood model with:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield strength\n    - Smooth transition between elastic and plastic regions\n    - Better numerical stability\n    \"\"\"\n    \n    # Physical parameters with physical constraints\n    E0 = np.abs(params[0]) + 50.0      # Young's modulus at reference temp (GPa) - typical aluminum ~70 GPa\n    alpha = np.abs(params[1]) * 0.001  # Temperature coefficient for modulus (1/K) - typically 0.0005-0.001\n    T_ref = params[2]                    # Reference temperature (K) - typically 293K\n    sigma_y0 = np.abs(params[3]) + 20.0  # Yield strength at reference temp (MPa) - typical ~250 MPa\n    n = np.abs(params[4]) + 0.05         # Ramberg-Osgood hardening exponent (0.1-0.5 typical)\n    beta = np.abs(params[5]) * 0.001    # Temperature softening coefficient for yield (1/K)\n    K = np.abs(params[6]) + 100.0        # Strength coefficient for plastic hardening (MPa)\n    \n    # Temperature-dependent properties\n    dT = temp - T_ref\n    # Use exponential decay for better physical behavior\n    E = E0 * np.exp(-alpha * dT)\n    sigma_y = sigma_y0 * np.exp(-beta * dT)\n    \n    # Ensure positive values and numerical stability\n    E = np.maximum(E,",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.891619731206447,
+  "evaluate_time_seconds": 0.06501889228820801,
+  "usage": {
+    "prompt_tokens": 948,
+    "completion_tokens": 512,
+    "total_tokens": 1460,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 52
+  }
+}

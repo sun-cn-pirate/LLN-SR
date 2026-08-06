@@ -1,0 +1,22 @@
+{
+  "sample_order": 2130,
+  "round": 533,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering elastic-plastic behavior with temperature effects.\n    \n    Key improvements over v1:\n    - Better temperature dependence model\n    - More realistic transition using logistic function\n    - Separate yield strain that shifts with temperature\n    - Strain hardening exponent more physically constrained\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease is common for metals)\n    E_T = params[0] * (1 - params[1] * temp/300)  # Reference temp ~300K\n    \n    # Temperature-dependent yield strain (yield stress decreases with temp)\n    # Yield strain = yield_stress / E, so it also decreases\n    yield_strain = params[2] * (1 - params[3] * temp/300)\n    yield_strain = np.maximum(yield_strain, 0.001)  # Keep minimum yield strain\n    \n    # Elastic contribution\n    elastic = E_T * strain\n    \n    # Plastic contribution (only for strain > yield_strain)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Power law hardening: K * ε_p^n, where n is typically 0.1-0.5 for aluminum\n    # K decreases with temperature (material softens)\n    K_T = params[4] * (1 - params[5] * temp/300)\n    K_T = np.maximum(K_T, 0.1)  # Keep minimum strength\n    \n    plastic = K_T * np.power(plastic_strain, params[6])",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod considering both elastic and plastic regions, with temperature effects. Let me analyze the key physical principles:\n\n1. **Elastic region**: Hooke's law - stress = E × strain, where E is Young's modulus\n2. **Plastic region**: Power law hardening (Ramberg-Osgood type)\n3. **Temperature effects**: Both E and yield strength decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me improve upon the previous versions with a more physically accurate model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering elastic-plastic behavior with temperature effects.\n    \n    Key improvements over v1:\n    - Better temperature dependence model\n    - More realistic transition using logistic function\n    - Separate yield strain that shifts with temperature\n    - Strain hardening exponent more physically constrained\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease is common for metals)\n    E_T = params[0] * (1 - params[1] * temp/300)  # Reference temp ~300K\n    \n    # Temperature-dependent yield strain (yield stress decreases with temp)\n    # Yield strain = yield_stress / E, so it also decreases\n    yield_strain = params[2] * (1 - params[3] * temp/300)\n    yield_strain = np.maximum(yield_strain, 0.001)  # Keep minimum yield strain\n    \n    # Elastic contribution\n    elastic = E_T * strain\n    \n    # Plastic contribution (only for strain > yield_strain)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Power law hardening: K * ε_p^n, where n is typically 0.1-0.5 for aluminum\n    # K decreases with temperature (material softens)\n    K_T = params[4] * (1 - params[5] * temp/300)\n    K_T = np.maximum(K_T, 0.1)  # Keep minimum strength\n    \n    plastic = K_T * np.power(plastic_strain, params[6])\n    \n    # Smooth transition using logistic function\n    # Transition sharpness (params[7]) and midpoint (yield_strain)\n    transition = 1 / (1 +",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.31692149117589,
+  "evaluate_time_seconds": 0.06926679611206055,
+  "usage": {
+    "prompt_tokens": 1014,
+    "completion_tokens": 512,
+    "total_tokens": 1526,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 886
+  }
+}

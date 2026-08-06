@@ -1,0 +1,22 @@
+{
+  "sample_order": 3836,
+  "round": 959,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth rate model with more realistic biological constraints\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = maximum specific growth rate (μmax)\n    # params[1] = half-saturation constant (Ks)\n    # Ensure positive values to avoid division by zero\n    s_safe = np.maximum(s, 1e-10)\n    monod_term = params[0] * s_safe / (params[1] + s_safe)\n    \n    # Temperature effect: Asymmetric bell curve (more realistic for enzymes)\n    # params[2] = optimal temperature (Topt)\n    # params[3] = lower temperature width\n    # params[4] = upper temperature width (different for below/above optimal)\n    temp_diff = temp - params[2]\n    # Use different widths for below and above optimal temperature\n    temp_width = np.where(temp_diff < 0, params[3], params[4])\n    temp_effect = np.exp(-(temp_diff ** 2) / (2 * temp_width ** 2))\n    \n    # pH effect: Asymmetric bell curve\n    # params[5] = optimal pH\n    # params[6] = lower pH width\n    # params[7] = upper pH width\n    pH_diff = pH - params[5]\n    pH_width = np.where(pH_diff < 0, params[6], params[7])\n    pH_effect = np.exp(-(pH_diff ** 2) / (2 * pH_width ** 2))",
+  "raw_response": "Looking at this bacterial growth rate modeling problem, I need to consider the key biological and physical relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n2. **Temperature (temp)**: Enzymes have optimal temperatures, showing a bell-shaped response\n3. **pH level**: Also shows optimal range with decline outside this range\n4. **Population density (b)**: Growth slows as population approaches carrying capacity (logistic growth)\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth rate model with more realistic biological constraints\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = maximum specific growth rate (μmax)\n    # params[1] = half-saturation constant (Ks)\n    # Ensure positive values to avoid division by zero\n    s_safe = np.maximum(s, 1e-10)\n    monod_term = params[0] * s_safe / (params[1] + s_safe)\n    \n    # Temperature effect: Asymmetric bell curve (more realistic for enzymes)\n    # params[2] = optimal temperature (Topt)\n    # params[3] = lower temperature width\n    # params[4] = upper temperature width (different for below/above optimal)\n    temp_diff = temp - params[2]\n    # Use different widths for below and above optimal temperature\n    temp_width = np.where(temp_diff < 0, params[3], params[4])\n    temp_effect = np.exp(-(temp_diff ** 2) / (2 * temp_width ** 2))\n    \n    # pH effect: Asymmetric bell curve\n    # params[5] = optimal pH\n    # params[6] = lower pH width\n    # params[7] = upper pH width\n    pH_diff = pH - params[5]\n    pH_width = np.where(pH_diff < 0, params[6], params[7])\n    pH_effect = np.exp(-(pH_diff ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect: Logistic with carrying capacity\n    # params[8] = carrying capacity (K)\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.97848163312301,
+  "evaluate_time_seconds": 0.07105708122253418,
+  "usage": {
+    "prompt_tokens": 967,
+    "completion_tokens": 512,
+    "total_tokens": 1479,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 711
+  }
+}

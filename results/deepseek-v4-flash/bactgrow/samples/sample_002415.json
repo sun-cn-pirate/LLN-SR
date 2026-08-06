@@ -1,0 +1,22 @@
+{
+  "sample_order": 2415,
+  "round": 604,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    # Add a small epsilon to avoid division by zero\n    monod = s / (params[0] + s + 1e-10)\n    \n    # Temperature effect - Cardinal Temperature Model (more realistic for bacteria)\n    # params[1] = minimum temperature (T_min)\n    # params[2] = optimal temperature (T_opt)\n    # params[3] = maximum temperature (T_max)\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Cardinal temperature model\n    temp_effect = np.zeros_like(temp)\n    mask = (temp >= T_min) & (temp <= T_max)\n    \n    if np.any(mask):\n        T = temp[mask]\n        # Cardinal temperature model equation\n        numerator = (T - T_max) * (T - T_min)**2\n        denominator = (T_opt - T_min) * ((T_opt - T_min) * (T - T_opt) - \n                                        (T_opt - T_max) * (T_opt + T_min - 2*T))\n        temp_effect[mask] = numerator / (denominator + 1e-10)\n    \n    # pH effect - asymmetric bell curve\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity below optimum\n    # params[6] = pH sensitivity above optimum\n    pH_diff = pH - params[4]",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - growth should be proportional to biomass\n- Substrate concentration (s) - Monod kinetics is standard\n- Temperature (temp) - has optimal range, typically bell-shaped\n- pH level - also has optimal range\n\nThe current versions have good structure but let me improve them:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    # Add a small epsilon to avoid division by zero\n    monod = s / (params[0] + s + 1e-10)\n    \n    # Temperature effect - Cardinal Temperature Model (more realistic for bacteria)\n    # params[1] = minimum temperature (T_min)\n    # params[2] = optimal temperature (T_opt)\n    # params[3] = maximum temperature (T_max)\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Cardinal temperature model\n    temp_effect = np.zeros_like(temp)\n    mask = (temp >= T_min) & (temp <= T_max)\n    \n    if np.any(mask):\n        T = temp[mask]\n        # Cardinal temperature model equation\n        numerator = (T - T_max) * (T - T_min)**2\n        denominator = (T_opt - T_min) * ((T_opt - T_min) * (T - T_opt) - \n                                        (T_opt - T_max) * (T_opt + T_min - 2*T))\n        temp_effect[mask] = numerator / (denominator + 1e-10)\n    \n    # pH effect - asymmetric bell curve\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity below optimum\n    # params[6] = pH sensitivity above optimum\n    pH_diff = pH - params[4]\n    ph_effect = np.where(pH_diff < 0,\n                        np.exp(-(pH_diff**2) / (2 * params[5]**2)),\n                        np.exp",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.6680467440746725,
+  "evaluate_time_seconds": 0.06708073616027832,
+  "usage": {
+    "prompt_tokens": 917,
+    "completion_tokens": 512,
+    "total_tokens": 1429,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 917
+  }
+}

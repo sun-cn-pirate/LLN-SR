@@ -1,0 +1,22 @@
+{
+  "sample_order": 3577,
+  "round": 895,
+  "island_id": 6,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"",
+  "raw_response": "Looking at this problem, I need to think about the physical model for a damped nonlinear oscillator with driving force. The standard form is:\n\n**m·a = -k·x - c·v - β·x³ + F(t)**\n\nWhere:\n- -k·x is the linear restoring force (Hooke's law)\n- -c·v is the linear damping force\n- -β·x³ is the nonlinear (cubic) restoring force (Duffing oscillator)\n- F(t) is the driving force\n\nHowever, the current implementations have some issues:\n\n1. **equation_v0**: Too simple - only includes linear restoring, linear damping, cubic nonlinearity, and constant driving. It doesn't capture the full complexity of state-dependent driving or nonlinear coupling.\n\n2. **equation_v1**: Overly complex with quadratic damping, absolute values, and many higher-order terms that may not be physically meaningful for a basic damped nonlinear oscillator.\n\n3. **equation_v2**: Not provided.\n\nLet me think about what's physically reasonable. For a damped nonlinear oscillator with driving force, the most fundamental equation is:\n\n**a = -ω₀²·x - γ·v - α·x³ + F·cos(ωt)**\n\nBut since we only have x and v as inputs (no time), the driving force must be approximated. A reasonable approach would be:\n\n**a = -(k₁·x + k₂·x³) - (c₁·v + c₂·v³) + F(x,v)**\n\nWhere the driving force could depend on the state variables.\n\nLet me create a balanced approach that captures the essential physics without unnecessary complexity:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂v³ + F₀ + F₁x + F₂v + F₃x²v\n    \n    Components:\n    - Linear restoring force: -k₁x (Hooke's law)\n    - Cubic nonlinearity (Duffing): -k₂x³\n    - Linear damping: -c₁v\n    - Nonlinear damping: -c₂v³ (velocity-dependent)\n    - Constant driving: F₀\n    - State-dependent driving terms: F₁",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.150396132376045,
+  "evaluate_time_seconds": 0.07288217544555664,
+  "usage": {
+    "prompt_tokens": 788,
+    "completion_tokens": 512,
+    "total_tokens": 1300,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 532
+  }
+}

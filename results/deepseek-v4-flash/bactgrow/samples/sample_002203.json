@@ -1,0 +1,22 @@
+{
+  "sample_order": 2203,
+  "round": 551,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic biological modeling\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks) for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric bell curve\n    # params[1] = optimal temperature (T_opt)\n    # params[2] = temperature sensitivity below optimum\n    # params[3] = temperature sensitivity above optimum\n    temp_diff = temp - params[1]\n    temp_effect = np.where(temp_diff > 0,\n                           np.exp(-temp_diff**2 / (2 * params[3]**2)),\n                           np.exp(-temp_diff**2 / (2 * params[2]**2)))\n    \n    # pH effect - asymmetric bell curve\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity below optimum\n    # params[6] = pH sensitivity above optimum\n    ph_diff = pH - params[4]",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. Population density (b)\n2. Substrate concentration (s) - limiting nutrient\n3. Temperature (temp) - affects enzyme kinetics\n4. pH level - affects enzyme activity\n\nThe standard approach for bacterial growth is Monod kinetics, modified to include environmental factors. Let me think through this systematically:\n\n**Physical considerations:**\n- Growth rate should increase with substrate concentration (saturating behavior)\n- Growth rate should have an optimal temperature (too hot or too cold reduces growth)\n- Growth rate should have an optimal pH (too acidic or basic reduces growth)\n- Population density may have either promoting or inhibiting effects depending on the system\n\n**Key biological principles:**\n1. Monod kinetics: μ = μ_max * s/(Ks + s)\n2. Temperature: typically bell-shaped response with optimal temperature\n3. pH: typically bell-shaped response with optimal pH\n4. Population density: could show Allee effects (positive at low density) or logistic-type inhibition at high density\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic biological modeling\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks) for substrate\n    monod = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric bell curve\n    # params[1] = optimal temperature (T_opt)\n    # params[2] = temperature sensitivity below optimum\n    # params[3] = temperature sensitivity above optimum\n    temp_diff = temp - params[1]\n    temp_effect = np.where(temp_diff > 0,\n                           np.exp(-temp_diff**2 / (2 * params[3]**2)),\n                           np.exp(-temp_diff**2 / (2 * params[2]**2)))\n    \n    # pH effect - asymmetric bell curve\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity below optimum\n    # params[6] = pH sensitivity above optimum\n    ph_diff = pH - params[4]\n    ph_effect = np.where(ph_diff > 0,\n                         np.exp(-ph_diff**2 / (2 * params[6]**2)),\n                         np.exp(-ph",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.183010161854327,
+  "evaluate_time_seconds": 0.06696939468383789,
+  "usage": {
+    "prompt_tokens": 930,
+    "completion_tokens": 512,
+    "total_tokens": 1442,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 418
+  }
+}

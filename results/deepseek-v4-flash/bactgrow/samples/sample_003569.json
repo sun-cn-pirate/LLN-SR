@@ -1,0 +1,22 @@
+{
+  "sample_order": 3569,
+  "round": 893,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better biological realism and parameter initialization\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Logistic growth term with maximum growth rate (params[0]) and carrying capacity (params[1])\n    # Using abs for carrying capacity to ensure it's positive\n    carrying_capacity = np.abs(params[1]) + 1e-6\n    logistic_term = params[0] * b * (1 - b/carrying_capacity)\n    \n    # Monod kinetics for substrate limitation\n    # params[2]: half-saturation constant (Ks)\n    Ks = np.abs(params[2]) + 1e-6\n    monod_term = s / (s + Ks)\n    \n    # Temperature effect - Cardinal Temperature Model with minimum, optimum, maximum\n    # params[3]: optimal temperature, params[4]: temperature sensitivity\n    T_opt = params[3]\n    T_range = np.abs(params[4]) + 1e-6\n    \n    # Temperature effect using a modified Arrhenius-type equation\n    # More realistic than pure Gaussian for biological systems\n    T_min = T_opt - 2*T_range\n    T_max = T_opt + 2*T_range\n    \n    # Use a piecewise function for temperature\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on:\n- Population density (b) - logistic growth dynamics\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - optimal temperature curve\n- pH level - optimal pH curve\n\nThe physical relationships suggest:\n1. Logistic growth for population density (density-dependent)\n2. Monod kinetics for substrate limitation\n3. Gaussian/bell-shaped curves for temperature and pH optima\n4. Multiplicative combination of these effects\n\nLet me develop an improved version that better captures these biological relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better biological realism and parameter initialization\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Logistic growth term with maximum growth rate (params[0]) and carrying capacity (params[1])\n    # Using abs for carrying capacity to ensure it's positive\n    carrying_capacity = np.abs(params[1]) + 1e-6\n    logistic_term = params[0] * b * (1 - b/carrying_capacity)\n    \n    # Monod kinetics for substrate limitation\n    # params[2]: half-saturation constant (Ks)\n    Ks = np.abs(params[2]) + 1e-6\n    monod_term = s / (s + Ks)\n    \n    # Temperature effect - Cardinal Temperature Model with minimum, optimum, maximum\n    # params[3]: optimal temperature, params[4]: temperature sensitivity\n    T_opt = params[3]\n    T_range = np.abs(params[4]) + 1e-6\n    \n    # Temperature effect using a modified Arrhenius-type equation\n    # More realistic than pure Gaussian for biological systems\n    T_min = T_opt - 2*T_range\n    T_max = T_opt + 2*T_range\n    \n    # Use a piecewise function for temperature\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        # Cardinal temperature model (simplified)\n        temp_term[mask] = ((temp[mask] - T_min) *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.7746637291274965,
+  "evaluate_time_seconds": 0.07402276992797852,
+  "usage": {
+    "prompt_tokens": 1044,
+    "completion_tokens": 512,
+    "total_tokens": 1556,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 404
+  }
+}

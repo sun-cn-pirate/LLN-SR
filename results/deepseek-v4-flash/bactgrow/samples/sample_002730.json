@@ -1,0 +1,22 @@
+{
+  "sample_order": 2730,
+  "round": 683,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` incorporating more realistic biological constraints.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_density = params[6]   # Carrying capacity\n    n = params[7]           # Hill coefficient for density effect\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect - use asymmetric Gaussian for better fit\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect - use Gaussian with asymmetry\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Density-dependent inhibition (logistic with Hill coefficient)\n    # This captures both exponential growth and stationary phase\n    density_term = np.maximum(0, 1 - (b / K_density) ** n)\n    \n    # Ensure non-negative growth\n    growth_rate = mu_max * substrate_term * temp",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. Population density (b) - typically causes growth inhibition at high densities\n2. Substrate concentration (s) - follows Monod kinetics\n3. Temperature (temp) - has an optimal range\n4. pH level - also has an optimal range\n\nThis is a classic microbial growth model that combines:\n- Monod kinetics for substrate limitation\n- Gaussian/peak functions for temperature and pH optima\n- Logistic or density-dependent inhibition\n\nThe equation should be:\ngrowth_rate = μ_max × [s/(K_s + s)] × f(temp) × f(pH) × f(b)\n\nwhere f(temp) and f(pH) are bell-shaped curves, and f(b) accounts for crowding effects.\n\nHere's my implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` incorporating more realistic biological constraints.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_density = params[6]   # Carrying capacity\n    n = params[7]           # Hill coefficient for density effect\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect - use asymmetric Gaussian for better fit\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect - use Gaussian with asymmetry\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Density-dependent inhibition (logistic with Hill coefficient)\n    # This captures both exponential growth and stationary phase\n    density_term = np.maximum(0, 1 - (b / K_density) ** n)\n    \n    # Ensure non-negative growth\n    growth_rate = mu_max * substrate_term * temp",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.232404389884323,
+  "evaluate_time_seconds": 0.07029342651367188,
+  "usage": {
+    "prompt_tokens": 829,
+    "completion_tokens": 512,
+    "total_tokens": 1341,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 317
+  }
+}

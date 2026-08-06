@@ -1,0 +1,22 @@
+{
+  "sample_order": 3926,
+  "round": 982,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved mathematical function for bacterial growth rate\n    \n    Combines:\n    - Monod kinetics with potential substrate inhibition\n    - Logistic growth with carrying capacity\n    - Cardinal temperature model (more realistic than Gaussian)\n    - pH optimum curve with tolerance\n    \"\"\"\n    \n    # Maximum growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics with substrate inhibition (params[1] = half-saturation, params[2] = inhibition constant)\n    substrate_term = s / (params[1] + s + (s**2 / params[2]))\n    \n    # Logistic growth term (params[3] = carrying capacity)\n    density_term = np.maximum(0, 1 - b / params[3])\n    \n    # Cardinal temperature model (params[4] = Tmin, params[5] = Topt, params[6] = Tmax)\n    if temp < params[4] or temp > params[6]:\n        temp_term = 0\n    else:\n        # Ratkowsky-type model\n        temp_term = ((temp - params[4]) * (temp - params[6])) / ((params[5] - params[4]) * (params[5] - params[6]))\n        temp_term = temp_term ** 2",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate. The key physical relationships to consider are:\n\n1. **Population density (b)**: Growth typically follows logistic patterns - slows as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Bacteria have optimal temperature ranges, typically bell-shaped response\n4. **pH level**: Similar to temperature, bacteria have optimal pH ranges with bell-shaped response\n\nLet me analyze the existing versions and propose improvements:\n\nThe v0 and v1 equations already capture the main biological principles. However, I can improve them by:\n- Using more realistic temperature response (asymmetric or with sharp cutoffs)\n- Incorporating potential substrate inhibition at high concentrations\n- Making the model more robust with better parameterization\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved mathematical function for bacterial growth rate\n    \n    Combines:\n    - Monod kinetics with potential substrate inhibition\n    - Logistic growth with carrying capacity\n    - Cardinal temperature model (more realistic than Gaussian)\n    - pH optimum curve with tolerance\n    \"\"\"\n    \n    # Maximum growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics with substrate inhibition (params[1] = half-saturation, params[2] = inhibition constant)\n    substrate_term = s / (params[1] + s + (s**2 / params[2]))\n    \n    # Logistic growth term (params[3] = carrying capacity)\n    density_term = np.maximum(0, 1 - b / params[3])\n    \n    # Cardinal temperature model (params[4] = Tmin, params[5] = Topt, params[6] = Tmax)\n    if temp < params[4] or temp > params[6]:\n        temp_term = 0\n    else:\n        # Ratkowsky-type model\n        temp_term = ((temp - params[4]) * (temp - params[6])) / ((params[5] - params[4]) * (params[5] - params[6]))\n        temp_term = temp_term ** 2\n    \n    # pH effect with optimum (params[7] = pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+  "sample_time_seconds": 5.892643559258431,
+  "evaluate_time_seconds": 0.06885671615600586,
+  "usage": {
+    "prompt_tokens": 901,
+    "completion_tokens": 512,
+    "total_tokens": 1413,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 389
+  }
+}

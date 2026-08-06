@@ -1,0 +1,22 @@
+{
+  "sample_order": 3049,
+  "round": 763,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model:\n    - Growth proportional to biomass (b)\n    - Monod kinetics for substrate limitation: s/(Ks + s)\n    - Temperature response: Gaussian with optimal temperature\n    - pH response: Gaussian with optimal pH\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = half-saturation constant Ks)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian bell curve \n    # params[1] = optimal temperature, params[2] = temperature sensitivity\n    temp_effect = np.exp(-0.5 * ((temp - params[1]) / params[2])**2)\n    \n    # pH effect - Gaussian bell curve\n    # params[3] = optimal pH, params[4] = pH sensitivity\n    ph_effect = np.exp(-0.5 * ((pH - params[3]) / params[4])**2)\n    \n    # Combine effects with biomass and maximum growth rate\n    # params[5] = maximum specific growth rate (μmax)\n    growth_rate = params[5] * b * substrate_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The physical relationships are:\n\n1. **Population density (b)**: Growth is typically proportional to existing biomass\n2. **Substrate concentration (s)**: Follows Monod kinetics (saturation curve)\n3. **Temperature (temp)**: Has an optimal range (Gaussian response)\n4. **pH level**: Also has an optimal range (Gaussian response)\n\nThe most physically meaningful model combines these effects multiplicatively:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model:\n    - Growth proportional to biomass (b)\n    - Monod kinetics for substrate limitation: s/(Ks + s)\n    - Temperature response: Gaussian with optimal temperature\n    - pH response: Gaussian with optimal pH\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = half-saturation constant Ks)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian bell curve \n    # params[1] = optimal temperature, params[2] = temperature sensitivity\n    temp_effect = np.exp(-0.5 * ((temp - params[1]) / params[2])**2)\n    \n    # pH effect - Gaussian bell curve\n    # params[3] = optimal pH, params[4] = pH sensitivity\n    ph_effect = np.exp(-0.5 * ((pH - params[3]) / params[4])**2)\n    \n    # Combine effects with biomass and maximum growth rate\n    # params[5] = maximum specific growth rate (μmax)\n    growth_rate = params[5] * b * substrate_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)\n```\n\nThis model captures:\n- **Monod kinetics**: Substrate limitation with saturation\n- **Temperature**: Optimal temperature with Gaussian decline on both sides\n- **pH**: Optimal pH with Gaussian decline on both sides\n- **Population dependence**: Linear relationship with biomass\n- **Multiplicative interaction**: All effects combine multiplicatively, reflecting that any single limiting factor can reduce growth\n\nThe parameters have clear biological meaning:\n- params[0]: Half-saturation constant for substrate (Ks",
+  "score": -0.020907761273287553,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.07966781174764,
+  "evaluate_time_seconds": 0.1088571548461914,
+  "usage": {
+    "prompt_tokens": 630,
+    "completion_tokens": 512,
+    "total_tokens": 1142,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 118
+  }
+}

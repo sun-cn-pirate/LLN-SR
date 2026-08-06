@@ -1,0 +1,22 @@
+{
+  "sample_order": 2171,
+  "round": 543,
+  "island_id": 2,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_T = params[1] # Temperature softening coefficient (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y = params[3] # Yield strength at reference temperature (MPa)\n    K = params[4]       # Strength coefficient for plastic region (MPa)\n    n = params[5]       # Strain hardening exponent\n    \n    # Temperature-dependent properties using exponential decay\n    temp_factor = np.exp(-alpha_T * (temp - T_ref))\n    E = E0 * temp_factor\n    sigma_y_T = sigma_y * temp_factor\n    \n    # Calculate yield strain\n    epsilon_y = sigma_y_T / E\n    \n    # Use smooth transition with hyperbolic tangent\n    # This provides continuous derivatives for optimization\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (with offset for continuity)\n    plastic_stress = sigma_y_T + K * np.maximum(strain - epsilon_y, 0)**n\n    \n    # Smooth transition using tanh function\n    # Width parameter for transition zone\n    transition_width = 0.01 * epsilon_y  # Scale with yield strain",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod considering both elastic and plastic deformation regions, with temperature dependence. Let me analyze the key physical relationships:\n\n1. **Elastic region**: Hooke's law (σ = E·ε) where E is temperature-dependent\n2. **Plastic region**: Power law hardening (σ = σ_y + K·ε_p^n) \n3. **Temperature effects**: Both E and σ_y decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nThe previous versions have some issues:\n- `equation_v0` has a very narrow transition width that might cause numerical issues\n- `equation_v1` uses a hard switch (np.where) that creates discontinuity\n- Both use linear temperature softening which may not be physical\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_T = params[1] # Temperature softening coefficient (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y = params[3] # Yield strength at reference temperature (MPa)\n    K = params[4]       # Strength coefficient for plastic region (MPa)\n    n = params[5]       # Strain hardening exponent\n    \n    # Temperature-dependent properties using exponential decay\n    temp_factor = np.exp(-alpha_T * (temp - T_ref))\n    E = E0 * temp_factor\n    sigma_y_T = sigma_y * temp_factor\n    \n    # Calculate yield strain\n    epsilon_y = sigma_y_T / E\n    \n    # Use smooth transition with hyperbolic tangent\n    # This provides continuous derivatives for optimization\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (with offset for continuity)\n    plastic_stress = sigma_y_T + K * np.maximum(strain - epsilon_y, 0)**n\n    \n    # Smooth transition using tanh function\n    # Width parameter for transition zone\n    transition_width = 0.01 * epsilon_y  # Scale with yield strain\n    \n    # Sigmoid-like transition\n    transition = 0.5 * (1 + np.tanh((strain - epsilon_y)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.837700997013599,
+  "evaluate_time_seconds": 0.10706830024719238,
+  "usage": {
+    "prompt_tokens": 934,
+    "completion_tokens": 512,
+    "total_tokens": 1446,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 38
+  }
+}

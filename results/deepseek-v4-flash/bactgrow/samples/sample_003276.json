@@ -1,0 +1,22 @@
+{
+  "sample_order": 3276,
+  "round": 819,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for bacterial growth rate based on:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Cardinal temperature model (more realistic than Gaussian)\n    - pH inhibition model\n    \n    Physical relationships:\n    - Growth increases with substrate but saturates (Monod)\n    - Growth decreases as population approaches carrying capacity (logistic)\n    - Growth follows cardinal temperature model with min, opt, max\n    - Growth follows pH optimum curve\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    # params[0] = maximum specific growth rate\n    # params[1] = half-saturation constant for substrate\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic growth term (with density dependence)\n    # params[2] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[2])",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on:\n- Population density (b) - affects growth through logistic dynamics\n- Substrate concentration (s) - affects growth through Monod kinetics\n- Temperature (temp) - has an optimal range\n- pH level - has an optimal range\n\nThe physical relationships suggest:\n1. **Monod kinetics** for substrate: growth increases with substrate but saturates\n2. **Logistic growth** for density: growth decreases as population approaches carrying capacity\n3. **Gaussian optima** for temperature and pH: growth peaks at optimal values and decreases away from them\n\nLet me analyze the versions:\n\n**equation_v0**: \n- Uses Monod for substrate\n- Logistic term (1 - b/K) but missing the b multiplier (should be b*(1-b/K) for proper logistic)\n- Gaussian for temp and pH\n- Missing baseline growth rate\n\n**equation_v1**:\n- Better logistic term with b*(1-b/K)\n- Adds baseline growth rate\n- But might underestimate growth at low densities\n\n**equation_v2** (improved version):\nLet me create a more physically accurate model:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for bacterial growth rate based on:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Cardinal temperature model (more realistic than Gaussian)\n    - pH inhibition model\n    \n    Physical relationships:\n    - Growth increases with substrate but saturates (Monod)\n    - Growth decreases as population approaches carrying capacity (logistic)\n    - Growth follows cardinal temperature model with min, opt, max\n    - Growth follows pH optimum curve\n    \"\"\"\n    \n    # Monod kinetics for substrate\n    # params[0] = maximum specific growth rate\n    # params[1] = half-saturation constant for substrate\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic growth term (with density dependence)\n    # params[2] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal temperature model (more realistic than Gaussian)\n    # params[3] = T_min, params[4] = T_opt, params[5] = T",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.570220859721303,
+  "evaluate_time_seconds": 0.07107949256896973,
+  "usage": {
+    "prompt_tokens": 876,
+    "completion_tokens": 512,
+    "total_tokens": 1388,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 364
+  }
+}

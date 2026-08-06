@@ -1,0 +1,22 @@
+{
+  "sample_order": 2709,
+  "round": 678,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition with yield point\n    - Power law strain hardening in plastic region\n    - Smooth transition between regions\n    \n    Physical relationships:\n    - E(T) = E₀(1 - α·T) for temperature-dependent modulus\n    - σ_y(T) = σ_y₀(1 - β·T) for temperature-dependent yield stress\n    - σ = E·ε for ε < ε_y (elastic)\n    - σ = σ_y + K·(ε - ε_y)^n for ε ≥ ε_y (plastic)\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # params[0]: reference elastic modulus at 0°C (E₀)\n    # params[1]: temperature coefficient for modulus (α)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 1e-6)  # Prevent division by zero\n    \n    # Temperature-dependent yield stress (linear decrease with temperature)\n    # params[2]: yield stress at 0°C (σ_y₀)\n    # params[3]: temperature coefficient for yield stress (β)\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 1e-6)  # Prevent negative yield stress\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Plastic strain (only positive when strain exceeds yield strain)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic deformation regions, with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Hooke's law - stress = E × strain, where E is temperature-dependent (decreases with temperature)\n2. **Plastic region**: The material yields and then strain-hardens, typically following a power law\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n\nLet me create an improved version that better captures the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition with yield point\n    - Power law strain hardening in plastic region\n    - Smooth transition between regions\n    \n    Physical relationships:\n    - E(T) = E₀(1 - α·T) for temperature-dependent modulus\n    - σ_y(T) = σ_y₀(1 - β·T) for temperature-dependent yield stress\n    - σ = E·ε for ε < ε_y (elastic)\n    - σ = σ_y + K·(ε - ε_y)^n for ε ≥ ε_y (plastic)\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # params[0]: reference elastic modulus at 0°C (E₀)\n    # params[1]: temperature coefficient for modulus (α)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 1e-6)  # Prevent division by zero\n    \n    # Temperature-dependent yield stress (linear decrease with temperature)\n    # params[2]: yield stress at 0°C (σ_y₀)\n    # params[3]: temperature coefficient for yield stress (β)\n    sigma_y = params[2] * (1 - params[3] * np.maximum(temp, 0))\n    sigma_y = np.maximum(sigma_y, 1e-6)  # Prevent negative yield stress\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Plastic strain (only positive when strain exceeds yield strain)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.779133641161025,
+  "evaluate_time_seconds": 0.06959700584411621,
+  "usage": {
+    "prompt_tokens": 932,
+    "completion_tokens": 512,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 36
+  }
+}

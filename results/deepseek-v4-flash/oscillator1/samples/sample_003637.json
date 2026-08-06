@@ -1,0 +1,22 @@
+{
+  "sample_order": 3637,
+  "round": 910,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Models a damped Duffing oscillator with driving force:\n    a = -ω₀²x - 2γv - αx³ + F₀ + F₁·sin(ωt)\n    \n    where:\n    - params[0] = ω₀² (linear stiffness)\n    - params[1] = 2γ (linear damping coefficient)  \n    - params[2] = α (cubic nonlinearity coefficient)\n    - params[3] = F₀ (constant driving force)\n    - params[4] = F₁ (amplitude of sinusoidal driving force)\n    - params[5] = ω (frequency of driving force)\n    \n    Note: Since we don't have time as input, we approximate the sinusoidal\n    driving force using position and velocity as state variables that \n    capture the oscillator's phase.\n    \"\"\"\n    \n    # Linear restoring force (spring force)\n    spring_force = -params[0] * x\n    \n    # Linear damping (energy dissipation)\n    damping_force = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term - gives nonlinear stiffness)\n    nonlinear_force = -params[2] * x**3\n    \n    # Constant driving force\n    constant_drive = params[3]",
+  "raw_response": "Looking at this problem, I need to model a damped nonlinear oscillator system with driving force. The key physical components are:\n\n1. **Linear restoring force**: -k·x (spring force)\n2. **Damping**: -c·v (velocity-dependent)\n3. **Nonlinear restoring force**: Could include cubic (Duffing) or higher-order terms\n4. **Driving force**: Could be constant or time-varying\n\nThe current implementations have some issues:\n- `equation_v0` is too simple - lacks driving force\n- `equation_v1` has arbitrary terms without clear physical meaning\n- Both use position as a proxy for time in the driving force, which is physically incorrect\n\nA proper model should include:\n- Linear restoring force\n- Linear damping  \n- Cubic nonlinearity (Duffing oscillator)\n- Driving force that could be constant or sinusoidal\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Models a damped Duffing oscillator with driving force:\n    a = -ω₀²x - 2γv - αx³ + F₀ + F₁·sin(ωt)\n    \n    where:\n    - params[0] = ω₀² (linear stiffness)\n    - params[1] = 2γ (linear damping coefficient)  \n    - params[2] = α (cubic nonlinearity coefficient)\n    - params[3] = F₀ (constant driving force)\n    - params[4] = F₁ (amplitude of sinusoidal driving force)\n    - params[5] = ω (frequency of driving force)\n    \n    Note: Since we don't have time as input, we approximate the sinusoidal\n    driving force using position and velocity as state variables that \n    capture the oscillator's phase.\n    \"\"\"\n    \n    # Linear restoring force (spring force)\n    spring_force = -params[0] * x\n    \n    # Linear damping (energy dissipation)\n    damping_force = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term - gives nonlinear stiffness)\n    nonlinear_force = -params[2] * x**3\n    \n    # Constant driving force\n    constant_drive = params[3]\n    \n    # Sinusoidal driving force - approximated using state variables\n    #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.165185498073697,
+  "evaluate_time_seconds": 0.07267141342163086,
+  "usage": {
+    "prompt_tokens": 811,
+    "completion_tokens": 512,
+    "total_tokens": 1323,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 427
+  }
+}

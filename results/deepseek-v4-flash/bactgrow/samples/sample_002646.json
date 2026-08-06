@@ -1,0 +1,22 @@
+{
+  "sample_order": 2646,
+  "round": 662,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better parameter handling and numerical stability.\"\"\"\n    \n    # Unpack parameters with bounds to ensure physical validity\n    mu_max = np.abs(params[0]) + 0.01  # Maximum growth rate (must be positive)\n    Ks = np.abs(params[1]) + 0.001     # Half-saturation constant for substrate\n    T_opt = params[2]                  # Optimal temperature (typically ~37°C for E. coli)\n    sigma_T = np.abs(params[3]) + 0.5  # Temperature sensitivity width\n    pH_opt = params[4]                 # Optimal pH (typically ~7 for E. coli)\n    sigma_pH = np.abs(params[5]) + 0.2 # pH sensitivity width\n    K_b = np.abs(params[6]) + 0.001    # Population density constant\n    \n    # Numerical stability: prevent division by zero\n    eps = 1e-10\n    \n    # 1. Substrate limitation (Monod kinetics)\n    # Growth increases with substrate but saturates at high concentrations\n    substrate_term = s / (Ks + s + eps)\n    \n    # 2. Temperature effect (Gaussian bell curve)\n    # Optimal growth at T_opt, decreasing symmetrically away from optimum\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe physical relationships to consider:\n1. **Substrate**: Monod kinetics - growth increases with substrate but saturates\n2. **Temperature**: Optimal temperature with decrease at extremes (Gaussian/bell curve)\n3. **pH**: Optimal pH with decrease at extremes (Gaussian/bell curve)\n4. **Population density**: Logistic growth - decreases as density increases (carrying capacity)\n\nThe existing `equation_v0` and `equation_v1` already capture these relationships well, but let me improve them:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better parameter handling and numerical stability.\"\"\"\n    \n    # Unpack parameters with bounds to ensure physical validity\n    mu_max = np.abs(params[0]) + 0.01  # Maximum growth rate (must be positive)\n    Ks = np.abs(params[1]) + 0.001     # Half-saturation constant for substrate\n    T_opt = params[2]                  # Optimal temperature (typically ~37°C for E. coli)\n    sigma_T = np.abs(params[3]) + 0.5  # Temperature sensitivity width\n    pH_opt = params[4]                 # Optimal pH (typically ~7 for E. coli)\n    sigma_pH = np.abs(params[5]) + 0.2 # pH sensitivity width\n    K_b = np.abs(params[6]) + 0.001    # Population density constant\n    \n    # Numerical stability: prevent division by zero\n    eps = 1e-10\n    \n    # 1. Substrate limitation (Monod kinetics)\n    # Growth increases with substrate but saturates at high concentrations\n    substrate_term = s / (Ks + s + eps)\n    \n    # 2. Temperature effect (Gaussian bell curve)\n    # Optimal growth at T_opt, decreasing symmetrically away from optimum\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # 3. pH effect (Gaussian bell curve)\n    #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.155257660429925,
+  "evaluate_time_seconds": 0.06628108024597168,
+  "usage": {
+    "prompt_tokens": 1061,
+    "completion_tokens": 512,
+    "total_tokens": 1573,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 549
+  }
+}

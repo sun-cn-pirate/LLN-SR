@@ -1,0 +1,22 @@
+{
+  "sample_order": 3159,
+  "round": 790,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with full physical model.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C) ~37 for E. coli\n    sigma_T = params[3]     # Temperature sensitivity parameter (°C)\n    pH_opt = params[4]      # Optimal pH ~7 for E. coli\n    sigma_pH = params[5]    # pH sensitivity parameter\n    K_b = params[6]         # Carrying capacity constant (cells/mL)\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect using modified Arrhenius equation (Gaussian approximation)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian distribution)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population density effect (logistic inhibition)\n    # As population increases, growth rate decreases\n    density_effect = 1.0 - (b / K_b)\n    density_effect = np.clip(density_effect, 0, None)  # Ensure",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. Coli bacterial growth rate based on four factors: population density, substrate concentration, temperature, and pH level.\n\nThe key physical relationships to consider are:\n\n1. **Substrate limitation**: Monod kinetics (s/(K_s + s)) - growth increases with substrate but saturates\n2. **Temperature effect**: Bacteria have optimal growth temperature (~37°C for E. coli), with decreased growth at both lower and higher temperatures\n3. **pH effect**: Similar Gaussian-like response with optimal pH (~7 for E. coli)\n4. **Population density**: Logistic growth - growth decreases as population approaches carrying capacity\n\nThe most physically accurate model would combine these effects multiplicatively:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with full physical model.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C) ~37 for E. coli\n    sigma_T = params[3]     # Temperature sensitivity parameter (°C)\n    pH_opt = params[4]      # Optimal pH ~7 for E. coli\n    sigma_pH = params[5]    # pH sensitivity parameter\n    K_b = params[6]         # Carrying capacity constant (cells/mL)\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect using modified Arrhenius equation (Gaussian approximation)\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian distribution)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population density effect (logistic inhibition)\n    # As population increases, growth rate decreases\n    density_effect = 1.0 - (b / K_b)\n    density_effect = np.clip(density_effect, 0, None)  # Ensure",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.85671862680465,
+  "evaluate_time_seconds": 0.0722048282623291,
+  "usage": {
+    "prompt_tokens": 950,
+    "completion_tokens": 512,
+    "total_tokens": 1462,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 438
+  }
+}

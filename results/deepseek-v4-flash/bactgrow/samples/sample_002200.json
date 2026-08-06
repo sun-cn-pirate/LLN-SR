@@ -1,0 +1,22 @@
+{
+  "sample_order": 2200,
+  "round": 550,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. Coli bacterial growth rate model with:\n    - Monod kinetics for substrate\n    - Cardinal temperature model with optimum\n    - Cardinal pH model with optimum\n    - Logistic density dependence\n    \"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hr)\n    Ks = params[1]          # Half-saturation constant for substrate (g/L)\n    T_min = params[2]       # Minimum temperature (°C)\n    T_opt = params[3]       # Optimal temperature (°C)\n    T_max = params[4]       # Maximum temperature (°C)\n    pH_min = params[5]      # Minimum pH\n    pH_opt = params[6]      # Optimal pH\n    pH_max = params[7]      # Maximum pH\n    K_b = params[8]         # Carrying capacity parameter\n    \n    # Substrate limitation (Monod kinetics)\n    # Growth increases with substrate but saturates\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model\n    # Ensures growth is zero below T_min and above T_max\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at this problem about E. Coli bacterial growth rate, I need to consider the biological relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal temperature with decline on both sides (Gaussian-like)\n3. **pH level**: Similar to temperature - has an optimal pH with decline on both sides\n4. **Population density (b)**: Logistic growth - growth rate decreases as population approaches carrying capacity\n\nThe equation should combine these multiplicative factors since they independently limit growth. Let me create a comprehensive model:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. Coli bacterial growth rate model with:\n    - Monod kinetics for substrate\n    - Cardinal temperature model with optimum\n    - Cardinal pH model with optimum\n    - Logistic density dependence\n    \"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hr)\n    Ks = params[1]          # Half-saturation constant for substrate (g/L)\n    T_min = params[2]       # Minimum temperature (°C)\n    T_opt = params[3]       # Optimal temperature (°C)\n    T_max = params[4]       # Maximum temperature (°C)\n    pH_min = params[5]      # Minimum pH\n    pH_opt = params[6]      # Optimal pH\n    pH_max = params[7]      # Maximum pH\n    K_b = params[8]         # Carrying capacity parameter\n    \n    # Substrate limitation (Monod kinetics)\n    # Growth increases with substrate but saturates\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model\n    # Ensures growth is zero below T_min and above T_max\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    temp_term[valid_temp] = (\n        ((temp[valid_temp] - T_max) * (temp[valid_temp] - T_min)**2) /\n        ((T_opt - T_min) * ((T_opt - T_min) * (temp[valid_temp] - T_opt) - \n         (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.9618127518333495,
+  "evaluate_time_seconds": 0.06711316108703613,
+  "usage": {
+    "prompt_tokens": 985,
+    "completion_tokens": 512,
+    "total_tokens": 1497,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 729
+  }
+}

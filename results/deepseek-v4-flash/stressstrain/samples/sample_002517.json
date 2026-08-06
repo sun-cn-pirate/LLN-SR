@@ -1,0 +1,22 @@
+{
+  "sample_order": 2517,
+  "round": 630,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]       # Ramberg-Osgood hardening exponent\n    beta = params[5]    # Temperature softening coefficient for yield strength (1/K)\n    \n    # Temperature-dependent properties\n    E = E0 * np.exp(-alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Ramberg-Osgood relationship (standard form)\n    # epsilon = sigma/E + 0.002*(sigma/sigma_y)^n\n    # Solving for sigma gives us:\n    # For small strains: sigma ≈ E*epsilon (elastic)\n    # For large strains: sigma ≈ sigma_y * (epsilon/0.002)^(1/n) (plastic)\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e-10)\n    \n    # Calculate stress using Ramberg-Osgood\n    # The relationship is: strain = stress/E + alpha*(stress/sigma_y)^n\n    # where alpha is typically 0.002 (offset strain)\n    \n    alpha_ro = 0.002  # Ramberg-Osgood offset",
+  "raw_response": "Looking at this problem, I need to understand the physical relationships for stress in an aluminum rod under varying strain and temperature. The key physics involved are:\n\n1. **Elastic region**: Linear relationship between stress and strain (Hooke's Law)\n2. **Plastic region**: Non-linear relationship with yield point and hardening\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with increasing temperature\n4. **Smooth transition**: Between elastic and plastic regions\n\nThe Ramberg-Osgood relationship is ideal here as it naturally captures both regions. Let me refine the approach:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]       # Ramberg-Osgood hardening exponent\n    beta = params[5]    # Temperature softening coefficient for yield strength (1/K)\n    \n    # Temperature-dependent properties\n    E = E0 * np.exp(-alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Ramberg-Osgood relationship (standard form)\n    # epsilon = sigma/E + 0.002*(sigma/sigma_y)^n\n    # Solving for sigma gives us:\n    # For small strains: sigma ≈ E*epsilon (elastic)\n    # For large strains: sigma ≈ sigma_y * (epsilon/0.002)^(1/n) (plastic)\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e-10)\n    \n    # Calculate stress using Ramberg-Osgood\n    # The relationship is: strain = stress/E + alpha*(stress/sigma_y)^n\n    # where alpha is typically 0.002 (offset strain)\n    \n    alpha_ro = 0.002  # Ramberg-Osgood offset\n    \n    # Solve for stress iteratively or use approximation\n    # For better",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.83330236794427,
+  "evaluate_time_seconds": 0.06822562217712402,
+  "usage": {
+    "prompt_tokens": 974,
+    "completion_tokens": 512,
+    "total_tokens": 1486,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 846
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 3757,
+  "round": 940,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with physically meaningful terms and proper normalization\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Logistic growth term (params[0]: max growth rate, params[1]: carrying capacity)\n    # Ensure carrying capacity is positive and b doesn't exceed it\n    carrying_capacity = np.abs(params[1]) + 1e-6\n    b_normalized = np.minimum(b/carrying_capacity, 1.0)\n    logistic_term = params[0] * b_normalized * (1 - b_normalized)\n    \n    # Monod kinetics for substrate limitation (params[2]: half-saturation constant)\n    # This gives 0 when s=0 and approaches 1 as s→∞\n    half_saturation = np.abs(params[2]) + 1e-6\n    monod_term = s / (s + half_saturation)\n    \n    # Temperature effect - optimal at params[3] with spread params[4]\n    # Using Gaussian-like profile, common in microbial growth models\n    temp_spread = np.abs(params[4]) + 1e-6\n    temp_term = np.exp(-((temp - params[3])**2) / (2 * temp_spread**2))\n    \n    # pH effect - optimal at params[5] with spread params[6]\n    # Similar Gaussian profile for pH\n    ph_spread = np.abs(params[6]) + 1e-6",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on population density, substrate concentration, temperature, and pH. This is a classic microbial growth model that combines several well-known biological relationships:\n\n1. **Population density effect**: Logistic growth (Verhulst model) - growth slows as population approaches carrying capacity\n2. **Substrate effect**: Monod kinetics - growth is limited by substrate availability\n3. **Temperature effect**: Cardinal temperature model - optimal growth temperature with decline on either side\n4. **pH effect**: Similar bell-shaped curve with optimal pH\n\nThe most physically meaningful representation would combine these multiplicatively since they represent independent limiting factors:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with physically meaningful terms and proper normalization\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Logistic growth term (params[0]: max growth rate, params[1]: carrying capacity)\n    # Ensure carrying capacity is positive and b doesn't exceed it\n    carrying_capacity = np.abs(params[1]) + 1e-6\n    b_normalized = np.minimum(b/carrying_capacity, 1.0)\n    logistic_term = params[0] * b_normalized * (1 - b_normalized)\n    \n    # Monod kinetics for substrate limitation (params[2]: half-saturation constant)\n    # This gives 0 when s=0 and approaches 1 as s→∞\n    half_saturation = np.abs(params[2]) + 1e-6\n    monod_term = s / (s + half_saturation)\n    \n    # Temperature effect - optimal at params[3] with spread params[4]\n    # Using Gaussian-like profile, common in microbial growth models\n    temp_spread = np.abs(params[4]) + 1e-6\n    temp_term = np.exp(-((temp - params[3])**2) / (2 * temp_spread**2))\n    \n    # pH effect - optimal at params[5] with spread params[6]\n    # Similar Gaussian profile for pH\n    ph_spread = np.abs(params[6]) + 1e-6\n    ph_term = np.exp(-((pH - params[",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.00987909687683,
+  "evaluate_time_seconds": 0.12422323226928711,
+  "usage": {
+    "prompt_tokens": 897,
+    "completion_tokens": 512,
+    "total_tokens": 1409,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 897
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 2933,
+  "round": 734,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Complete bacterial growth model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric response)\n    - pH inhibition model\n    - Logistic density-dependent growth inhibition\n    - Cross-terms for interacting environmental factors\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    # Substrate limitation - classic Monod equation\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Asymmetric temperature response using cardinal temperatures\n    # params[2]=Tmin, params[3]=Topt, params[4]=Tmax\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Handle temperature outside valid range\n    temp_valid = np.clip(temp, Tmin + 0.1, Tmax - 0.1)\n    \n    # Asymmetric bell-shaped curve (Ratkowsky type model)\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    \n    # Use Ratkowsky-like model for temperature effect\n    temp_effect[mask] = np.exp(-((temp_valid[mask] - Topt)**2) / \n                               (2 * ((Tmax - Tmin) * 0.35)**2)) * \\\n                       np.sin(np.pi * (temp_valid[mask] - Tmin) / (Tmax - Tmin))\n    temp_effect = np.clip(temp_effect, 0, None)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate as a function of population density, substrate concentration, temperature, and pH level. \n\nThe key biological relationships are:\n1. **Substrate concentration**: Follows Monod kinetics (saturating function)\n2. **Temperature**: Has an optimal range (Gaussian/parabolic response)\n3. **pH**: Also has an optimal range (Gaussian/parabolic response)\n4. **Population density**: Shows logistic/density-dependent limitation\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Complete bacterial growth model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric response)\n    - pH inhibition model\n    - Logistic density-dependent growth inhibition\n    - Cross-terms for interacting environmental factors\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    # Substrate limitation - classic Monod equation\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Asymmetric temperature response using cardinal temperatures\n    # params[2]=Tmin, params[3]=Topt, params[4]=Tmax\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Handle temperature outside valid range\n    temp_valid = np.clip(temp, Tmin + 0.1, Tmax - 0.1)\n    \n    # Asymmetric bell-shaped curve (Ratkowsky type model)\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    \n    # Use Ratkowsky-like model for temperature effect\n    temp_effect[mask] = np.exp(-((temp_valid[mask] - Topt)**2) / \n                               (2 * ((Tmax - Tmin) * 0.35)**2)) * \\\n                       np.sin(np.pi * (temp_valid[mask] - Tmin) / (Tmax - Tmin))\n    temp_effect = np.clip(temp_effect, 0, None)\n    \n    # pH effect using cardinal pH values\n    #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.48701181076467,
+  "evaluate_time_seconds": 0.06762981414794922,
+  "usage": {
+    "prompt_tokens": 954,
+    "completion_tokens": 512,
+    "total_tokens": 1466,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 442
+  }
+}

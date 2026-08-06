@@ -1,0 +1,22 @@
+{
+  "sample_order": 3113,
+  "round": 779,
+  "island_id": 1,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n\n    Models a damped nonlinear oscillator with:\n    - Linear restoring force (spring-like)\n    - Cubic nonlinearity (Duffing term)\n    - Linear damping (friction)\n    - Nonlinear damping (velocity-dependent friction)\n    - Constant driving force\n    - Optional periodic driving component\n    \"\"\"\n    # Linear restoring force (Hooke's law): F = -kx\n    a = params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): F = -αx³\n    a += params[1] * x**3\n    \n    # Linear damping (viscous damping): F = -γv\n    a += params[2] * v\n    \n    # Nonlinear damping (quadratic drag): F = -βv|v|\n    a += params[3] * v * np.abs(v)\n    \n    # Constant driving force\n    a += params[4]\n    \n    # Optional periodic driving force (if params[5] is non-zero)\n    # This represents external sinusoidal forcing\n    if params[5] != 0:\n        # Need time information, but we don't have it directly\n        # We can approximate using position and velocity relationship\n        a += params[5] * np.cos(params[6] * x)  # Approximate periodic forcing\n    \n    return a",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The key physical elements are:\n\n1. **Damping**: velocity-dependent term (typically linear: -γv)\n2. **Nonlinearity**: nonlinear position terms (like cubic: -αx³ for Duffing oscillator)\n3. **Driving force**: external force, often periodic but could be constant\n\nLet me analyze the existing versions:\n\n**equation_v0** is too simple - only includes linear terms and constant driving force.\n\n**equation_v1** includes many nonlinear terms but might be over-complicated with quintic terms and cross-couplings.\n\nLet me create a more physically motivated version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n\n    Models a damped nonlinear oscillator with:\n    - Linear restoring force (spring-like)\n    - Cubic nonlinearity (Duffing term)\n    - Linear damping (friction)\n    - Nonlinear damping (velocity-dependent friction)\n    - Constant driving force\n    - Optional periodic driving component\n    \"\"\"\n    # Linear restoring force (Hooke's law): F = -kx\n    a = params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): F = -αx³\n    a += params[1] * x**3\n    \n    # Linear damping (viscous damping): F = -γv\n    a += params[2] * v\n    \n    # Nonlinear damping (quadratic drag): F = -βv|v|\n    a += params[3] * v * np.abs(v)\n    \n    # Constant driving force\n    a += params[4]\n    \n    # Optional periodic driving force (if params[5] is non-zero)\n    # This represents external sinusoidal forcing\n    if params[5] != 0:\n        # Need time information, but we don't have it directly\n        # We can approximate using position and velocity relationship\n        a += params[5] * np.cos(params[6] * x)  # Approximate periodic forcing\n    \n    return a\n```\n\nWait, but we don't have time as an input. Let me reconsider. The inputs are only position (x) and velocity (v). The driving force might need to be expressed in terms of these variables.\n\nActually, for a damp",
+  "score": -0.00040028636498294867,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.666111983824521,
+  "evaluate_time_seconds": 0.31070494651794434,
+  "usage": {
+    "prompt_tokens": 680,
+    "completion_tokens": 512,
+    "total_tokens": 1192,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 680
+  }
+}

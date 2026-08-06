@@ -1,0 +1,22 @@
+{
+  "sample_order": 3145,
+  "round": 787,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines Monod kinetics, temperature effects (cardinal model), \n    pH effects (Gaussian), and logistic population density inhibition.\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hr)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_min = params[2]       # Minimum temperature for growth (°C)\n    T_opt = params[3]       # Optimal temperature (°C) \n    T_max = params[4]       # Maximum temperature for growth (°C)\n    pH_opt = params[5]      # Optimal pH\n    pH_sigma = params[6]    # pH sensitivity width\n    K_b = params[7]         # Population density constant for inhibition\n    \n    # Monod term for substrate limitation\n    # When s << K_s, growth is limited; when s >> K_s, growth is saturated\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky type)\n    # This gives asymmetry around optimal temperature\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_effect[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - affects growth through crowding/quorum sensing\n- Substrate concentration (s) - Monod kinetics for nutrient limitation\n- Temperature (temp) - optimal temperature for E. coli (~37°C)\n- pH level - optimal pH for E. coli (~7.0)\n\nThe most physically accurate model would combine:\n1. **Monod kinetics** for substrate limitation: `s/(K_s + s)`\n2. **Temperature effect** - Cardinal temperature model with minimum, optimum, and maximum\n3. **pH effect** - typically follows a bell-shaped curve around optimal pH\n4. **Population density** - logistic inhibition at high density\n\nHere's my improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines Monod kinetics, temperature effects (cardinal model), \n    pH effects (Gaussian), and logistic population density inhibition.\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hr)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_min = params[2]       # Minimum temperature for growth (°C)\n    T_opt = params[3]       # Optimal temperature (°C) \n    T_max = params[4]       # Maximum temperature for growth (°C)\n    pH_opt = params[5]      # Optimal pH\n    pH_sigma = params[6]    # pH sensitivity width\n    K_b = params[7]         # Population density constant for inhibition\n    \n    # Monod term for substrate limitation\n    # When s << K_s, growth is limited; when s >> K_s, growth is saturated\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky type)\n    # This gives asymmetry around optimal temperature\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_effect[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.535760883241892,
+  "evaluate_time_seconds": 0.0727841854095459,
+  "usage": {
+    "prompt_tokens": 937,
+    "completion_tokens": 512,
+    "total_tokens": 1449,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 41
+  }
+}

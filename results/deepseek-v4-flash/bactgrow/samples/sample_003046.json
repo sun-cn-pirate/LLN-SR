@@ -1,0 +1,22 @@
+{
+  "sample_order": 3046,
+  "round": 762,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for E. Coli bacterial growth rate\n    \n    Growth rate = μ_max * b * (s/(Ks + s)) * exp(-((T-T_opt)²)/(2σ_T²)) * exp(-((pH-pH_opt)²)/(2σ_pH²))\n    \n    Parameters:\n    params[0] = Ks (half-saturation constant for substrate, typically 0.01-0.1)\n    params[1] = T_opt (optimal temperature, ~37°C for E. coli)\n    params[2] = σ_T (temperature sensitivity, ~3-5°C)\n    params[3] = pH_opt (optimal pH, ~7 for E. coli)\n    params[4] = σ_pH (pH sensitivity, ~0.5-1)\n    params[5] = μ_max (maximum specific growth rate, ~0.5-1.5 hr⁻¹)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Prevents division by zero and handles negative substrate\n    s_safe = np.maximum(s, 0)\n    monod_term = s_safe / (np.maximum(params[0], 1e-10) + s_safe)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - growth is typically proportional to existing biomass\n- Substrate concentration (s) - follows Monod kinetics (saturating)\n- Temperature (temp) - has optimal range (bell-shaped curve)\n- pH (pH) - also has optimal range (bell-shaped curve)\n\nThe physical model should capture:\n1. **Substrate limitation**: Monod equation (s/(Ks + s)) - growth limited by substrate availability\n2. **Temperature optimum**: Gaussian/bell curve around optimal temperature (~37°C for E. coli)\n3. **pH optimum**: Gaussian/bell curve around optimal pH (~7 for E. coli)\n4. **Biomass proportionality**: Growth rate ∝ current population\n\nHere's my implementation:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for E. Coli bacterial growth rate\n    \n    Growth rate = μ_max * b * (s/(Ks + s)) * exp(-((T-T_opt)²)/(2σ_T²)) * exp(-((pH-pH_opt)²)/(2σ_pH²))\n    \n    Parameters:\n    params[0] = Ks (half-saturation constant for substrate, typically 0.01-0.1)\n    params[1] = T_opt (optimal temperature, ~37°C for E. coli)\n    params[2] = σ_T (temperature sensitivity, ~3-5°C)\n    params[3] = pH_opt (optimal pH, ~7 for E. coli)\n    params[4] = σ_pH (pH sensitivity, ~0.5-1)\n    params[5] = μ_max (maximum specific growth rate, ~0.5-1.5 hr⁻¹)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Prevents division by zero and handles negative substrate\n    s_safe = np.maximum(s, 0)\n    monod_term = s_safe / (np.maximum(params[0], 1e-10) + s_safe)\n    \n    # Temperature effect - Gaussian bell curve centered at optimal temp\n    # Prevents zero/negative variance\n    sigma_T = np.maximum(params[2], ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.4481741026975214,
+  "evaluate_time_seconds": 0.07268643379211426,
+  "usage": {
+    "prompt_tokens": 803,
+    "completion_tokens": 512,
+    "total_tokens": 1315,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 803
+  }
+}

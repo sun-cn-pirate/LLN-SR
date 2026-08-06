@@ -1,0 +1,22 @@
+{
+  "sample_order": 2346,
+  "round": 587,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better biological accuracy.\"\"\"\n    \n    # Unpack parameters with clearer meanings\n    mu_max = params[0]      # Maximum specific growth rate [h^-1]\n    K_s = params[1]         # Half-saturation constant for substrate [g/L]\n    T_min = params[2]       # Minimum temperature for growth [°C]\n    T_opt = params[3]       # Optimal temperature [°C]\n    T_max = params[4]       # Maximum temperature for growth [°C]\n    pH_min = params[5]      # Minimum pH for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_max = params[7]      # Maximum pH for growth\n    K_capacity = params[8]  # Carrying capacity [cells/mL]\n    \n    # 1. Logistic growth term (population density effect)\n    # Prevents unlimited growth as population approaches carrying capacity\n    logistic_term = np.maximum(1.0 - b / K_capacity, 0.0)\n    \n    # 2. Monod kinetics for substrate limitation\n    # Standard Monod equation: μ = μmax * S/(Ks + S)\n    monod_term = s / (K_s + s)\n    \n    # 3. Cardinal temperature model (Rosso et al., 1993)\n    # More accurate than Gaussian for biological systems\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at this problem, I need to design a mathematical function that captures the key factors affecting E. Coli bacterial growth rate. The main biological factors are:\n\n1. **Population density** - Logistic growth (density-dependent limitation)\n2. **Substrate concentration** - Monod kinetics (nutrient limitation)\n3. **Temperature** - Optimal temperature range\n4. **pH level** - Optimal pH range\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better biological accuracy.\"\"\"\n    \n    # Unpack parameters with clearer meanings\n    mu_max = params[0]      # Maximum specific growth rate [h^-1]\n    K_s = params[1]         # Half-saturation constant for substrate [g/L]\n    T_min = params[2]       # Minimum temperature for growth [°C]\n    T_opt = params[3]       # Optimal temperature [°C]\n    T_max = params[4]       # Maximum temperature for growth [°C]\n    pH_min = params[5]      # Minimum pH for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_max = params[7]      # Maximum pH for growth\n    K_capacity = params[8]  # Carrying capacity [cells/mL]\n    \n    # 1. Logistic growth term (population density effect)\n    # Prevents unlimited growth as population approaches carrying capacity\n    logistic_term = np.maximum(1.0 - b / K_capacity, 0.0)\n    \n    # 2. Monod kinetics for substrate limitation\n    # Standard Monod equation: μ = μmax * S/(Ks + S)\n    monod_term = s / (K_s + s)\n    \n    # 3. Cardinal temperature model (Rosso et al., 1993)\n    # More accurate than Gaussian for biological systems\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    # Calculate temperature factor using cardinal model\n    if np.any(valid_temp):\n        # Use the Ratkowsky square root model for better fit\n        temp_ratio = (temp[valid_temp] - T_max) * (temp",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.310784556902945,
+  "evaluate_time_seconds": 0.06865310668945312,
+  "usage": {
+    "prompt_tokens": 1098,
+    "completion_tokens": 512,
+    "total_tokens": 1610,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1098
+  }
+}

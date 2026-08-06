@@ -1,0 +1,22 @@
+{
+  "sample_order": 2710,
+  "round": 678,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical structure:\n    - Linear restoring force (spring force): -ω₀²x\n    - Linear damping: -2ζω₀v  \n    - Cubic nonlinearity (Duffing term): -αx³\n    - Nonlinear damping: -β|v|v\n    - External driving force: F₀ (constant)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω₀², 2ζω₀, α, β, F₀]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant k = ω₀²)\n    a = -params[0] * x\n    \n    # Linear damping (damping coefficient c = 2ζω₀)\n    a += -params[1] * v\n    \n    # Cubic nonlinearity in position (Duffing oscillator)\n    a += -params[2] * x**3\n    \n    # Nonlinear damping (quadratic in velocity)\n    a += -params[3] * v * np.abs(v)\n    \n    # Constant driving force\n    a += params[4]\n    \n    return a",
+  "raw_response": "Looking at this damped nonlinear oscillator problem, I need to think about the physical relationships:\n\n1. **Linear restoring force**: -kx (Hooke's law)\n2. **Linear damping**: -cv (viscous damping)\n3. **Nonlinear restoring force**: -αx³ (Duffing oscillator)\n4. **Nonlinear damping**: -βv³ (velocity-dependent damping)\n5. **Driving force**: Could be constant or time-varying\n\nThe current implementations have issues:\n- `equation_v0` has too many terms and includes non-physical couplings\n- `equation_v1` has incorrect signs for physical systems (should be negative for restoring forces and damping)\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical structure:\n    - Linear restoring force (spring force): -ω₀²x\n    - Linear damping: -2ζω₀v  \n    - Cubic nonlinearity (Duffing term): -αx³\n    - Nonlinear damping: -β|v|v\n    - External driving force: F₀ (constant)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω₀², 2ζω₀, α, β, F₀]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant k = ω₀²)\n    a = -params[0] * x\n    \n    # Linear damping (damping coefficient c = 2ζω₀)\n    a += -params[1] * v\n    \n    # Cubic nonlinearity in position (Duffing oscillator)\n    a += -params[2] * x**3\n    \n    # Nonlinear damping (quadratic in velocity)\n    a += -params[3] * v * np.abs(v)\n    \n    # Constant driving force\n    a += params[4]\n    \n    return a\n```\n\nThis equation represents the standard form of a damped Duffing oscillator with nonlinear damping and constant forcing:\n\n$$\\ddot{x} = -\\omega_0^2 x - 2\\zeta\\omega_0 \\dot{x} - \\alpha x^3 - \\beta|\\dot{x}|\\dot{x} + F_0$$\n\nKey physical features:\n- **Negative signs** for",
+  "score": -0.00040056061066611636,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.254277370870113,
+  "evaluate_time_seconds": 0.2073650360107422,
+  "usage": {
+    "prompt_tokens": 682,
+    "completion_tokens": 512,
+    "total_tokens": 1194,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 682
+  }
+}

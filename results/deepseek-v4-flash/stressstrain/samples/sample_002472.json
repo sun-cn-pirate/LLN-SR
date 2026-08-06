@@ -1,0 +1,22 @@
+{
+  "sample_order": 2472,
+  "round": 618,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more accurate temperature dependence.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * T) where alpha is thermal softening coefficient\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress (linear decrease)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Temperature-dependent hardening coefficient (exponential decay)\n    K = params[4] * np.exp(-params[5] * temp)\n    \n    # Hardening exponent (slightly temperature-dependent)\n    n = params[6] * (1 + params[7] * temp)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = np.maximum(sigma_y / E, 1e-6)  # Avoid division by zero\n    \n    # Smooth transition between elastic and plastic regions\n    # Using sigmoid with temperature-dependent sharpness\n    transition_sharpness = params[8] * (1 + params[9] * temp)\n    transition = 1 / (1 + np.exp(-transition_sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress (Hooke's law)\n    sigma_elastic = E * strain\n    \n    # Plastic stress (power law hardening from yield point)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    sigma_plastic = sigma_y + K * np.power(plastic_strain, n)",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that exhibits both elastic and plastic behavior, with temperature dependence.\n\nThe key physical relationships are:\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where E (Young's modulus) decreases with temperature\n2. **Plastic region**: Stress follows power-law hardening (σ = σ_y + K·ε^n), where σ_y (yield stress) and K (hardening coefficient) also decrease with temperature\n3. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me improve the equation to better capture these physical phenomena:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more accurate temperature dependence.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * T) where alpha is thermal softening coefficient\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress (linear decrease)\n    sigma_y = params[2] * (1 - params[3] * temp)\n    \n    # Temperature-dependent hardening coefficient (exponential decay)\n    K = params[4] * np.exp(-params[5] * temp)\n    \n    # Hardening exponent (slightly temperature-dependent)\n    n = params[6] * (1 + params[7] * temp)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = np.maximum(sigma_y / E, 1e-6)  # Avoid division by zero\n    \n    # Smooth transition between elastic and plastic regions\n    # Using sigmoid with temperature-dependent sharpness\n    transition_sharpness = params[8] * (1 + params[9] * temp)\n    transition = 1 / (1 + np.exp(-transition_sharpness * (strain - epsilon_y)))\n    \n    # Elastic stress (Hooke's law)\n    sigma_elastic = E * strain\n    \n    # Plastic stress (power law hardening from yield point)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    sigma_plastic = sigma_y + K * np.power(plastic_strain, n)\n    \n    # Combine using smooth transition\n    stress = sigma_elastic * (1",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.437658120878041,
+  "evaluate_time_seconds": 0.06667399406433105,
+  "usage": {
+    "prompt_tokens": 617,
+    "completion_tokens": 512,
+    "total_tokens": 1129,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 105
+  }
+}

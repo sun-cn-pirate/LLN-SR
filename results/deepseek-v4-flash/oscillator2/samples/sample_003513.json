@@ -1,0 +1,22 @@
+{
+  "sample_order": 3513,
+  "round": 879,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with physically correct signs and comprehensive nonlinear terms.\"\"\"\n    # params: [stiffness_k, damping_c, cubic_stiffness, driving_amplitude, \n    #          driving_frequency, phase_shift, quadratic_damping, \n    #          velocity_coupling, position_coupling, offset]\n    return (-params[0] * x +                    # Linear restoring force\n            -params[1] * v +                    # Linear damping\n            -params[2] * x**3 +                 # Cubic nonlinearity\n            params[3] * np.cos(params[4] * t + params[5]) +  # Driving force\n            -params[6] * v * np.abs(v) +        # Quadratic damping\n            params[7] * np.sin(params[4] * t + params[5]) * x +  # Parametric driving\n            params[8] * x * v +                 # Nonlinear coupling\n            params[9])                          # Constant offset",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for acceleration in a damped nonlinear oscillator system with driving force. \n\nThe physical system should have:\n- A restoring force (typically linear + nonlinear terms)\n- Damping (typically linear and possibly nonlinear)\n- A driving force (typically periodic, like sinusoidal)\n\nLet me analyze the provided versions and think about what makes physical sense:\n\n**equation_v0** has physically correct signs:\n- Negative linear stiffness (-k*x) - restoring force\n- Negative linear damping (-c*v) - energy dissipation\n- Cubic nonlinearity (-alpha*x³) - nonlinear restoring\n- Driving force (A*cos(ωt + φ))\n- Quadratic damping (-β*v*|v|) - nonlinear damping\n- Quadratic term (γ*x²) - asymmetric potential\n\n**equation_v1** has incorrect signs for stiffness and damping (positive coefficients would lead to instability/unphysical behavior), though it adds more coupling terms.\n\n**equation_v2** doesn't exist yet.\n\nThe most physically meaningful structure should:\n1. Have negative coefficients for restoring forces (they oppose displacement)\n2. Have negative coefficients for damping (they oppose motion)\n3. Include periodic driving\n4. Include nonlinear terms that capture real system behavior\n\nLet me create an improved version that combines the best aspects:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with physically correct signs and comprehensive nonlinear terms.\"\"\"\n    # params: [stiffness_k, damping_c, cubic_stiffness, driving_amplitude, \n    #          driving_frequency, phase_shift, quadratic_damping, \n    #          velocity_coupling, position_coupling, offset]\n    return (-params[0] * x +                    # Linear restoring force\n            -params[1] * v +                    # Linear damping\n            -params[2] * x**3 +                 # Cubic nonlinearity\n            params[3] * np.cos(params[4] * t + params[5]) +  # Driving force\n            -params[6] * v * np.abs(v) +        # Quadratic damping\n            params[7] * np.sin(params[4] * t + params[5]) * x +  # Parametric driving\n            params[8] * x * v +                 # Nonlinear coupling\n            params[9])                          # Constant offset",
+  "score": -0.028773661725944685,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.45611075963825,
+  "evaluate_time_seconds": 1.1448299884796143,
+  "usage": {
+    "prompt_tokens": 658,
+    "completion_tokens": 512,
+    "total_tokens": 1170,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 274
+  }
+}

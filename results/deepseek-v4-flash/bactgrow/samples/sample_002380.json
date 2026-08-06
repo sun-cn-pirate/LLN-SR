@@ -1,0 +1,22 @@
+{
+  "sample_order": 2380,
+  "round": 595,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. coli growth rate model with:\n    - Monod kinetics for substrate\n    - Logistic growth with carrying capacity\n    - Cardinal temperature model (Ratkowsky-like)\n    - pH inhibition model\n    \n    Physical interpretation:\n    - params[0]: maximum specific growth rate (mu_max)\n    - params[1]: half-saturation constant for substrate (Ks)\n    - params[2]: carrying capacity (K)\n    - params[3]: minimum temperature (T_min)\n    - params[4]: optimal temperature (T_opt)\n    - params[5]: maximum temperature (T_max)\n    - params[6]: minimum pH (pH_min)\n    - params[7]: optimal pH (pH_opt)\n    - params[8]: maximum pH (pH_max)\n    \"\"\"\n    \n    mu_max = params[0]\n    Ks = params[1]\n    K = params[2]\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    pH_min, pH_opt, pH_max = params[6], params[7], params[8]\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (Ks + s)\n    \n    # Logistic growth for population density\n    logistic_term = np.maximum(0, b * (1 - b / K))\n    \n    # Cardinal temperature model (Ratkowsky square root model adapted)\n    # Using a smooth function that peaks at optimal temperature\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH. \n\nThe key physical relationships to consider are:\n1. **Substrate limitation**: Monod kinetics (saturation curve)\n2. **Population density**: Logistic growth (carrying capacity)\n3. **Temperature**: Optimal growth temperature with decline away from optimum\n4. **pH**: Optimal pH with decline away from optimum\n\nThe most physically meaningful equation would combine these effects. Here's my implementation:\n\n```python\ndef equation_v3(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. coli growth rate model with:\n    - Monod kinetics for substrate\n    - Logistic growth with carrying capacity\n    - Cardinal temperature model (Ratkowsky-like)\n    - pH inhibition model\n    \n    Physical interpretation:\n    - params[0]: maximum specific growth rate (mu_max)\n    - params[1]: half-saturation constant for substrate (Ks)\n    - params[2]: carrying capacity (K)\n    - params[3]: minimum temperature (T_min)\n    - params[4]: optimal temperature (T_opt)\n    - params[5]: maximum temperature (T_max)\n    - params[6]: minimum pH (pH_min)\n    - params[7]: optimal pH (pH_opt)\n    - params[8]: maximum pH (pH_max)\n    \"\"\"\n    \n    mu_max = params[0]\n    Ks = params[1]\n    K = params[2]\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    pH_min, pH_opt, pH_max = params[6], params[7], params[8]\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (Ks + s)\n    \n    # Logistic growth for population density\n    logistic_term = np.maximum(0, b * (1 - b / K))\n    \n    # Cardinal temperature model (Ratkowsky square root model adapted)\n    # Using a smooth function that peaks at optimal temperature\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = np.exp(-((temp[mask] - T_opt) ** 2)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.271371655166149,
+  "evaluate_time_seconds": 0.07068347930908203,
+  "usage": {
+    "prompt_tokens": 847,
+    "completion_tokens": 512,
+    "total_tokens": 1359,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 847
+  }
+}
