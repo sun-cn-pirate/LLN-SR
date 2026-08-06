@@ -35,7 +35,12 @@ def load_key(path: Path) -> str:
     return value
 
 
-def command(problem: str, root: Path, stop_after_round: int | None) -> list[str]:
+def command(
+        problem: str,
+        root: Path,
+        stop_after_round: int | None,
+        max_rounds: int,
+) -> list[str]:
     result_dir = root / problem
     args = [
         sys.executable, 'main.py', '--use-api',
@@ -50,7 +55,7 @@ def command(problem: str, root: Path, stop_after_round: int | None) -> list[str]
         '--api-max-retries', '5',
         '--samples-per-prompt', '4',
         '--base-rounds', '250',
-        '--max-rounds', '1000',
+        '--max-rounds', str(max_rounds),
         '--checkpoint-interval', '25',
         '--improvement-threshold', '0.01',
         '--min-valid-ratio', '0.20',
@@ -69,7 +74,12 @@ def command(problem: str, root: Path, stop_after_round: int | None) -> list[str]
     return args
 
 
-def run_stage(root: Path, environment: dict, stop_after_round: int | None) -> dict[str, int]:
+def run_stage(
+        root: Path,
+        environment: dict,
+        stop_after_round: int | None,
+        max_rounds: int,
+) -> dict[str, int]:
     processes = {}
     handles = {}
     try:
@@ -79,7 +89,7 @@ def run_stage(root: Path, environment: dict, stop_after_round: int | None) -> di
             handle = (directory / 'process.log').open('a', encoding='utf-8')
             handles[problem] = handle
             processes[problem] = subprocess.Popen(
-                command(problem, root, stop_after_round),
+                command(problem, root, stop_after_round, max_rounds),
                 cwd=Path(__file__).resolve().parent,
                 env=environment,
                 stdout=handle,
@@ -126,39 +136,62 @@ def main() -> None:
     parser = ArgumentParser()
     parser.add_argument('--key-file', type=Path, default=Path('/root/.config/llm-sr/deepseek_api_key'))
     parser.add_argument('--results-root', type=Path, default=Path('results/deepseek-v4-flash'))
+    parser.add_argument('--max-rounds', type=int, default=1000)
     args = parser.parse_args()
+    if args.max_rounds < 250:
+        parser.error('--max-rounds must be at least the 250-round base stage')
     args.results_root.mkdir(parents=True, exist_ok=True)
     key = load_key(args.key_file)
     environment = os.environ.copy()
     environment['DEEPSEEK_API_KEY'] = key
+    manifest_path = args.results_root / 'run_manifest.json'
+    previous_manifest = {}
+    if manifest_path.exists():
+        previous_manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    extension_run = {
+        'started_at_epoch': time.time(),
+        'target_max_rounds': args.max_rounds,
+    }
     manifest = {
+        **previous_manifest,
         'model': 'deepseek-v4-flash',
         'base_rounds': 250,
-        'max_rounds': 1000,
+        'max_rounds': args.max_rounds,
         'samples_per_prompt': 4,
         'problems': list(PROBLEMS),
-        'manifest_created_at_epoch': time.time(),
+        'manifest_created_at_epoch': previous_manifest.get(
+            'manifest_created_at_epoch', time.time()),
+        'extension_runs': [
+            *(previous_manifest.get('extension_runs') or []),
+            extension_run,
+        ],
         'remote_push_performed': False,
     }
-    atomic_json(args.results_root / 'run_manifest.json', manifest)
+    atomic_json(manifest_path, manifest)
 
     existing_states = [
         args.results_root / problem / 'checkpoints' / 'state.json'
         for problem in PROBLEMS
     ]
     if not all(path.exists() for path in existing_states):
-        smoke_codes = run_stage(args.results_root, environment, stop_after_round=1)
+        smoke_codes = run_stage(
+            args.results_root, environment, stop_after_round=1,
+            max_rounds=args.max_rounds)
         validate_smoke(args.results_root, smoke_codes)
-    full_codes = run_stage(args.results_root, environment, stop_after_round=None)
+    full_codes = run_stage(
+        args.results_root, environment, stop_after_round=None,
+        max_rounds=args.max_rounds)
     manifest['manifest_finalized_at_epoch'] = time.time()
     manifest['exit_codes'] = full_codes
+    extension_run['finalized_at_epoch'] = manifest['manifest_finalized_at_epoch']
+    extension_run['exit_codes'] = full_codes
     manifest['active_elapsed_seconds_by_problem'] = {
         problem: json.loads(
             (args.results_root / problem / 'final_state.json').read_text(encoding='utf-8')
         )['elapsed_seconds']
         for problem in PROBLEMS
     }
-    atomic_json(args.results_root / 'run_manifest.json', manifest)
+    atomic_json(manifest_path, manifest)
     del environment['DEEPSEEK_API_KEY']
     key = ''
     failures = {problem: code for problem, code in full_codes.items() if code != 0}
