@@ -1,0 +1,22 @@
+{
+  "sample_order": 1537,
+  "round": 385,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"",
+  "raw_response": "Looking at the problem, we need to model a damped nonlinear oscillator with driving force. The Duffing oscillator is the most appropriate model here, which includes:\n\n1. Linear restoring force (Hooke's law): -ω₀²x\n2. Linear damping: -2γv\n3. Cubic nonlinearity: -αx³\n4. Driving force: F₀·sin(ωt) or F₀\n\nThe current implementations have some issues:\n- `equation_v0` uses `np.sign(v)` which is discontinuous\n- `equation_v1` has a constant driving force which may not be physical\n- Neither captures the full physics properly\n\nA better approach would use:\n- Linear restoring force\n- Linear damping  \n- Cubic nonlinear term\n- External periodic driving force (sine/cosine)\n\nHowever, since we only have x and v as inputs (no time), the driving force needs to be expressed in terms of available variables. The most complete form would be:\n\n**a = -ω₀²x - 2γv - αx³ + F₀·cos(ωt)**\n\nBut since we don't have time, we can approximate the driving force as a function of the state variables. A common approach is to use:\n\n**a = -ω₀²x - 2γv - αx³ + F₀·sign(v)**\n\nOr more smoothly, we could use a van der Pol type damping or include higher-order terms.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a damped Duffing oscillator with driving force:\n    a = -ω₀²x - 2ζω₀v - αx³ + F₀·cos(ωt)\n    \n    Since we don't have time, we use a state-dependent driving force:\n    a = -ω₀²x - 2ζω₀v - αx³ + F₀·(v/|v|_max)·exp(-|v|/v_c)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of parameters [ω₀², 2ζω₀, α, F₀, v_c, ω, ...]\n    \n    Returns:\n        Acceleration\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.920592125039548,
+  "evaluate_time_seconds": 0.06925082206726074,
+  "usage": {
+    "prompt_tokens": 734,
+    "completion_tokens": 512,
+    "total_tokens": 1246,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 350
+  }
+}

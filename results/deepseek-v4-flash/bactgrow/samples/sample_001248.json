@@ -1,0 +1,22 @@
+{
+  "sample_order": 1248,
+  "round": 312,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (better than Gaussian for biological systems)\n    - pH inhibition model (asymmetric response)\n    - Logistic population density limitation\n    - Temperature-dependent substrate affinity\n    - pH-temperature interaction\n    \"\"\"\n    \n    # Monod kinetics for substrate (max rate * S/(Ks + S))\n    # params[0] = max growth rate, params[1] = half-saturation constant\n    # params[2] = temperature sensitivity of Ks\n    Ks = params[1] * np.exp(-params[2] * (temp - 37.0)/10.0)  # Q10 temperature effect\n    substrate_term = params[0] * s / (Ks + s)\n    \n    # Cardinal temperature model (more realistic than Gaussian)\n    # params[3] = Tmin, params[4] = Topt, params[5] = Tmax\n    Tmin, Topt, Tmax = params[3], params[4], params[5]\n    temp_effect = np.zeros_like(temp)\n    mask = (temp >= Tmin) & (temp <= Tmax)\n    temp_effect[mask] = ((temp[mask] - Tmax) * (temp[mask] - Tmin)**2) / \\\n                        ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask] - Topt) - \\\n                        (Topt - Tmax) * (Topt + Tmin - 2*temp[mask])))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n- Population density (b) - should have inhibitory effect at high densities\n- Substrate concentration (s) - Monod kinetics typically apply\n- Temperature (temp) - optimal growth temperature around 37°C\n- pH level - optimal pH around 7.0\n\nThe `equation_v0` already has a good biological structure with Monod kinetics, Gaussian temperature/pH responses, and logistic density effects. However, I can improve it by considering more realistic biological interactions.\n\nHere's my improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (better than Gaussian for biological systems)\n    - pH inhibition model (asymmetric response)\n    - Logistic population density limitation\n    - Temperature-dependent substrate affinity\n    - pH-temperature interaction\n    \"\"\"\n    \n    # Monod kinetics for substrate (max rate * S/(Ks + S))\n    # params[0] = max growth rate, params[1] = half-saturation constant\n    # params[2] = temperature sensitivity of Ks\n    Ks = params[1] * np.exp(-params[2] * (temp - 37.0)/10.0)  # Q10 temperature effect\n    substrate_term = params[0] * s / (Ks + s)\n    \n    # Cardinal temperature model (more realistic than Gaussian)\n    # params[3] = Tmin, params[4] = Topt, params[5] = Tmax\n    Tmin, Topt, Tmax = params[3], params[4], params[5]\n    temp_effect = np.zeros_like(temp)\n    mask = (temp >= Tmin) & (temp <= Tmax)\n    temp_effect[mask] = ((temp[mask] - Tmax) * (temp[mask] - Tmin)**2) / \\\n                        ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask] - Topt) - \\\n                        (Topt - Tmax) * (Topt + Tmin - 2*temp[mask])))\n    \n    # pH effect with optimal at ~7.0 and asymmetric response\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.411070401314646,
+  "evaluate_time_seconds": 0.07034063339233398,
+  "usage": {
+    "prompt_tokens": 740,
+    "completion_tokens": 512,
+    "total_tokens": 1252,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 100
+  }
+}

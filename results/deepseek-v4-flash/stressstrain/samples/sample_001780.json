@@ -1,0 +1,22 @@
+{
+  "sample_order": 1780,
+  "round": 445,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition with smooth joining\n    - Power law hardening in plastic region\n    - Temperature softening effects\n    \n    Physical relationships:\n    - E(T) = E₀ × exp(-α×T)  [elastic modulus decreases with temperature]\n    - σ_y(T) = σ_y₀ × exp(-β×T)  [yield stress decreases with temperature]\n    - ε_y = σ_y/E  [yield strain]\n    - Elastic: σ = E×ε\n    - Plastic: σ = σ_y + K×(ε - ε_y)^n  [power law hardening]\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    # params[0]: E₀ - reference elastic modulus at T=0 (GPa)\n    # params[1]: α - temperature sensitivity for modulus\n    E = params[0] * np.exp(-params[1] * np.maximum(temp, 0))\n    \n    # params[2]: σ_y₀ - reference yield stress at T=0 (MPa)  \n    # params[3]: β - temperature sensitivity for yield stress\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature effects. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress = E × strain (Hooke's Law)\n   - E (Young's modulus) decreases with temperature\n   \n2. **Plastic region**: Material hardening with power law\n   - Yield stress decreases with temperature\n   - Strain hardening occurs after yield point\n\n3. **Temperature effects**: Both E and yield stress typically decrease with increasing temperature\n\nLet me create a comprehensive model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Elastic-plastic transition with smooth joining\n    - Power law hardening in plastic region\n    - Temperature softening effects\n    \n    Physical relationships:\n    - E(T) = E₀ × exp(-α×T)  [elastic modulus decreases with temperature]\n    - σ_y(T) = σ_y₀ × exp(-β×T)  [yield stress decreases with temperature]\n    - ε_y = σ_y/E  [yield strain]\n    - Elastic: σ = E×ε\n    - Plastic: σ = σ_y + K×(ε - ε_y)^n  [power law hardening]\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    # params[0]: E₀ - reference elastic modulus at T=0 (GPa)\n    # params[1]: α - temperature sensitivity for modulus\n    E = params[0] * np.exp(-params[1] * np.maximum(temp, 0))\n    \n    # params[2]: σ_y₀ - reference yield stress at T=0 (MPa)  \n    # params[3]: β - temperature sensitivity for yield stress\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power law hardening\n    # params[4]: K - hardening coefficient\n    # params[5]: n - hardening exponent (typically 0.1-0.5)\n    plastic_strain = np.maximum(strain - epsilon_y, 0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.85606887191534,
+  "evaluate_time_seconds": 0.07112717628479004,
+  "usage": {
+    "prompt_tokens": 993,
+    "completion_tokens": 512,
+    "total_tokens": 1505,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 481
+  }
+}

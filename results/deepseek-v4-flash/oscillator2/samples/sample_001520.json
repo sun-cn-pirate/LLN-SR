@@ -1,0 +1,22 @@
+{
+  "sample_order": 1520,
+  "round": 380,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with additional nonlinear coupling and offset.\"\"\"\n    # params: [linear_stiffness, linear_damping, nonlinear_stiffness, \n    #          driving_amplitude, driving_frequency, phase_shift, \n    #          nonlinear_damping, constant_offset, x*v coupling, x²v coupling]\n    return (params[0] * x + \n            params[1] * v + \n            params[2] * x**3 + \n            params[3] * np.cos(params[4] * t + params[5]) + \n            params[6] * v * np.abs(v) +\n            params[7] +  # constant offset\n            params[8] * x * v +  # parametric excitation term\n            params[9] * x**2 * v)  # higher-order coupling",
+  "raw_response": "Looking at the problem, we need to find the mathematical structure for acceleration in a damped nonlinear oscillator system with driving force. \n\nThe general form of such a system is:\n- **Restoring force**: typically linear (-kx) and possibly nonlinear (like -kx³)\n- **Damping**: typically velocity-dependent (linear -cv, or nonlinear like -c|v|v)\n- **Driving force**: typically sinusoidal with amplitude, frequency, and phase\n\nThe current `equation_v1` already captures the main physics:\n- Linear stiffness: params[0] * x\n- Linear damping: params[1] * v\n- Nonlinear stiffness (cubic): params[2] * x³\n- Driving force: params[3] * cos(params[4] * t + params[5])\n- Nonlinear damping: params[6] * v * |v|\n\nThis is a good structure for a Duffing oscillator with nonlinear damping and sinusoidal driving force. \n\nHowever, we could improve it by:\n1. Adding a constant offset term (for systems with equilibrium offset)\n2. Potentially including velocity-dependent nonlinear stiffness (like x*v terms for parametric excitation)\n\nLet me create an improved version:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with additional nonlinear coupling and offset.\"\"\"\n    # params: [linear_stiffness, linear_damping, nonlinear_stiffness, \n    #          driving_amplitude, driving_frequency, phase_shift, \n    #          nonlinear_damping, constant_offset, x*v coupling, x²v coupling]\n    return (params[0] * x + \n            params[1] * v + \n            params[2] * x**3 + \n            params[3] * np.cos(params[4] * t + params[5]) + \n            params[6] * v * np.abs(v) +\n            params[7] +  # constant offset\n            params[8] * x * v +  # parametric excitation term\n            params[9] * x**2 * v)  # higher-order coupling\n```\n\nThis version includes:\n- All terms from v1\n- A constant offset (params[7]) for systems with equilibrium at non-zero position\n- Parametric excitation (params[8] * x * v) which appears in systems where stiffness varies with velocity\n",
+  "score": -0.0022828626885860624,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.847812463995069,
+  "evaluate_time_seconds": 0.5173459053039551,
+  "usage": {
+    "prompt_tokens": 462,
+    "completion_tokens": 512,
+    "total_tokens": 974,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 206
+  }
+}

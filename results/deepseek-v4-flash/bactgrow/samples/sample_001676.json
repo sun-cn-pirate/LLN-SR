@@ -1,0 +1,22 @@
+{
+  "sample_order": 1676,
+  "round": 419,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating:\n    - Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric response)\n    - pH inhibition model\n    - Logistic growth term for density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation (K_s = params[0])\n    monod_term = s / (params[0] + s)\n    \n    # Cardinal temperature model with asymmetry\n    # T_min, T_opt, T_max as params[1], params[2], params[3]\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Temperature effect using cardinal temperature model\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        temp_masked = temp[mask]\n        # Asymmetric bell-shaped curve\n        numerator = (temp_masked - T_max) * (temp_masked - T_min)**2\n        denominator = (T_opt - T_min) * ((T_opt - T_min) * (temp_masked - T_opt) - \n                                        (T_opt - T_max) * (T_opt + T_min - 2*temp_masked))\n        temp_effect[mask] = np.maximum(0, numerator / denominator)",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate considering:\n\n1. **Population density (b)**: Growth is typically proportional to existing biomass\n2. **Substrate concentration (s)**: Follows Monod kinetics (saturation curve)\n3. **Temperature (temp)**: Has an optimal range with decreased growth at extremes\n4. **pH level**: Also has an optimal range\n\nThe initial `equation_v0` already captures the key physics:\n- Monod kinetics for substrate limitation\n- Gaussian (bell-shaped) response for temperature and pH optima\n- Proportional to biomass\n\nLet me refine this to make it more biologically realistic:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating:\n    - Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric response)\n    - pH inhibition model\n    - Logistic growth term for density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation (K_s = params[0])\n    monod_term = s / (params[0] + s)\n    \n    # Cardinal temperature model with asymmetry\n    # T_min, T_opt, T_max as params[1], params[2], params[3]\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Temperature effect using cardinal temperature model\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        temp_masked = temp[mask]\n        # Asymmetric bell-shaped curve\n        numerator = (temp_masked - T_max) * (temp_masked - T_min)**2\n        denominator = (T_opt - T_min) * ((T_opt - T_min) * (temp_masked - T_opt) - \n                                        (T_opt - T_max) * (T_opt + T_min - 2*temp_masked))\n        temp_effect[mask] = np.maximum(0, numerator / denominator)\n    \n    # pH effect using a simpler bell curve with optimal pH\n    # pH_opt = params[4], pH_range = params[5]\n    ph_effect = np.exp(-((pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.773816075176001,
+  "evaluate_time_seconds": 0.07334685325622559,
+  "usage": {
+    "prompt_tokens": 500,
+    "completion_tokens": 512,
+    "total_tokens": 1012,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 116
+  }
+}

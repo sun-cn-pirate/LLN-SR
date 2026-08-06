@@ -1,0 +1,22 @@
+{
+  "sample_order": 1533,
+  "round": 384,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physically accurate temperature model.\"\"\"\n    \n    # Monod kinetics for substrate\n    # params[0] = max growth rate, params[1] = half-saturation constant\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic growth factor for population density\n    # params[2] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal Temperature Model (CTM)\n    # params[3] = T_min, params[4] = T_opt, params[5] = T_max\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    \n    # CTM formula: (T-T_max)*(T-T_min)^2 / ((T_opt-T_min)*((T_opt-T_min)*(T-T_opt)-(T_opt-T_max)*(T_opt+T_min-2*T)))\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    T = temp[valid_temp]\n    if len(T) > 0:\n        numerator = (T - T_max) * (T - T_min)**2",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe key physical relationships are:\n1. **Substrate concentration**: Monod kinetics (growth increases with substrate, saturating at high concentrations)\n2. **Population density**: Logistic growth (growth decreases as population approaches carrying capacity)\n3. **Temperature**: Cardinal temperature model (optimal growth at specific temperature, decreasing at both extremes)\n4. **pH level**: Gaussian optimum (growth peaks at optimal pH, decreasing at both extremes)\n\nThe current `equation_v0` and `equation_v1` already capture these relationships well. However, I can improve by:\n- Using a more physically accurate temperature model (Cardinal Temperature Model with minimum, optimal, and maximum temperatures)\n- Adding interaction terms between variables\n- Making the model more robust\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physically accurate temperature model.\"\"\"\n    \n    # Monod kinetics for substrate\n    # params[0] = max growth rate, params[1] = half-saturation constant\n    monod = params[0] * s / (params[1] + s)\n    \n    # Logistic growth factor for population density\n    # params[2] = carrying capacity\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal Temperature Model (CTM)\n    # params[3] = T_min, params[4] = T_opt, params[5] = T_max\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    \n    # CTM formula: (T-T_max)*(T-T_min)^2 / ((T_opt-T_min)*((T_opt-T_min)*(T-T_opt)-(T_opt-T_max)*(T_opt+T_min-2*T)))\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    T = temp[valid_temp]\n    if len(T) > 0:\n        numerator = (T - T_max) * (T - T_min)**2\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.473398549016565,
+  "evaluate_time_seconds": 0.07352042198181152,
+  "usage": {
+    "prompt_tokens": 1034,
+    "completion_tokens": 512,
+    "total_tokens": 1546,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 778
+  }
+}

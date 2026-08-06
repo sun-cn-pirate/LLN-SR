@@ -1,0 +1,22 @@
+{
+  "sample_order": 1812,
+  "round": 453,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Linear elastic region with temperature-dependent modulus\n    - Power-law hardening in plastic region\n    - Temperature-dependent yield stress\n    - Smooth transition using exponential smoothing\n    \n    Physical relationships:\n    - E(T) = E0 * (1 - α_E * (T - T_ref))\n    - σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref))\n    - Elastic: σ = E * ε\n    - Plastic: σ = σ_y + K * (ε_p)^n\n    - Smooth transition between regions\n    \"\"\"\n    # Reference temperature (K)\n    T_ref = 300.0\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = params[0] * (1.0 - params[1] * (temp - T_ref) / T_ref)\n    E = np.maximum(E, 1e6)  # Ensure positive modulus\n    \n    # Temperature-dependent yield stress (linear decrease with temperature)\n    yield_stress = params[2] * (1.0 - params[3] * (temp - T_ref) / T_ref)\n    yield_stress = np.maximum(yield_stress, 1e3)  # Ensure positive yield stress\n    \n    # Elastic strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters (temperature-dependent)\n    K = params[4] * (1.0 - params[5] * (temp - T_ref) / T_ref)\n    K = np.maximum(K, 0)  # Ensure non-negative hardening coefficient\n    n = params[6]  # strain hardening exponent (0 < n < 1 typically)\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain",
+  "raw_response": "Looking at the problem, we need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Linear stress-strain relationship where E (modulus) decreases with temperature\n2. **Plastic region**: Non-linear hardening behavior with temperature softening\n3. **Transition**: Smooth transition between elastic and plastic regions at yield point\n\nThe current implementations have good physical foundations but can be improved. Let me refine the model:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Linear elastic region with temperature-dependent modulus\n    - Power-law hardening in plastic region\n    - Temperature-dependent yield stress\n    - Smooth transition using exponential smoothing\n    \n    Physical relationships:\n    - E(T) = E0 * (1 - α_E * (T - T_ref))\n    - σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref))\n    - Elastic: σ = E * ε\n    - Plastic: σ = σ_y + K * (ε_p)^n\n    - Smooth transition between regions\n    \"\"\"\n    # Reference temperature (K)\n    T_ref = 300.0\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    E = params[0] * (1.0 - params[1] * (temp - T_ref) / T_ref)\n    E = np.maximum(E, 1e6)  # Ensure positive modulus\n    \n    # Temperature-dependent yield stress (linear decrease with temperature)\n    yield_stress = params[2] * (1.0 - params[3] * (temp - T_ref) / T_ref)\n    yield_stress = np.maximum(yield_stress, 1e3)  # Ensure positive yield stress\n    \n    # Elastic strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters (temperature-dependent)\n    K = params[4] * (1.0 - params[5] * (temp - T_ref) / T_ref)\n    K = np.maximum(K, 0)  # Ensure non-negative hardening coefficient\n    n = params[6]  # strain hardening exponent (0 < n < 1 typically)\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'plastic_strain' is not defined",
+  "sample_time_seconds": 4.0711322030983865,
+  "evaluate_time_seconds": 0.07113003730773926,
+  "usage": {
+    "prompt_tokens": 1005,
+    "completion_tokens": 512,
+    "total_tokens": 1517,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 109
+  }
+}

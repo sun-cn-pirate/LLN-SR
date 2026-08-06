@@ -1,0 +1,22 @@
+{
+  "sample_order": 1024,
+  "round": 256,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. Coli bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response\n    - Gaussian pH response\n    - Density-dependent growth\n    \"\"\"\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics for substrate (half-saturation constant Ks)\n    Ks = params[1]\n    substrate_term = s / (Ks + s)\n    \n    # Temperature response (optimal temp T_opt, width parameter)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH response (optimal pH pH_opt, width parameter)\n    pH_opt = params[4]\n    pH_width = params[5]\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent term (carrying capacity K)\n    K = params[6]\n    density_term = 1 - (b / K)\n    \n    # Combine all terms multiplicatively and clip density term to be non-negative\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * np.clip(density_term, 0, None)\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that models E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe key physical relationships are:\n1. **Substrate concentration**: Follows Monod kinetics (saturating function)\n2. **Temperature**: Has an optimal temperature with decreased growth at extremes (Gaussian-like response)\n3. **pH**: Also has an optimal pH with decreased growth at extremes\n4. **Population density**: Shows logistic growth behavior (increases with density but has a carrying capacity)\n\nThe standard model for bacterial growth typically combines these factors multiplicatively:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. Coli bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response\n    - Gaussian pH response\n    - Density-dependent growth\n    \"\"\"\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics for substrate (half-saturation constant Ks)\n    Ks = params[1]\n    substrate_term = s / (Ks + s)\n    \n    # Temperature response (optimal temp T_opt, width parameter)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH response (optimal pH pH_opt, width parameter)\n    pH_opt = params[4]\n    pH_width = params[5]\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent term (carrying capacity K)\n    K = params[6]\n    density_term = 1 - (b / K)\n    \n    # Combine all terms multiplicatively and clip density term to be non-negative\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * np.clip(density_term, 0, None)\n    \n    return growth_rate\n```\n\nThis model captures:\n- **Monod kinetics**: Growth increases with substrate but saturates (Ks controls the half-saturation point)\n- **Temperature optimum**: Gaussian response peaked at optimal temperature\n- **pH optimum**: Gaussian response peaked at optimal pH\n- **Log",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.163346492685378,
+  "evaluate_time_seconds": 0.07183980941772461,
+  "usage": {
+    "prompt_tokens": 856,
+    "completion_tokens": 512,
+    "total_tokens": 1368,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 856
+  }
+}

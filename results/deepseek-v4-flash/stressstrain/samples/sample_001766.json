@@ -1,0 +1,22 @@
+{
+  "sample_order": 1766,
+  "round": 442,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield stress  \n    - Elastic-plastic transition\n    - Power law hardening in plastic region\n    \n    Physical relationships:\n    - E(T) = E0 * (1 - α*T)  # Linear decrease of modulus with temperature\n    - σy(T) = σy0 * exp(-β*T)  # Exponential softening of yield stress\n    - Elastic: σ = E*ε\n    - Plastic: σ = σy * (1 + K*εp)^n  # Power law hardening\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T=0 (typically ~70 GPa for aluminum)\n    # params[1]: temperature sensitivity coefficient (typically ~0.0005/°C)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # Prevent negative/unrealistic modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T=0 (typically ~100-200 MPa for aluminum)\n    # params[3]: temperature softening coefficient (typically ~0.002-0.005/°C)\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic strain (only positive part)\n    plastic_st",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic deformation regions. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress = E × strain (Hooke's law)\n   - E is temperature-dependent (modulus decreases with temperature)\n\n2. **Plastic region**: Material yields and work-hardens\n   - Yield stress decreases with temperature\n   - Power law hardening is typical for aluminum\n\n3. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me provide a complete solution:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield stress  \n    - Elastic-plastic transition\n    - Power law hardening in plastic region\n    \n    Physical relationships:\n    - E(T) = E0 * (1 - α*T)  # Linear decrease of modulus with temperature\n    - σy(T) = σy0 * exp(-β*T)  # Exponential softening of yield stress\n    - Elastic: σ = E*ε\n    - Plastic: σ = σy * (1 + K*εp)^n  # Power law hardening\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at T=0 (typically ~70 GPa for aluminum)\n    # params[1]: temperature sensitivity coefficient (typically ~0.0005/°C)\n    E = params[0] * (1 - params[1] * np.maximum(temp, 0))\n    E = np.maximum(E, 0.1 * params[0])  # Prevent negative/unrealistic modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: yield stress at T=0 (typically ~100-200 MPa for aluminum)\n    # params[3]: temperature softening coefficient (typically ~0.002-0.005/°C)\n    sigma_y = params[2] * np.exp(-params[3] * np.maximum(temp, 0))\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress: Hooke's law\n    elastic_stress = E * strain\n    \n    # Plastic strain (only positive part)\n    plastic_st",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'plastic_st' is not defined",
+  "sample_time_seconds": 4.651042704936117,
+  "evaluate_time_seconds": 0.07071256637573242,
+  "usage": {
+    "prompt_tokens": 1024,
+    "completion_tokens": 512,
+    "total_tokens": 1536,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 896
+  }
+}

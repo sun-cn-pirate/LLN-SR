@@ -1,0 +1,22 @@
+{
+  "sample_order": 1217,
+  "round": 305,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate incorporating:\n    - Monod kinetics for substrate limitation\n    - Temperature and pH optimal curves\n    - Logistic growth limitation due to population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian optimal curve\n    # params[1] = optimal temperature, params[2] = temperature sensitivity\n    temp_term = np.exp(-params[2] * (temp - params[1])**2)\n    \n    # pH effect - Gaussian optimal curve\n    # params[3] = optimal pH, params[4] = pH sensitivity\n    pH_term = np.exp(-params[4] * (pH - params[3])**2)\n    \n    # Population density effect - logistic growth limitation\n    # params[5] = carrying capacity (K)\n    density_term = np.maximum(1 - b / params[5], 0)\n    \n    # Base growth rate\n    # params[6] = maximum specific growth rate\n    return params[6] * monod_term * temp_term * pH_term * density_term",
+  "raw_response": "Looking at this problem, I need to discover the mathematical relationship for E. Coli bacterial growth rate based on four inputs: population density (b), substrate concentration (s), temperature (temp), and pH level.\n\nThe existing versions use Monod kinetics for substrate limitation, Gaussian temperature effects, and Gaussian pH effects. However, they don't account for population density effects, which is critical for bacterial growth.\n\nLet me think about what physical relationships should be included:\n\n1. **Substrate limitation**: Monod kinetics (s/(Ks + s)) - already present\n2. **Temperature effect**: Typically has an optimal temperature with decline on both sides (Gaussian-like)\n3. **pH effect**: Also has an optimal pH with decline on both sides (Gaussian-like)\n4. **Population density effect**: Bacteria often show logistic growth behavior - growth rate decreases as population approaches carrying capacity (1 - b/K)\n\nLet me create an improved version that incorporates all these effects:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate incorporating:\n    - Monod kinetics for substrate limitation\n    - Temperature and pH optimal curves\n    - Logistic growth limitation due to population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian optimal curve\n    # params[1] = optimal temperature, params[2] = temperature sensitivity\n    temp_term = np.exp(-params[2] * (temp - params[1])**2)\n    \n    # pH effect - Gaussian optimal curve\n    # params[3] = optimal pH, params[4] = pH sensitivity\n    pH_term = np.exp(-params[4] * (pH - params[3])**2)\n    \n    # Population density effect - logistic growth limitation\n    # params[5] = carrying capacity (K)\n    density_term = np.maximum(1 - b / params[5], 0)\n    \n    # Base growth rate\n    # params[6] = maximum specific growth rate\n    return params[6] * monod_term * temp_term * pH_term * density_term\n```\n\nThis equation captures:\n- **Substrate limitation** through Monod kinetics (sub",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.693397365044802,
+  "evaluate_time_seconds": 0.0774538516998291,
+  "usage": {
+    "prompt_tokens": 724,
+    "completion_tokens": 512,
+    "total_tokens": 1236,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 340
+  }
+}

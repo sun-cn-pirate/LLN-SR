@@ -1,0 +1,22 @@
+{
+  "sample_order": 1770,
+  "round": 443,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with density-dependent inhibition and asymmetric temperature response.\"\"\"\n    \n    # Unpack parameters with biological meanings\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    Kd = params[2]          # Carrying capacity (density inhibition)\n    T_opt = params[3]       # Optimal temperature\n    sigma_T_low = params[4] # Temperature sensitivity below optimum\n    sigma_T_high = params[5] # Temperature sensitivity above optimum\n    pH_opt = params[6]      # Optimal pH\n    sigma_pH = params[7]    # pH sensitivity\n    \n    # Monod term for substrate limitation\n    monod = s / (Ks + s)\n    \n    # Density-dependent inhibition (logistic term)\n    density_factor = np.maximum(0, 1 - b / Kd)\n    \n    # Asymmetric temperature effect (different rates below/above optimum)\n    temp_diff = temp - T_opt\n    temp_sigma = np.where(temp_diff < 0, sigma_T_low, sigma_T_high)\n    temp_factor = np.exp(-(temp_diff ** 2) / (2 * temp_sigma ** 2))",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The most biologically realistic model would combine:\n\n1. **Monod kinetics** for substrate limitation (saturating function of substrate concentration)\n2. **Temperature dependence** - typically has an optimum with decline at extremes\n3. **pH dependence** - also has an optimum range\n4. **Population density effects** - growth rate scales with population\n\nThe `equation_v0` function already captures these biological relationships well. However, I can improve it by considering:\n\n- **Density-dependent inhibition** (logistic growth term) when population gets too dense\n- **Interaction effects** between temperature and pH\n- **More realistic temperature response** (asymmetric, not symmetric Gaussian)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with density-dependent inhibition and asymmetric temperature response.\"\"\"\n    \n    # Unpack parameters with biological meanings\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    Kd = params[2]          # Carrying capacity (density inhibition)\n    T_opt = params[3]       # Optimal temperature\n    sigma_T_low = params[4] # Temperature sensitivity below optimum\n    sigma_T_high = params[5] # Temperature sensitivity above optimum\n    pH_opt = params[6]      # Optimal pH\n    sigma_pH = params[7]    # pH sensitivity\n    \n    # Monod term for substrate limitation\n    monod = s / (Ks + s)\n    \n    # Density-dependent inhibition (logistic term)\n    density_factor = np.maximum(0, 1 - b / Kd)\n    \n    # Asymmetric temperature effect (different rates below/above optimum)\n    temp_diff = temp - T_opt\n    temp_sigma = np.where(temp_diff < 0, sigma_T_low, sigma_T_high)\n    temp_factor = np.exp(-(temp_diff ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH effect (Gaussian optimum, but allow for wider tolerance)\n    ph_factor = np.exp(-((pH - pH_opt) ** ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.7217997033149,
+  "evaluate_time_seconds": 0.07196640968322754,
+  "usage": {
+    "prompt_tokens": 636,
+    "completion_tokens": 512,
+    "total_tokens": 1148,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 124
+  }
+}

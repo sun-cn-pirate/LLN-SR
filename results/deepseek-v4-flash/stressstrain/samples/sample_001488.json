@@ -1,0 +1,22 @@
+{
+  "sample_order": 1488,
+  "round": 372,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved stress model for aluminum rod with temperature-dependent properties.\"\"\"\n    \n    # Reference temperature (room temperature in Kelvin)\n    T_ref = 293.15  # 20°C\n    \n    # Temperature in Kelvin (assuming input is in Celsius)\n    T = temp + 273.15\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1.0 - params[1] * (T - T_ref) / T_ref)\n    \n    # Temperature-dependent yield stress (exponential decrease with temperature)\n    # sigma_y = sigma_y0 * exp(-alpha_y * (T - T_ref))\n    yield_stress = params[2] * np.exp(-params[3] * (T - T_ref) / T_ref)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Yield strain (transition point)\n    yield_strain = yield_stress / E\n    \n    # Temperature-dependent hardening coefficient\n    # K = K0 * (1 - alpha_K * (T - T_ref)/T_ref)\n    K = params[4] * (1.0 - params[5] * (T - T_ref) / T_ref)\n    \n    # Strain hardening exponent (relatively constant for aluminum)\n    n = params[6]\n    \n    # Plastic strain (excess strain beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)",
+  "raw_response": "Looking at the physical problem of stress-strain behavior in an aluminum rod across elastic and plastic regions with temperature dependence, I need to create a model that captures:\n\n1. **Linear elastic region**: Hooke's law with temperature-dependent modulus\n2. **Plastic region**: Yield and strain hardening behavior\n3. **Temperature effects**: Both elastic modulus and yield strength decrease with temperature\n4. **Smooth transition**: Between elastic and plastic regions\n\nThe previous versions have good structure but could be improved in several ways:\n\n- The reference temperature should be absolute (Kelvin) for physical correctness\n- The plastic hardening should be more physically realistic\n- Temperature dependence should be more systematic\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved stress model for aluminum rod with temperature-dependent properties.\"\"\"\n    \n    # Reference temperature (room temperature in Kelvin)\n    T_ref = 293.15  # 20°C\n    \n    # Temperature in Kelvin (assuming input is in Celsius)\n    T = temp + 273.15\n    \n    # Temperature-dependent elastic modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1.0 - params[1] * (T - T_ref) / T_ref)\n    \n    # Temperature-dependent yield stress (exponential decrease with temperature)\n    # sigma_y = sigma_y0 * exp(-alpha_y * (T - T_ref))\n    yield_stress = params[2] * np.exp(-params[3] * (T - T_ref) / T_ref)\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Yield strain (transition point)\n    yield_strain = yield_stress / E\n    \n    # Temperature-dependent hardening coefficient\n    # K = K0 * (1 - alpha_K * (T - T_ref)/T_ref)\n    K = params[4] * (1.0 - params[5] * (T - T_ref) / T_ref)\n    \n    # Strain hardening exponent (relatively constant for aluminum)\n    n = params[6]\n    \n    # Plastic strain (excess strain beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Plastic stress using power law hardening\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.083317049313337,
+  "evaluate_time_seconds": 0.06889033317565918,
+  "usage": {
+    "prompt_tokens": 931,
+    "completion_tokens": 512,
+    "total_tokens": 1443,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 803
+  }
+}

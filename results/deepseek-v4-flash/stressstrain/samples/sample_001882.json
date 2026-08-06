@@ -1,0 +1,22 @@
+{
+  "sample_order": 1882,
+  "round": 471,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better temperature scaling.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]  # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    alpha_y = params[4]  # Temperature coefficient for yield strength (1/K)\n    n = params[5]       # Ramberg-Osgood hardening exponent\n    C = params[6]       # Hardening coefficient\n    \n    # Temperature in Celsius (assuming input is in Celsius)\n    # Convert to absolute temperature for calculations\n    T_abs = temp + 273.15  # Convert to Kelvin\n    \n    # Temperature-dependent properties (linear degradation model)\n    # Young's modulus decreases with temperature\n    E = E0 * (1 - alpha_E * (T_abs - T_ref))\n    \n    # Yield strength decreases with temperature\n    sigma_y = sigma_y0 * (1 - alpha_y * (T_abs - T_ref))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.01)  # Minimum modulus\n    sigma_y = np.maximum(sigma_y, 0.01)  # Minimum yield strength\n    \n    # Calculate strain at yield point\n    epsilon_y = sigma_y / E",
+  "raw_response": "Looking at the problem, I need to model stress in an Aluminum rod considering both elastic and plastic regions with temperature dependence. Let me think through the physics:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = Eε\n2. **Plastic region**: Material yields and work-hardens\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with temperature\n\nThe Ramberg-Osgood model is ideal here as it smoothly transitions between elastic and plastic regions:\n\nσ = Eε / [1 + (Eε/σ_y)^n]^(1/n)\n\nwhere:\n- E is temperature-dependent Young's modulus\n- σ_y is temperature-dependent yield strength\n- n is the hardening exponent\n\nLet me refine the implementation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better temperature scaling.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]  # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    alpha_y = params[4]  # Temperature coefficient for yield strength (1/K)\n    n = params[5]       # Ramberg-Osgood hardening exponent\n    C = params[6]       # Hardening coefficient\n    \n    # Temperature in Celsius (assuming input is in Celsius)\n    # Convert to absolute temperature for calculations\n    T_abs = temp + 273.15  # Convert to Kelvin\n    \n    # Temperature-dependent properties (linear degradation model)\n    # Young's modulus decreases with temperature\n    E = E0 * (1 - alpha_E * (T_abs - T_ref))\n    \n    # Yield strength decreases with temperature\n    sigma_y = sigma_y0 * (1 - alpha_y * (T_abs - T_ref))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.01)  # Minimum modulus\n    sigma_y = np.maximum(sigma_y, 0.01)  # Minimum yield strength\n    \n    # Calculate strain at yield point\n    epsilon_y = sigma_y / E\n    \n    # Ramberg-Osgood model with proper scaling\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.946025252807885,
+  "evaluate_time_seconds": 0.06976509094238281,
+  "usage": {
+    "prompt_tokens": 687,
+    "completion_tokens": 512,
+    "total_tokens": 1199,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 47
+  }
+}

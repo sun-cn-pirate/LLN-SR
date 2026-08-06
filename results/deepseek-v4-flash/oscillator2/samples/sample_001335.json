@@ -1,0 +1,22 @@
+{
+  "sample_order": 1335,
+  "round": 334,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # params: [ω² (natural frequency squared), β (linear damping coefficient),\n    #          γ (cubic nonlinearity coefficient), F₀ (driving amplitude),\n    #          ω_d (driving frequency), φ (driving phase),\n    #          δ (quadratic damping), ε (quintic nonlinearity)]\n    \n    # Restoring force: -ω²x - γx³ - εx⁵ (restoring forces oppose displacement)\n    restoring = -params[0] * x - params[2] * x**3 - params[7] * x**5\n    \n    # Damping force: -βv - δv|v| (damping opposes velocity)\n    damping = -params[1] * v - params[6] * v * np.abs(v)\n    \n    # Driving force: F₀cos(ω_d t + φ)\n    driving = params[3] * np.cos(params[4] * t + params[5])\n    \n    return restoring + damping + driving",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. Let me analyze the physics:\n\n1. **Restoring force**: Typically linear (-ω²x) plus nonlinear terms (cubic, quintic)\n2. **Damping**: Linear (-βv) plus potentially nonlinear damping\n3. **Driving force**: Periodic forcing (F₀cos(ωt + φ))\n\nThe current versions have several issues:\n- Sign conventions might not be physical (forces should oppose motion)\n- Too many arbitrary parameters without clear physical meaning\n- The driving force should be positive (adding energy)\n- Missing coupling terms that could be physically meaningful\n\nLet me create an improved version with clear physical structure:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # params: [ω² (natural frequency squared), β (linear damping coefficient),\n    #          γ (cubic nonlinearity coefficient), F₀ (driving amplitude),\n    #          ω_d (driving frequency), φ (driving phase),\n    #          δ (quadratic damping), ε (quintic nonlinearity)]\n    \n    # Restoring force: -ω²x - γx³ - εx⁵ (restoring forces oppose displacement)\n    restoring = -params[0] * x - params[2] * x**3 - params[7] * x**5\n    \n    # Damping force: -βv - δv|v| (damping opposes velocity)\n    damping = -params[1] * v - params[6] * v * np.abs(v)\n    \n    # Driving force: F₀cos(ω_d t + φ)\n    driving = params[3] * np.cos(params[4] * t + params[5])\n    \n    return restoring + damping + driving\n```\n\nThis version:\n1. Uses physically correct signs (restoring forces oppose displacement, damping opposes velocity)\n2. Includes both linear and nonlinear restoring terms (cubic and quintic)\n3. Has both linear and quadratic damping\n4. Includes a harmonic driving force with adjustable amplitude, frequency, and phase\n5. All parameters have clear physical meaning\n6. Default parameter initialization should be set to physically reasonable values",
+  "score": -0.03053995016679999,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.919832305051386,
+  "evaluate_time_seconds": 0.5995011329650879,
+  "usage": {
+    "prompt_tokens": 718,
+    "completion_tokens": 500,
+    "total_tokens": 1218,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 718
+  }
+}

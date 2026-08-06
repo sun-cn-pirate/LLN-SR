@@ -1,0 +1,22 @@
+{
+  "sample_order": 1389,
+  "round": 348,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining Monod kinetics, temperature/pH optima,\n    and population density effects.\n    \"\"\"\n    mu_max = params[0]\n    Ks = params[1]\n    \n    # Monod term for substrate limitation (saturating)\n    monod = s / (Ks + s)\n    \n    # Temperature factor (Gaussian around optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH factor (Gaussian around optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    pH_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect (logistic inhibition)\n    K_b = params[6]\n    density_factor = 1 - (b / K_b)\n    \n    # Combine all factors multiplicatively, ensure non-negative\n    growth = mu_max * monod * temp_factor * pH_factor * np.clip(density_factor, 0, None)\n    \n    # Add small baseline growth parameter\n    return growth + params[7]",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The physical relationships suggest:\n\n1. **Substrate concentration**: Follows Monod kinetics (saturation curve)\n2. **Temperature**: Has an optimal range with decline on both sides (Gaussian-like)\n3. **pH**: Also has an optimal range (Gaussian-like)\n4. **Population density**: Shows logistic inhibition (carrying capacity)\n\nThe most physically meaningful approach combines these factors multiplicatively:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining Monod kinetics, temperature/pH optima,\n    and population density effects.\n    \"\"\"\n    mu_max = params[0]\n    Ks = params[1]\n    \n    # Monod term for substrate limitation (saturating)\n    monod = s / (Ks + s)\n    \n    # Temperature factor (Gaussian around optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH factor (Gaussian around optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    pH_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect (logistic inhibition)\n    K_b = params[6]\n    density_factor = 1 - (b / K_b)\n    \n    # Combine all factors multiplicatively, ensure non-negative\n    growth = mu_max * monod * temp_factor * pH_factor * np.clip(density_factor, 0, None)\n    \n    # Add small baseline growth parameter\n    return growth + params[7]\n```",
+  "score": -0.01939558518915182,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 3.6718420488759875,
+  "evaluate_time_seconds": 0.08704423904418945,
+  "usage": {
+    "prompt_tokens": 599,
+    "completion_tokens": 407,
+    "total_tokens": 1006,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 87
+  }
+}

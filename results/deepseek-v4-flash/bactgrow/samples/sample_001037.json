@@ -1,0 +1,22 @@
+{
+  "sample_order": 1037,
+  "round": 260,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Comprehensive bacterial growth model combining:\n    - Monod kinetics for substrate limitation\n    - Logistic density dependence\n    - Temperature Gaussian optimum\n    - pH Gaussian optimum\n    - All terms are non-negative and bounded\n    \"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Monod kinetics: substrate limitation (params[0] = μmax, params[1] = Ks)\n    # Ks must be positive to avoid division by zero\n    Ks = np.maximum(params[1], 1e-6)\n    monod_term = params[0] * s / (Ks + s)\n    \n    # Logistic density dependence (params[2] = carrying capacity K)\n    K = np.maximum(params[2], 1e-6)\n    # Use smooth version to avoid negative values when b > K\n    logistic_term = np.exp(-b / K)  # exponential decay instead of linear\n    \n    # Temperature term - Gaussian optimum (params[3] = T_opt, params[4] = T_sigma)\n    T_opt = params[3]\n    T_sigma = np.maximum(params[4], 0.1)  # Avoid zero variance\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_sigma**2))",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. Coli bacterial growth rate with four inputs: population density (b), substrate concentration (s), temperature (temp), and pH level. \n\nBased on biological knowledge, bacterial growth follows established models:\n- **Monod kinetics** for substrate limitation: μ = μmax * s/(Ks + s)\n- **Logistic growth** for density dependence: (1 - b/K)\n- **Temperature optimum** (Gaussian-like curve around optimal temperature)\n- **pH optimum** (Gaussian-like curve around optimal pH)\n\nThe existing versions (v0, v1) already incorporate these concepts well. Let me refine to create a more robust version that captures additional biological nuances:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Comprehensive bacterial growth model combining:\n    - Monod kinetics for substrate limitation\n    - Logistic density dependence\n    - Temperature Gaussian optimum\n    - pH Gaussian optimum\n    - All terms are non-negative and bounded\n    \"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Monod kinetics: substrate limitation (params[0] = μmax, params[1] = Ks)\n    # Ks must be positive to avoid division by zero\n    Ks = np.maximum(params[1], 1e-6)\n    monod_term = params[0] * s / (Ks + s)\n    \n    # Logistic density dependence (params[2] = carrying capacity K)\n    K = np.maximum(params[2], 1e-6)\n    # Use smooth version to avoid negative values when b > K\n    logistic_term = np.exp(-b / K)  # exponential decay instead of linear\n    \n    # Temperature term - Gaussian optimum (params[3] = T_opt, params[4] = T_sigma)\n    T_opt = params[3]\n    T_sigma = np.maximum(params[4], 0.1)  # Avoid zero variance\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_sigma**2))\n    \n    # pH term - Gaussian optimum (params[5] = pH_opt, params",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.057724134996533,
+  "evaluate_time_seconds": 0.06969904899597168,
+  "usage": {
+    "prompt_tokens": 901,
+    "completion_tokens": 512,
+    "total_tokens": 1413,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 389
+  }
+}

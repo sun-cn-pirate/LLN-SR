@@ -1,0 +1,22 @@
+{
+  "sample_order": 1311,
+  "round": 328,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T)·(ε - ε_y)^n (power-law hardening)\n    - Smooth transition between regions using a hyperbolic tangent function\n    \n    Temperature dependencies:\n    - Young's modulus: E(T) = E₀·(1 - α·T)\n    - Yield stress: σ_y(T) = σ_y0·(1 - β·T)\n    - Hardening coefficient: K(T) = K₀·exp(-γ·T)\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (MPa)\n    E_T = params[0] * (1 - params[1] * temp)  # E₀ ≈ 69000 MPa, α ≈ 0.0004/°C\n    \n    # Yield stress with temperature softening (MPa)\n    sigma_y = params[2] * (1 - params[3] * temp)  # σ_y0 ≈ 200 MPa\n    \n    # Convert yield stress to yield strain\n    epsilon_y = sigma_y / E_T\n    \n    # Elastic stress (linear)\n    elastic_stress = E_T * strain\n    \n    # Plastic strain (excess strain beyond yield)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    \n    # Temperature-dependent hardening coefficient\n    K_T = params[4] * np.exp(-params[5] * temp)\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = sigma_y + K_T * np.power(plastic_strain, params[6])",
+  "raw_response": "Looking at the physical relationships for stress in an Aluminum rod under elastic and plastic deformation, I need to consider:\n\n1. **Elastic region**: Hooke's law (σ = E·ε) where E is temperature-dependent\n2. **Plastic region**: Power-law hardening (σ = K·ε^n) with temperature softening\n3. **Temperature effects**: Both modulus and yield stress decrease with temperature\n\nHere's my improved equation:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T)·(ε - ε_y)^n (power-law hardening)\n    - Smooth transition between regions using a hyperbolic tangent function\n    \n    Temperature dependencies:\n    - Young's modulus: E(T) = E₀·(1 - α·T)\n    - Yield stress: σ_y(T) = σ_y0·(1 - β·T)\n    - Hardening coefficient: K(T) = K₀·exp(-γ·T)\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus (MPa)\n    E_T = params[0] * (1 - params[1] * temp)  # E₀ ≈ 69000 MPa, α ≈ 0.0004/°C\n    \n    # Yield stress with temperature softening (MPa)\n    sigma_y = params[2] * (1 - params[3] * temp)  # σ_y0 ≈ 200 MPa\n    \n    # Convert yield stress to yield strain\n    epsilon_y = sigma_y / E_T\n    \n    # Elastic stress (linear)\n    elastic_stress = E_T * strain\n    \n    # Plastic strain (excess strain beyond yield)\n    plastic_strain = np.maximum(strain - epsilon_y, 0)\n    \n    # Temperature-dependent hardening coefficient\n    K_T = params[4] * np.exp(-params[5] * temp)\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = sigma_y + K_T * np.power(plastic_strain, params[6])\n    \n    # Smooth transition using hyperbolic tangent\n    # Sharpness controlled by params[7]\n    transition = 0.5 * (1 + np.tanh(params[7] * (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.246154973749071,
+  "evaluate_time_seconds": 0.07115507125854492,
+  "usage": {
+    "prompt_tokens": 1007,
+    "completion_tokens": 512,
+    "total_tokens": 1519,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 879
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 1243,
+  "round": 311,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better numerical stability and physical accuracy.\n    \n    Uses Ramberg-Osgood model with temperature-dependent properties:\n    σ = E·ε / (1 + (E·ε/σ_y)^n)^(1/n)\n    \n    where:\n    - E = E0·(1 - α·(T - T_ref))  # Temperature-dependent modulus\n    - σ_y = σ_y0·(1 - β·(T - T_ref))  # Temperature-dependent yield strength\n    - n is the hardening exponent\n    \"\"\"\n    \n    # Physical parameters with clear interpretation\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]       # Hardening exponent (typically 2-20)\n    beta = params[5]    # Temperature softening coefficient (1/K)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    \n    # Ensure physical validity\n    E = np.maximum(E, 1e-6) ",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod under both elastic and plastic deformation, with temperature dependence. Let me think through the physics:\n\n**Physical considerations:**\n1. **Elastic region**: Stress follows Hooke's law: σ = E·ε, where E is temperature-dependent\n2. **Plastic region**: Stress-strain follows hardening behavior (power law is common)\n3. **Temperature effects**: \n   - Young's modulus decreases with temperature\n   - Yield strength typically decreases with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\n**Key improvements needed:**\n- The current versions have issues with numerical stability\n- Need better handling of the elastic-plastic transition\n- Should ensure physically reasonable behavior (positive stress, proper limits)\n\nLet me create a robust implementation using the Ramberg-Osgood model, which naturally handles both regions:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better numerical stability and physical accuracy.\n    \n    Uses Ramberg-Osgood model with temperature-dependent properties:\n    σ = E·ε / (1 + (E·ε/σ_y)^n)^(1/n)\n    \n    where:\n    - E = E0·(1 - α·(T - T_ref))  # Temperature-dependent modulus\n    - σ_y = σ_y0·(1 - β·(T - T_ref))  # Temperature-dependent yield strength\n    - n is the hardening exponent\n    \"\"\"\n    \n    # Physical parameters with clear interpretation\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]       # Hardening exponent (typically 2-20)\n    beta = params[5]    # Temperature softening coefficient (1/K)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    \n    # Ensure physical validity\n    E = np.maximum(E, 1e-6) ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.062754239886999,
+  "evaluate_time_seconds": 0.06816339492797852,
+  "usage": {
+    "prompt_tokens": 985,
+    "completion_tokens": 512,
+    "total_tokens": 1497,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 473
+  }
+}

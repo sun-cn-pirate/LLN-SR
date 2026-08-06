@@ -1,0 +1,22 @@
+{
+  "sample_order": 1167,
+  "round": 292,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Logistic growth for population density\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model\n    - pH inhibition model\n    \n    The growth rate is the product of these independent factors.\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation)\n    substrate_factor = s / (params[1] + s)\n    \n    # Temperature factor (optimal temperature model with params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    temp_factor = np.zeros_like(temp)\n    valid_temp = (temp > params[2]) & (temp < params[4])\n    temp_factor[valid_temp] = ((temp[valid_temp] - params[2]) * (temp[valid_temp] - params[4])) / \\\n                              ((temp[valid_temp] - params[2]) * (temp[valid_temp] - params[4]) - \n                               (temp[valid_temp] - params[3])**2)\n    \n    # pH factor (optimal pH with params[5]=pH_min, params[6]=pH_opt, params[7]=pH_max)\n    pH_factor = np.zeros_like(pH)\n    valid_pH = (pH > params[5]) & (pH < params[7])",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering the physical relationships:\n\n1. **Population density (b)**: Growth rate typically depends on current population (logistic growth)\n2. **Substrate concentration (s)**: Follows Monod kinetics (substrate-limited growth)\n3. **Temperature (temp)**: Has an optimal range with decline at extremes (Arrhenius-like or cardinal temperature model)\n4. **pH**: Also has an optimal range with decline at extremes\n\nThe most physically meaningful model would combine these effects multiplicatively, as they represent independent biological constraints:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Logistic growth for population density\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model\n    - pH inhibition model\n    \n    The growth rate is the product of these independent factors.\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max rate, params[1] = half-saturation)\n    substrate_factor = s / (params[1] + s)\n    \n    # Temperature factor (optimal temperature model with params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    temp_factor = np.zeros_like(temp)\n    valid_temp = (temp > params[2]) & (temp < params[4])\n    temp_factor[valid_temp] = ((temp[valid_temp] - params[2]) * (temp[valid_temp] - params[4])) / \\\n                              ((temp[valid_temp] - params[2]) * (temp[valid_temp] - params[4]) - \n                               (temp[valid_temp] - params[3])**2)\n    \n    # pH factor (optimal pH with params[5]=pH_min, params[6]=pH_opt, params[7]=pH_max)\n    pH_factor = np.zeros_like(pH)\n    valid_pH = (pH > params[5]) & (pH < params[7])\n    pH_factor[valid_pH] = ((pH[valid_pH] - params[5]) * (pH[valid_pH] - params[7])) / \\\n                          ((pH[valid_pH] - params[5]) * (pH[valid_pH] - params[7]) - \n                          ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.893631422892213,
+  "evaluate_time_seconds": 0.10817575454711914,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 512,
+    "total_tokens": 924,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

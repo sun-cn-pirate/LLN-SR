@@ -1,0 +1,22 @@
+{
+  "sample_order": 1600,
+  "round": 400,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with interaction effects and more realistic biological constraints\"\"\"\n    \n    # Extract parameters (expanded to 10)\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance\n    K_d = params[6]         # Density limitation constant\n    n = params[7]           # Hill coefficient for substrate (steepness)\n    alpha = params[8]       # Temperature-pH interaction strength\n    b_min = params[9]       # Minimum biomass for growth\n    \n    # Substrate Monod term with Hill coefficient for sharper response\n    monod = (s**n) / (K_s**n + s**n)\n    \n    # Temperature factor (Gaussian)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))",
+  "raw_response": "Looking at this task, I need to model bacterial growth rate based on several environmental factors. Let me think through the physical relationships:\n\n1. **Monod kinetics**: Growth rate typically follows Monod kinetics with substrate concentration - it increases with substrate but saturates\n2. **Temperature**: Bacteria have optimal temperature ranges - growth decreases away from optimum (Gaussian-like response)\n3. **pH**: Similar to temperature, bacteria have optimal pH ranges\n4. **Population density**: Growth is limited at high densities (logistic growth)\n\nThe original equations already capture these relationships well. Let me refine them by considering:\n\n- **Interaction effects**: Environmental factors might not be purely multiplicative\n- **Threshold effects**: Some factors might have minimum thresholds\n- **Density dependence**: Could be stronger than simple 1/(1+b/K)\n\nLet me create an improved version that:\n\n1. Adds interaction terms between key factors\n2. Includes a baseline growth rate (can't be exactly zero even in poor conditions)\n3. Makes the density effect more flexible\n4. Adds a substrate threshold effect\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with interaction effects and more realistic biological constraints\"\"\"\n    \n    # Extract parameters (expanded to 10)\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance\n    K_d = params[6]         # Density limitation constant\n    n = params[7]           # Hill coefficient for substrate (steepness)\n    alpha = params[8]       # Temperature-pH interaction strength\n    b_min = params[9]       # Minimum biomass for growth\n    \n    # Substrate Monod term with Hill coefficient for sharper response\n    monod = (s**n) / (K_s**n + s**n)\n    \n    # Temperature factor (Gaussian)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.504973670002073,
+  "evaluate_time_seconds": 0.06971335411071777,
+  "usage": {
+    "prompt_tokens": 950,
+    "completion_tokens": 512,
+    "total_tokens": 1462,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 438
+  }
+}

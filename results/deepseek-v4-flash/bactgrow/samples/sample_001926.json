@@ -1,0 +1,22 @@
+{
+  "sample_order": 1926,
+  "round": 482,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics with substrate inhibition\n    - Asymmetric temperature response (cardinal temperature model)\n    - Asymmetric pH response\n    - Logistic density limitation\n    - Environmental interactions\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, Ki, Tmin, Topt, Tmax, pHmin, pHopt, pHmax, Kd]\n    \"\"\"\n    \n    # Monod kinetics with substrate inhibition (params[0]=μmax, params[1]=Ks, params[2]=Ki)\n    substrate_term = params[0] * s / (params[1] + s + s**2/params[2])\n    \n    # Cardinal temperature model (params[3]=Tmin, params[4]=Topt, params[5]=Tmax)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[5])",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The key relationships are:\n\n1. **Substrate (Monod kinetics)**: Growth increases with substrate but saturates\n2. **Temperature**: Optimal growth at specific temperature (~37°C for E. coli), decreasing above/below\n3. **pH**: Optimal pH (~7 for E. coli), decreasing above/below\n4. **Population density**: Logistic growth limitation as population increases\n\nThe `equation_v0` already has a good physical structure. Let me improve it by considering:\n\n- More realistic temperature response (asymmetric)\n- pH effects that might be asymmetric\n- Potential substrate inhibition at high concentrations\n- Better interaction terms\n\nHere's my improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics with substrate inhibition\n    - Asymmetric temperature response (cardinal temperature model)\n    - Asymmetric pH response\n    - Logistic density limitation\n    - Environmental interactions\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, Ki, Tmin, Topt, Tmax, pHmin, pHopt, pHmax, Kd]\n    \"\"\"\n    \n    # Monod kinetics with substrate inhibition (params[0]=μmax, params[1]=Ks, params[2]=Ki)\n    substrate_term = params[0] * s / (params[1] + s + s**2/params[2])\n    \n    # Cardinal temperature model (params[3]=Tmin, params[4]=Topt, params[5]=Tmax)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[5])\n    temp_term[mask] = ((temp[mask] - params[5]) * (temp[mask] - params[3])**2) / \\\n                     ((params[4] - params[3]) * ((params[4] - params[3]) * (temp[mask] - params[4]) - \\\n                     (params[4] - params[5]) * (params[3] +",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.797716181725264,
+  "evaluate_time_seconds": 0.07223153114318848,
+  "usage": {
+    "prompt_tokens": 671,
+    "completion_tokens": 512,
+    "total_tokens": 1183,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 671
+  }
+}

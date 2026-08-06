@@ -1,0 +1,22 @@
+{
+  "sample_order": 1599,
+  "round": 400,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with additional physical effects.\"\"\"\n    # Extract parameters (using up to 9 for flexibility)\n    k1, k3, c1, c2, F0, omega, phi, offset, coupling = params[:9]\n    \n    # Base restoring forces\n    restoring = -k1 * x - k3 * x**3\n    \n    # Damping terms (both linear and quadratic)\n    damping = -c1 * v - c2 * v * np.abs(v)\n    \n    # Driving force\n    driving = F0 * np.cos(omega * t + phi)\n    \n    # Additional terms for more general behavior\n    # Coupling term between position and velocity (can represent parametric effects)\n    parametric = -coupling * x * v\n    \n    # Constant offset (represents bias or equilibrium shift)\n    offset_term = offset * np.ones_like(t)\n    \n    return restoring + damping + driving + parametric + offset_term",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. Let me analyze the physical system:\n\n1. **Restoring forces**: These oppose displacement (Hooke's law with nonlinear corrections)\n   - Linear: -k₁x\n   - Nonlinear (cubic): -k₃x³ (Duffing oscillator)\n\n2. **Damping forces**: These oppose velocity\n   - Linear: -c₁v (viscous damping)\n   - Nonlinear: -c₂v|v| (quadratic drag)\n\n3. **Driving force**: Periodic external force\n   - F₀cos(ωt + φ)\n\nThe equation should be:\na = -k₁x - k₃x³ - c₁v - c₂v|v| + F₀cos(ωt + φ)\n\nLooking at the existing implementations, `equation_v1` seems to capture this physics well. However, I can improve it by:\n\n1. Adding a constant offset parameter (for symmetry breaking)\n2. Using a more robust formulation for the quadratic damping\n3. Considering potential velocity-position coupling terms\n\nLet me write an improved version:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with additional physical effects.\"\"\"\n    # Extract parameters (using up to 9 for flexibility)\n    k1, k3, c1, c2, F0, omega, phi, offset, coupling = params[:9]\n    \n    # Base restoring forces\n    restoring = -k1 * x - k3 * x**3\n    \n    # Damping terms (both linear and quadratic)\n    damping = -c1 * v - c2 * v * np.abs(v)\n    \n    # Driving force\n    driving = F0 * np.cos(omega * t + phi)\n    \n    # Additional terms for more general behavior\n    # Coupling term between position and velocity (can represent parametric effects)\n    parametric = -coupling * x * v\n    \n    # Constant offset (represents bias or equilibrium shift)\n    offset_term = offset * np.ones_like(t)\n    \n    return restoring + damping + driving + parametric + offset_term\n```",
+  "score": -0.02936032464402579,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.963598231319338,
+  "evaluate_time_seconds": 1.2711491584777832,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 489,
+    "total_tokens": 1389,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 900
+  }
+}

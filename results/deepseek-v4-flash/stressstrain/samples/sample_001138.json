@@ -1,0 +1,22 @@
+{
+  "sample_order": 1138,
+  "round": 285,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod with improved physics.\"\"\"\n    \n    # Temperature in Kelvin (assuming input is in Celsius, add 273.15)\n    T = temp + 273.15\n    T_ref = 293.15  # Reference temperature (20°C)\n    \n    # Temperature ratio for normalization\n    T_ratio = T / T_ref\n    \n    # Young's modulus: E(T) = E_0 * (1 - α_T * (T - T_ref)/T_ref)\n    # Linear decrease with temperature\n    E = params[0] * (1 - params[1] * (T - T_ref) / T_ref)\n    \n    # Yield stress: σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref)/T_ref)\n    # Linear decrease with temperature\n    sigma_y = params[2] * (1 - params[3] * (T - T_ref) / T_ref)\n    \n    # Hardening coefficient: K(T) = K_0 * (T_ref/T)^n_T\n    # Decreases with temperature\n    K = params[4] * np.power(T_ratio, -params[5])\n    \n    # Hardening exponent (relatively temperature-independent for aluminum)\n    n = params[6]\n    \n    # Yield strain\n    epsilon_y = sigma_y / E",
+  "raw_response": "Looking at this problem, I need to discover a mathematical function that represents stress in an Aluminum rod given strain and temperature data across both elastic and plastic regions.\n\nThe physics of this system involves:\n1. **Elastic region**: Hooke's law (σ = Eε) where E is Young's modulus\n2. **Plastic region**: Yield stress followed by work hardening\n3. **Temperature effects**: Both E and yield stress typically decrease with temperature\n\nLooking at the provided equations, `equation_v2` seems to be the most physically complete with:\n- Exponential temperature dependence for E, σ_y, and K\n- Smooth transition between elastic and plastic regions\n- Non-negative stress constraint\n\nHowever, I can improve this further. Let me propose a more physically accurate version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod with improved physics.\"\"\"\n    \n    # Temperature in Kelvin (assuming input is in Celsius, add 273.15)\n    T = temp + 273.15\n    T_ref = 293.15  # Reference temperature (20°C)\n    \n    # Temperature ratio for normalization\n    T_ratio = T / T_ref\n    \n    # Young's modulus: E(T) = E_0 * (1 - α_T * (T - T_ref)/T_ref)\n    # Linear decrease with temperature\n    E = params[0] * (1 - params[1] * (T - T_ref) / T_ref)\n    \n    # Yield stress: σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref)/T_ref)\n    # Linear decrease with temperature\n    sigma_y = params[2] * (1 - params[3] * (T - T_ref) / T_ref)\n    \n    # Hardening coefficient: K(T) = K_0 * (T_ref/T)^n_T\n    # Decreases with temperature\n    K = params[4] * np.power(T_ratio, -params[5])\n    \n    # Hardening exponent (relatively temperature-independent for aluminum)\n    n = params[6]\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a smoothstep function for better continuity\n    transition_width = params[7] * (1 + params",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.366579179186374,
+  "evaluate_time_seconds": 0.0694580078125,
+  "usage": {
+    "prompt_tokens": 864,
+    "completion_tokens": 512,
+    "total_tokens": 1376,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 736
+  }
+}

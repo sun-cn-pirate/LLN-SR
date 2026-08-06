@@ -1,0 +1,22 @@
+{
+  "sample_order": 1825,
+  "round": 457,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better temperature dependence and numerical stability.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at reference temperature (GPa)\n    alpha = params[1]    # Temperature exponent for modulus\n    T_ref = params[2]    # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]        # Ramberg-Osgood hardening exponent\n    beta = params[5]     # Temperature softening coefficient\n    m = params[6]        # Temperature softening exponent\n    K = params[7]        # Strength coefficient for plastic region\n    \n    # Temperature-dependent properties using power law\n    temp_norm = np.maximum(temp - T_ref, 0)  # Only consider temperatures above reference\n    E = E0 * (1 - alpha * temp_norm) ** 0.5  # Temperature affects modulus\n    sigma_y = sigma_y0 * (1 - beta * temp_norm) ** m  # Temperature affects yield strength\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical behavior:\n\n1. **Elastic region**: Linear stress-strain relationship (Hooke's law)\n2. **Plastic region**: Non-linear behavior with strain hardening\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with temperature\n\nThe Ramberg-Osgood model is a good starting point, but let me think about what improvements could be made:\n\n**Key improvements for v2:**\n- The current models use exponential or linear temperature dependence, but for aluminum, the temperature dependence is often better modeled with a power law\n- Need to ensure smooth transition between elastic and plastic regions\n- The hardening behavior might need a more sophisticated formulation\n- Consider that the Ramberg-Osgood equation can be reformulated for better numerical stability\n\nLet me create a more robust version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better temperature dependence and numerical stability.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at reference temperature (GPa)\n    alpha = params[1]    # Temperature exponent for modulus\n    T_ref = params[2]    # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]        # Ramberg-Osgood hardening exponent\n    beta = params[5]     # Temperature softening coefficient\n    m = params[6]        # Temperature softening exponent\n    K = params[7]        # Strength coefficient for plastic region\n    \n    # Temperature-dependent properties using power law\n    temp_norm = np.maximum(temp - T_ref, 0)  # Only consider temperatures above reference\n    E = E0 * (1 - alpha * temp_norm) ** 0.5  # Temperature affects modulus\n    sigma_y = sigma_y0 * (1 - beta * temp_norm) ** m  # Temperature affects yield strength\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.937060314696282,
+  "evaluate_time_seconds": 0.07171750068664551,
+  "usage": {
+    "prompt_tokens": 1008,
+    "completion_tokens": 512,
+    "total_tokens": 1520,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 112
+  }
+}

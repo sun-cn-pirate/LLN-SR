@@ -1,0 +1,22 @@
+{
+  "sample_order": 1156,
+  "round": 289,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Parameters with physical meaning:\n    # params[0]: E₀ (Young's modulus at 0K)\n    # params[1]: α (temperature coefficient for modulus)\n    # params[2]: K (strain hardening coefficient)\n    # params[3]: n (strain hardening exponent)\n    # params[4]: σᵧ₀ (yield stress at 0K)\n    # params[5]: β (temperature coefficient for yield)\n    # params[6]: transition sharpness\n    # params[7]: m (thermal softening exponent for plastic region)\n    \n    # Temperature-dependent elastic modulus\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[4] * (1 - params[5] * temp)\n    \n    # Ensure yield stress is positive\n    sigma_y = np.maximum(sigma_y, 0.01)\n    \n    # Yield strain\n    eps_y = sigma_y / E_T\n    \n    # Separate elastic and plastic strain\n    elastic_strain = np.minimum(strain, eps_y)\n    plastic_strain = np.maximum(strain - eps_y, 0)\n    \n    # Elastic stress\n    elastic_stress = E_T * elastic_strain",
+  "raw_response": "Looking at the physical problem of stress-strain behavior in aluminum rods, I need to consider:\n\n1. **Elastic region**: Linear relationship (Hooke's law) where σ = E·ε\n2. **Plastic region**: Non-linear hardening behavior (power law)\n3. **Temperature effects**: \n   - Reduces elastic modulus\n   - Reduces yield strength\n   - Affects strain hardening rate\n\nThe key physical relationships:\n\n**Elastic region**: \n- σ = E(T)·ε where E(T) = E₀(1 - α·T)\n\n**Plastic region**: \n- Power law hardening: σ = K·εⁿ\n- Yield stress decreases with temperature: σᵧ(T) = σᵧ₀(1 - β·T)\n\n**Transition**: \n- Smooth transition between elastic and plastic regions\n\nLet me create a comprehensive equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Parameters with physical meaning:\n    # params[0]: E₀ (Young's modulus at 0K)\n    # params[1]: α (temperature coefficient for modulus)\n    # params[2]: K (strain hardening coefficient)\n    # params[3]: n (strain hardening exponent)\n    # params[4]: σᵧ₀ (yield stress at 0K)\n    # params[5]: β (temperature coefficient for yield)\n    # params[6]: transition sharpness\n    # params[7]: m (thermal softening exponent for plastic region)\n    \n    # Temperature-dependent elastic modulus\n    E_T = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress\n    sigma_y = params[4] * (1 - params[5] * temp)\n    \n    # Ensure yield stress is positive\n    sigma_y = np.maximum(sigma_y, 0.01)\n    \n    # Yield strain\n    eps_y = sigma_y / E_T\n    \n    # Separate elastic and plastic strain\n    elastic_strain = np.minimum(strain, eps_y)\n    plastic_strain = np.maximum(strain - eps_y, 0)\n    \n    # Elastic stress\n    elastic_stress = E_T * elastic_strain\n    \n    # Plastic stress with power law",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.8826935100369155,
+  "evaluate_time_seconds": 0.10782408714294434,
+  "usage": {
+    "prompt_tokens": 661,
+    "completion_tokens": 512,
+    "total_tokens": 1173,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 21
+  }
+}

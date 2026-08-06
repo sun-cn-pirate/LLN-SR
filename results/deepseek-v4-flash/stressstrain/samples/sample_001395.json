@@ -1,0 +1,22 @@
+{
+  "sample_order": 1395,
+  "round": 349,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod using Ramberg-Osgood relationship:\n    strain = stress/E + (stress/K)^(1/n)\n    \n    With temperature-dependent material properties:\n    - E decreases with temperature (linear)\n    - Yield strength decreases with temperature\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: E at reference temperature (20°C)\n    # params[1]: temperature coefficient (negative for decrease)\n    E = params[0] * (1.0 + params[1] * (temp - 20))\n    \n    # Temperature-dependent yield strength\n    # params[2]: yield strength at reference temperature\n    # params[3]: temperature softening parameter\n    sigma_y = params[2] * np.exp(-params[3] * (temp - 20))\n    \n    # Ramberg-Osgood parameters\n    # params[4]: strength coefficient K\n    # params[5]: strain hardening exponent n\n    K = params[4]\n    n = params[5]\n    \n    # Calculate yield strain\n    epsilon_y = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Separate elastic and plastic regions\n    elastic_mask = strain <= epsilon_y\n    plastic_mask = ~elastic_mask\n    \n    # Elastic region: Hooke's law\n    stress[elastic_mask] = E * strain[elastic_mask]",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. \n\nThe key physical relationships are:\n1. **Elastic region**: Linear relationship (Hooke's law) where stress = E × strain\n2. **Plastic region**: Non-linear with strain hardening\n3. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n\nThe Ramberg-Osgood equation is a natural fit, which relates stress and strain as:\nε = σ/E + (σ/K)^(1/n)\n\nThis can be rearranged to solve for stress given strain. Let me create a more physically accurate model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod using Ramberg-Osgood relationship:\n    strain = stress/E + (stress/K)^(1/n)\n    \n    With temperature-dependent material properties:\n    - E decreases with temperature (linear)\n    - Yield strength decreases with temperature\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: E at reference temperature (20°C)\n    # params[1]: temperature coefficient (negative for decrease)\n    E = params[0] * (1.0 + params[1] * (temp - 20))\n    \n    # Temperature-dependent yield strength\n    # params[2]: yield strength at reference temperature\n    # params[3]: temperature softening parameter\n    sigma_y = params[2] * np.exp(-params[3] * (temp - 20))\n    \n    # Ramberg-Osgood parameters\n    # params[4]: strength coefficient K\n    # params[5]: strain hardening exponent n\n    K = params[4]\n    n = params[5]\n    \n    # Calculate yield strain\n    epsilon_y = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Separate elastic and plastic regions\n    elastic_mask = strain <= epsilon_y\n    plastic_mask = ~elastic_mask\n    \n    # Elastic region: Hooke's law\n    stress[elastic_mask] = E * strain[elastic_mask]\n    \n    # Plastic region: Solve Ramberg-Osgood equation iteratively\n    if np.any(plastic_mask):\n        # Initial guess: linear extrapolation from yield point\n        sigma_guess = sigma_y +",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: operands could not be broadcast together with shapes (2161,) (0,) ",
+  "sample_time_seconds": 5.479850932024419,
+  "evaluate_time_seconds": 0.07043814659118652,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 512,
+    "total_tokens": 1412,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 388
+  }
+}

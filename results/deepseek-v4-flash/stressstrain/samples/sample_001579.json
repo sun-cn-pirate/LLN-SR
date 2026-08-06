@@ -1,0 +1,22 @@
+{
+  "sample_order": 1579,
+  "round": 395,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]      # Thermal coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    n = params[4]            # Strain hardening exponent\n    K = params[5]            # Strength coefficient (MPa)\n    alpha_sigma = params[6]  # Thermal coefficient for yield stress (1/K)\n    \n    # Ensure strain is non-negative\n    strain_safe = np.maximum(strain, 0)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_sigma * (temp - T_ref))\n    \n    # Yield strain (temperature dependent)\n    eps_y = sigma_y / E\n    \n    # Elastic stress\n    sigma_elastic = E * strain_safe\n    \n    # Plastic stress using power-law hardening (Ludwik equation)\n    # σ = σ_y + K(ε - ε_y)^n\n    plastic_strain = np.maximum(strain_safe - eps_y, 0)\n    sigma_plastic = sigma_y + K * (plastic_strain**n)\n    \n    # Smooth transition using smoothstep function\n    # This ensures continuity and differentiability\n    transition = 0.5 * (1 + np.tanh((strain_safe - eps_y) / (0.1 * eps_y)))\n    \n    # Combine elastic and plastic regions\n    stress = sigma_elastic * (1 - transition)",
+  "raw_response": "Looking at the problem, I need to model stress-strain behavior of aluminum with temperature dependence, covering both elastic and plastic regions. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress = E(T) × strain (Hooke's law)\n2. **Plastic region**: Power-law hardening (σ = Kε^n)\n3. **Temperature effects**: \n   - Young's modulus decreases with temperature\n   - Yield stress decreases with temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]      # Thermal coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    n = params[4]            # Strain hardening exponent\n    K = params[5]            # Strength coefficient (MPa)\n    alpha_sigma = params[6]  # Thermal coefficient for yield stress (1/K)\n    \n    # Ensure strain is non-negative\n    strain_safe = np.maximum(strain, 0)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_sigma * (temp - T_ref))\n    \n    # Yield strain (temperature dependent)\n    eps_y = sigma_y / E\n    \n    # Elastic stress\n    sigma_elastic = E * strain_safe\n    \n    # Plastic stress using power-law hardening (Ludwik equation)\n    # σ = σ_y + K(ε - ε_y)^n\n    plastic_strain = np.maximum(strain_safe - eps_y, 0)\n    sigma_plastic = sigma_y + K * (plastic_strain**n)\n    \n    # Smooth transition using smoothstep function\n    # This ensures continuity and differentiability\n    transition = 0.5 * (1 + np.tanh((strain_safe - eps_y) / (0.1 * eps_y)))\n    \n    # Combine elastic and plastic regions\n    stress = sigma_elastic * (1 - transition)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.836230351123959,
+  "evaluate_time_seconds": 0.07078361511230469,
+  "usage": {
+    "prompt_tokens": 946,
+    "completion_tokens": 512,
+    "total_tokens": 1458,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 818
+  }
+}

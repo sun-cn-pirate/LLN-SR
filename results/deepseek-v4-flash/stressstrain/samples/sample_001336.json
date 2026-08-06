@@ -1,0 +1,22 @@
+{
+  "sample_order": 1336,
+  "round": 334,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]   # Reference temperature (°C)\n    K = params[3]       # Strength coefficient for plastic region\n    n = params[4]       # Strain hardening exponent\n    yield_strain_coeff = params[5]  # Coefficient for yield strain\n    beta = params[6]    # Temperature sensitivity for yield strength\n    gamma = params[7]   # Temperature sensitivity for hardening\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # Typical for metals: E decreases ~0.5% per 100°C\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Ensure E doesn't go negative\n    \n    # Temperature-dependent yield stress\n    # Yield strength decreases with temperature\n    sigma_y = yield_strain_coeff * (1 - beta * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 0.01 * yield_strain_coeff)\n    \n    # Temperature-dependent yield strain\n    strain_yield = sigma_y / E\n    \n    # Temperature-dependent hardening coefficient\n    K_eff = K * (1 - gamma * (temp - T_ref))\n    K_eff = np.maximum(K_eff, 0.1 * K)\n    \n    # Initialize stress array\n    stress = np.zeros_l",
+  "raw_response": "Looking at this problem, I need to model stress in an Aluminum rod considering both elastic and plastic regions, with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's Law (σ = E·ε), where E is temperature-dependent\n2. **Plastic region**: Follows power-law hardening (σ = K·ε^n) beyond yield point\n3. **Temperature effects**: \n   - Young's modulus decreases with temperature\n   - Yield strength decreases with temperature\n   - Strain hardening behavior may change\n\nLet me create a comprehensive version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]   # Reference temperature (°C)\n    K = params[3]       # Strength coefficient for plastic region\n    n = params[4]       # Strain hardening exponent\n    yield_strain_coeff = params[5]  # Coefficient for yield strain\n    beta = params[6]    # Temperature sensitivity for yield strength\n    gamma = params[7]   # Temperature sensitivity for hardening\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # Typical for metals: E decreases ~0.5% per 100°C\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Ensure E doesn't go negative\n    \n    # Temperature-dependent yield stress\n    # Yield strength decreases with temperature\n    sigma_y = yield_strain_coeff * (1 - beta * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 0.01 * yield_strain_coeff)\n    \n    # Temperature-dependent yield strain\n    strain_yield = sigma_y / E\n    \n    # Temperature-dependent hardening coefficient\n    K_eff = K * (1 - gamma * (temp - T_ref))\n    K_eff = np.maximum(K_eff, 0.1 * K)\n    \n    # Initialize stress array\n    stress = np.zeros_l",
+  "score": null,
+  "valid": false,
+  "error_reason": "AttributeError: module 'numpy' has no attribute 'zeros_l'",
+  "sample_time_seconds": 4.466510846745223,
+  "evaluate_time_seconds": 0.07061576843261719,
+  "usage": {
+    "prompt_tokens": 966,
+    "completion_tokens": 512,
+    "total_tokens": 1478,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 70
+  }
+}

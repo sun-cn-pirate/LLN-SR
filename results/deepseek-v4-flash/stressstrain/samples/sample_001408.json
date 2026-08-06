@@ -1,0 +1,22 @@
+{
+  "sample_order": 1408,
+  "round": 352,
+  "island_id": 1,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with smooth transition and better physical modeling.\"\"\"\n    \n    # Physical parameters with better constraints\n    E0 = np.abs(params[0]) + 50.0           # Young's modulus at reference temp (GPa), ensure positive\n    alpha_E = np.abs(params[1]) * 0.001     # Temperature coefficient for E (1/K), small positive\n    T_ref = params[2]                       # Reference temperature (K)\n    sigma_y0 = np.abs(params[3]) + 10.0     # Initial yield stress at T_ref (MPa), ensure positive\n    alpha_y = np.abs(params[4]) * 0.001     # Temperature coefficient for yield stress (1/K)\n    K = np.abs(params[5]) + 100.0           # Strain hardening coefficient\n    n = np.abs(params[6]) + 0.1             # Strain hardening exponent (typically 0.1-0.5)\n    beta = np.abs(params[7]) + 0.1          # Transition sharpness parameter\n    \n    # Temperature-dependent properties (ensure they stay positive)\n    delta_T = temp - T_ref\n    E_T = np.maximum(E0 * (1 - alpha_E * delta_T), 0.1 * E0)  # Don't let E go to zero\n    sigma_y = np.maximum(sigma_y0 * (1 - alpha_y * delta_T), 0.1 * sigma_y0)\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E_T",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, capturing both elastic and plastic regions. Let me analyze the physics:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε) with temperature-dependent Young's modulus\n2. **Plastic region**: Stress follows strain hardening behavior (typically power law) with temperature-dependent yield stress\n3. **Temperature effects**: Both E and yield stress decrease with increasing temperature\n\nThe existing versions have some issues:\n- Hard transitions between regions\n- No smooth transition mechanism\n- Parameters might need better physical constraints\n\nLet me create an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with smooth transition and better physical modeling.\"\"\"\n    \n    # Physical parameters with better constraints\n    E0 = np.abs(params[0]) + 50.0           # Young's modulus at reference temp (GPa), ensure positive\n    alpha_E = np.abs(params[1]) * 0.001     # Temperature coefficient for E (1/K), small positive\n    T_ref = params[2]                       # Reference temperature (K)\n    sigma_y0 = np.abs(params[3]) + 10.0     # Initial yield stress at T_ref (MPa), ensure positive\n    alpha_y = np.abs(params[4]) * 0.001     # Temperature coefficient for yield stress (1/K)\n    K = np.abs(params[5]) + 100.0           # Strain hardening coefficient\n    n = np.abs(params[6]) + 0.1             # Strain hardening exponent (typically 0.1-0.5)\n    beta = np.abs(params[7]) + 0.1          # Transition sharpness parameter\n    \n    # Temperature-dependent properties (ensure they stay positive)\n    delta_T = temp - T_ref\n    E_T = np.maximum(E0 * (1 - alpha_E * delta_T), 0.1 * E0)  # Don't let E go to zero\n    sigma_y = np.maximum(sigma_y0 * (1 - alpha_y * delta_T), 0.1 * sigma_y0)\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E_T\n    \n    # Elastic stress (Hooke's law)\n    stress_elastic = E_T *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.547470023855567,
+  "evaluate_time_seconds": 0.07129526138305664,
+  "usage": {
+    "prompt_tokens": 982,
+    "completion_tokens": 512,
+    "total_tokens": 1494,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 854
+  }
+}

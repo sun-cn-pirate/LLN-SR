@@ -1,0 +1,22 @@
+{
+  "sample_order": 1422,
+  "round": 356,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate.\n    \n    Combines Monod kinetics for substrate, logistic growth for population,\n    and Gaussian-like responses for temperature and pH optima.\n    \"\"\"\n    # Unpack parameters\n    mu_max = params[0]  # Maximum growth rate\n    Ks = params[1]      # Substrate half-saturation constant\n    K = params[2]       # Carrying capacity\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Logistic growth term (density-dependent)\n    density_term = np.maximum(0, 1 - b / K)\n    \n    # Temperature response (optimal at 37°C for E. coli)\n    temp_opt = 37.0\n    temp_width = params[3]  # Temperature sensitivity\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width ** 2))\n    \n    # pH response (optimal at 7.0 for E. coli)\n    pH_opt = 7.0\n    pH_width = params[4]  # pH sensitivity\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * substrate_term * density_term * temp_term * pH_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. coli bacterial growth rate. Let me analyze the physical relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - growth slows as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: E. coli has optimal growth near 37°C, with reduced growth at extreme temperatures\n4. **pH level**: E. coli grows best near neutral pH (~7), with reduced growth at extremes\n\nThe most physically meaningful model would combine these factors multiplicatively, as each represents a limiting factor:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate.\n    \n    Combines Monod kinetics for substrate, logistic growth for population,\n    and Gaussian-like responses for temperature and pH optima.\n    \"\"\"\n    # Unpack parameters\n    mu_max = params[0]  # Maximum growth rate\n    Ks = params[1]      # Substrate half-saturation constant\n    K = params[2]       # Carrying capacity\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Logistic growth term (density-dependent)\n    density_term = np.maximum(0, 1 - b / K)\n    \n    # Temperature response (optimal at 37°C for E. coli)\n    temp_opt = 37.0\n    temp_width = params[3]  # Temperature sensitivity\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width ** 2))\n    \n    # pH response (optimal at 7.0 for E. coli)\n    pH_opt = 7.0\n    pH_width = params[4]  # pH sensitivity\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * substrate_term * density_term * temp_term * pH_term\n    \n    return growth_rate\n```\n\nThis equation captures:\n- **Monod kinetics**: Substrate limitation with saturation\n-",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.689202472101897,
+  "evaluate_time_seconds": 0.07515835762023926,
+  "usage": {
+    "prompt_tokens": 933,
+    "completion_tokens": 512,
+    "total_tokens": 1445,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 421
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 1732,
+  "round": 433,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic temperature and pH responses.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    pH_opt = params[5]      # Optimal pH\n    pH_min = params[6]      # Minimum pH for growth\n    pH_max = params[7]      # Maximum pH for growth\n    \n    # Monod kinetics for substrate limitation (saturating function)\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect using Ratkowsky equation (square-root model)\n    # This is more biologically realistic than Gaussian\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp >= T_min) & (temp <= T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_min) * (1 - np.exp(0.3 * (temp[valid_temp] - T_max))))**2",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nThe most common and physically meaningful model for bacterial growth is the Monod equation, which describes substrate-limited growth. However, we also need to account for temperature and pH effects since bacteria have optimal conditions for these parameters.\n\nThe key physical relationships are:\n1. **Population density effect**: Growth rate should increase with population density (more cells = more total growth)\n2. **Substrate limitation**: Growth follows Monod kinetics - increases with substrate but saturates at high concentrations\n3. **Temperature effect**: Bacteria have an optimal temperature, with growth decreasing above and below this optimum (Gaussian-like response)\n4. **pH effect**: Similarly, bacteria have an optimal pH with reduced growth at extremes\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic temperature and pH responses.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    pH_opt = params[5]      # Optimal pH\n    pH_min = params[6]      # Minimum pH for growth\n    pH_max = params[7]      # Maximum pH for growth\n    \n    # Monod kinetics for substrate limitation (saturating function)\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect using Ratkowsky equation (square-root model)\n    # This is more biologically realistic than Gaussian\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp >= T_min) & (temp <= T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_min) * (1 - np.exp(0.3 * (temp[valid_temp] - T_max))))**2\n    \n    # pH effect using a modified Gaussian with asymmetric response\n    # Bacteria typically have a sharp",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.831851441878825,
+  "evaluate_time_seconds": 0.07013988494873047,
+  "usage": {
+    "prompt_tokens": 842,
+    "completion_tokens": 512,
+    "total_tokens": 1354,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 74
+  }
+}

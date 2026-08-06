@@ -1,0 +1,22 @@
+{
+  "sample_order": 1116,
+  "round": 279,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type)\n    - Gaussian pH response\n    - Logistic density-dependent inhibition\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant Ks (typically 0.01-1 g/L)\n    Ks = np.abs(params[0]) + 1e-6  # ensure positive\n    monod_term = s / (s + Ks)\n    \n    # Temperature response using Ratkowsky-like model\n    # params[1] = T_min, params[2] = T_opt, params[3] = T_max\n    T_min = params[1]\n    T_opt = params[2] \n    T_max = params[3]\n    \n    # Piecewise temperature response\n    temp_term = np.zeros_like(temp)\n    # Below optimum: linear increase from T_min to T_opt\n    below_opt = (temp >= T_min) & (temp <= T_opt)\n    temp_term[below_opt] = ((temp[below_opt] - T_min) / (T_opt - T_min))\n    \n    # Above optimum: linear decrease from T_opt to T_max\n    above_opt = (temp > T_opt) & (temp <= T_max)\n    temp_term[above_opt] = ((T_max - temp[above_opt]) / (T_max - T_opt))\n    \n    # Add a power factor for sharper response near optimum\n    temp",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. The most physically meaningful approach would be to combine:\n\n1. **Monod kinetics** for substrate limitation (substrate concentration)\n2. **Temperature response** (cardinal temperature model with minimum, optimum, and maximum)\n3. **pH response** (usually bell-shaped curve around optimal pH)\n4. **Population density effects** (logistic growth with carrying capacity)\n\nThe `equation_v0` already implements a good physically-based model. Let me improve it further by making it more robust and accounting for potential interactions:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type)\n    - Gaussian pH response\n    - Logistic density-dependent inhibition\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant Ks (typically 0.01-1 g/L)\n    Ks = np.abs(params[0]) + 1e-6  # ensure positive\n    monod_term = s / (s + Ks)\n    \n    # Temperature response using Ratkowsky-like model\n    # params[1] = T_min, params[2] = T_opt, params[3] = T_max\n    T_min = params[1]\n    T_opt = params[2] \n    T_max = params[3]\n    \n    # Piecewise temperature response\n    temp_term = np.zeros_like(temp)\n    # Below optimum: linear increase from T_min to T_opt\n    below_opt = (temp >= T_min) & (temp <= T_opt)\n    temp_term[below_opt] = ((temp[below_opt] - T_min) / (T_opt - T_min))\n    \n    # Above optimum: linear decrease from T_opt to T_max\n    above_opt = (temp > T_opt) & (temp <= T_max)\n    temp_term[above_opt] = ((T_max - temp[above_opt]) / (T_max - T_opt))\n    \n    # Add a power factor for sharper response near optimum\n    temp",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.228365130722523,
+  "evaluate_time_seconds": 0.06930851936340332,
+  "usage": {
+    "prompt_tokens": 700,
+    "completion_tokens": 512,
+    "total_tokens": 1212,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 700
+  }
+}

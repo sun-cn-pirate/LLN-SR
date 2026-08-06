@@ -1,0 +1,22 @@
+{
+  "sample_order": 1964,
+  "round": 491,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with carrying capacity (density dependence)\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature optimum (E. Coli optimal ~37°C)\n    - Gaussian pH optimum (E. Coli optimal ~7)\n    \"\"\"\n    \n    # Logistic growth term: μ_max * b * (1 - b/K)\n    # params[0] = maximum growth rate (μ_max)\n    # params[1] = carrying capacity (K)\n    logistic_term = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate: s/(Ks + s)\n    # params[2] = half-saturation constant (Ks)\n    monod_term = s / (params[2] + s)\n    \n    # Temperature dependence - Gaussian around optimal temperature\n    # params[3] = optimal temperature (T_opt)\n    # params[4] = temperature sensitivity width\n    temp_term = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH dependence - Gaussian around optimal pH\n    # params[5] = optimal pH\n    # params[6] = pH sensitivity width\n    pH_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Combine all terms multiplicatively (each factor limits growth)\n    growth_rate = logistic_term * monod_term * temp_term * pH_term\n    \n    # Add small baseline growth rate (params[7]) for numerical stability\n    return growth_rate + params[7]",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - logistic growth with carrying capacity\n- Substrate concentration (s) - Monod kinetics for substrate limitation\n- Temperature (temp) - optimal temperature around 37°C for E. Coli\n- pH level - optimal pH around 7 for E. Coli\n\nThe equation should combine these factors multiplicatively since each can limit growth independently.\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with carrying capacity (density dependence)\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature optimum (E. Coli optimal ~37°C)\n    - Gaussian pH optimum (E. Coli optimal ~7)\n    \"\"\"\n    \n    # Logistic growth term: μ_max * b * (1 - b/K)\n    # params[0] = maximum growth rate (μ_max)\n    # params[1] = carrying capacity (K)\n    logistic_term = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate: s/(Ks + s)\n    # params[2] = half-saturation constant (Ks)\n    monod_term = s / (params[2] + s)\n    \n    # Temperature dependence - Gaussian around optimal temperature\n    # params[3] = optimal temperature (T_opt)\n    # params[4] = temperature sensitivity width\n    temp_term = np.exp(-((temp - params[3])**2) / (2 * params[4]**2))\n    \n    # pH dependence - Gaussian around optimal pH\n    # params[5] = optimal pH\n    # params[6] = pH sensitivity width\n    pH_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Combine all terms multiplicatively (each factor limits growth)\n    growth_rate = logistic_term * monod_term * temp_term * pH_term\n    \n    # Add small baseline growth rate (params[7]) for numerical stability\n    return growth_rate + params[7]\n```",
+  "score": -0.01939315008963057,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 3.7396509586833417,
+  "evaluate_time_seconds": 0.11549901962280273,
+  "usage": {
+    "prompt_tokens": 1017,
+    "completion_tokens": 495,
+    "total_tokens": 1512,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 761
+  }
+}

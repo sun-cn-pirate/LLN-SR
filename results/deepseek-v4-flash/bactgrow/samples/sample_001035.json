@@ -1,0 +1,22 @@
+{
+  "sample_order": 1035,
+  "round": 259,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with Arrhenius temperature dependence and refined pH effects\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_ref = params[2]       # Reference temperature (K)\n    E_a = params[3]         # Activation energy\n    pH_opt = params[4]      # Optimal pH\n    pH_range = params[5]    # pH range parameter\n    K_d = params[6]         # Density limitation constant\n    \n    # Convert temperature to Kelvin (assuming input is in Celsius)\n    temp_k = temp + 273.15\n    \n    # Monod term for substrate limitation\n    monod = s / (K_s + s)\n    \n    # Arrhenius temperature factor (using reference temperature)\n    R = 8.314  # Gas constant\n    temp_factor = np.exp(-E_a / (R * temp_k)) * np.exp(E_a / (R * T_ref))\n    \n    # pH factor using a bell-shaped curve centered at pH_opt\n    # More physiologically relevant than Gaussian\n    ph_factor = 1.0 / (1.0 + ((pH - pH_opt) / pH_range)**2)",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that models E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nThe current equation_v0 uses Monod kinetics with Gaussian temperature and pH factors, plus a logistic density limitation. Let me think about what could be improved:\n\n1. **Physical considerations**:\n   - The Arrhenius equation is often more appropriate for temperature effects than Gaussian\n   - The pH effect might be better modeled with a different functional form\n   - Density effects could include both positive and negative feedback\n\n2. **Potential improvements**:\n   - Use Arrhenius-type temperature dependence with activation energy\n   - Consider pH through a more physiologically relevant function\n   - Add interaction terms between variables\n\nLet me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with Arrhenius temperature dependence and refined pH effects\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_ref = params[2]       # Reference temperature (K)\n    E_a = params[3]         # Activation energy\n    pH_opt = params[4]      # Optimal pH\n    pH_range = params[5]    # pH range parameter\n    K_d = params[6]         # Density limitation constant\n    \n    # Convert temperature to Kelvin (assuming input is in Celsius)\n    temp_k = temp + 273.15\n    \n    # Monod term for substrate limitation\n    monod = s / (K_s + s)\n    \n    # Arrhenius temperature factor (using reference temperature)\n    R = 8.314  # Gas constant\n    temp_factor = np.exp(-E_a / (R * temp_k)) * np.exp(E_a / (R * T_ref))\n    \n    # pH factor using a bell-shaped curve centered at pH_opt\n    # More physiologically relevant than Gaussian\n    ph_factor = 1.0 / (1.0 + ((pH - pH_opt) / pH_range)**2)\n    \n    # Population density factor with both limitation and potential enhancement\n    # Using a modified logistic function",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.3543721521273255,
+  "evaluate_time_seconds": 0.06962227821350098,
+  "usage": {
+    "prompt_tokens": 916,
+    "completion_tokens": 512,
+    "total_tokens": 1428,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 660
+  }
+}

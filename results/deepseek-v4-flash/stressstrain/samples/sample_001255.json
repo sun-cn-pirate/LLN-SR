@@ -1,0 +1,22 @@
+{
+  "sample_order": 1255,
+  "round": 314,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved stress model for aluminum rod with:\n    - Temperature-dependent elastic modulus (empirical relationship)\n    - Temperature-dependent yield strength\n    - Voce-type hardening with saturation\n    - Smooth transition using smoothstep function\n    - Better numerical stability\n    \"\"\"\n    # Reference temperature (K) - typical room temperature\n    T_ref = 300.0\n    \n    # Temperature ratio (normalized)\n    T_ratio = temp / T_ref\n    \n    # Temperature-dependent elastic modulus (Aluminum: E decreases ~10% per 100K above room temp)\n    # Using empirical relationship: E(T) = E_0 * (1 - α*(T - T_ref)/T_ref)\n    E = params[0] * (1.0 - params[1] * (T_ratio - 1.0))\n    \n    # Temperature-dependent yield strength (similar linear decrease)\n    yield_stress = params[2] * (1.0 - params[3] * (T_ratio - 1.0))\n    \n    # Elastic strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Voce hardening parameters (saturation-type hardening)\n    # σ_plastic = σ_y + K * (1 - exp(-n * ε_p))\n    K = params[4] * (1.0 - params[5] * (T_ratio - 1.0))  # saturation stress\n    n = params[6]  # hardening rate\n    \n    # Plastic stress using Voce model (more realistic than power law)\n    plastic",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The v1 version already has a good structure with:\n\n1. Temperature-dependent elastic modulus\n2. Temperature-dependent yield strength  \n3. Ramberg-Osgood type plastic hardening\n4. Smooth transition between elastic and plastic regions\n\nHowever, I can improve this by:\n\n1. Making the model more physically accurate with better temperature scaling\n2. Adding more sophisticated hardening behavior\n3. Improving the transition smoothness\n4. Considering the actual physics of aluminum deformation\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved stress model for aluminum rod with:\n    - Temperature-dependent elastic modulus (empirical relationship)\n    - Temperature-dependent yield strength\n    - Voce-type hardening with saturation\n    - Smooth transition using smoothstep function\n    - Better numerical stability\n    \"\"\"\n    # Reference temperature (K) - typical room temperature\n    T_ref = 300.0\n    \n    # Temperature ratio (normalized)\n    T_ratio = temp / T_ref\n    \n    # Temperature-dependent elastic modulus (Aluminum: E decreases ~10% per 100K above room temp)\n    # Using empirical relationship: E(T) = E_0 * (1 - α*(T - T_ref)/T_ref)\n    E = params[0] * (1.0 - params[1] * (T_ratio - 1.0))\n    \n    # Temperature-dependent yield strength (similar linear decrease)\n    yield_stress = params[2] * (1.0 - params[3] * (T_ratio - 1.0))\n    \n    # Elastic strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Plastic strain (only positive beyond yield)\n    plastic_strain = np.maximum(strain - yield_strain, 0)\n    \n    # Voce hardening parameters (saturation-type hardening)\n    # σ_plastic = σ_y + K * (1 - exp(-n * ε_p))\n    K = params[4] * (1.0 - params[5] * (T_ratio - 1.0))  # saturation stress\n    n = params[6]  # hardening rate\n    \n    # Plastic stress using Voce model (more realistic than power law)\n    plastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'plastic' is not defined",
+  "sample_time_seconds": 5.052679436281323,
+  "evaluate_time_seconds": 0.06534624099731445,
+  "usage": {
+    "prompt_tokens": 721,
+    "completion_tokens": 512,
+    "total_tokens": 1233,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 81
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 1360,
+  "round": 340,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_b = params[6]         # Crowding constant\n    \n    # Monod term for substrate limitation\n    # Growth increases with substrate but saturates\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian for optimal temperature)\n    # Growth is maximum at T_opt, decreases away from it\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian for optimal pH)\n    # Growth is maximum at pH_opt, decreases away from it\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population density effect (logistic inhibition)\n    # As density increases, growth rate decreases (crowding)\n    density_effect = 1.0 / (1.0 + b / K_b)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. The key biological relationships are:\n\n1. **Substrate limitation** - Monod kinetics (substrate concentration affects growth)\n2. **Temperature effect** - Gaussian optimal temperature curve\n3. **pH effect** - Gaussian optimal pH curve  \n4. **Population density** - Logistic/crowding inhibition\n\nThe original `equation_v0` has a critical flaw: the density term `b / (Kb + b)` actually increases with density, which is wrong for growth rate (should decrease with crowding). Also, `equation_v1` has a bug - it returns `temp` instead of the full expression.\n\nLet me create a corrected version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    K_b = params[6]         # Crowding constant\n    \n    # Monod term for substrate limitation\n    # Growth increases with substrate but saturates\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian for optimal temperature)\n    # Growth is maximum at T_opt, decreases away from it\n    temp_effect = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian for optimal pH)\n    # Growth is maximum at pH_opt, decreases away from it\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Population density effect (logistic inhibition)\n    # As density increases, growth rate decreases (crowding)\n    density_effect = 1.0 / (1.0 + b / K_b)\n    \n    # Combine all effects multiplicatively\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.507116279099137,
+  "evaluate_time_seconds": 0.07014751434326172,
+  "usage": {
+    "prompt_tokens": 880,
+    "completion_tokens": 512,
+    "total_tokens": 1392,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 112
+  }
+}

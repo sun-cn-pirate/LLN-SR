@@ -1,0 +1,22 @@
+{
+  "sample_order": 1514,
+  "round": 379,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with explicit elastic-plastic transition\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]       # Hardening exponent\n    beta = params[5]    # Temperature softening coefficient for yield strength (1/K)\n    k = params[6]       # Yield transition sharpness\n    \n    # Temperature-dependent properties\n    E = E0 * np.exp(-alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e-10)\n    \n    # Elastic region: linear stress-strain\n    stress_elastic = E * strain_safe\n    \n    # Plastic region: power law hardening\n    stress_plastic = sigma_y * (1 + k * (strain_safe - sigma_y/E)**n)\n    \n    # Smooth transition using logistic function\n    transition = 1 / (1 + np.exp(-k * (E * strain_safe - sigma_y) / sigma_y))\n    \n    # Combine elastic and plastic responses\n    stress = stress_elastic * (1 - transition) + stress_plastic * transition\n    \n    return stress",
+  "raw_response": "Looking at the problem, we need to model stress in an aluminum rod under both elastic and plastic regions with temperature dependence. The Ramberg-Osgood relationship is a good starting point, but let me think about improvements:\n\n1. The current model assumes a smooth transition, but real aluminum shows a distinct yield point\n2. The temperature dependence could be more realistic\n3. We might need to handle the elastic region more explicitly\n\nHere's an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with explicit elastic-plastic transition\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha = params[1]   # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]       # Hardening exponent\n    beta = params[5]    # Temperature softening coefficient for yield strength (1/K)\n    k = params[6]       # Yield transition sharpness\n    \n    # Temperature-dependent properties\n    E = E0 * np.exp(-alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Handle numerical stability\n    strain_safe = np.maximum(strain, 1e-10)\n    \n    # Elastic region: linear stress-strain\n    stress_elastic = E * strain_safe\n    \n    # Plastic region: power law hardening\n    stress_plastic = sigma_y * (1 + k * (strain_safe - sigma_y/E)**n)\n    \n    # Smooth transition using logistic function\n    transition = 1 / (1 + np.exp(-k * (E * strain_safe - sigma_y) / sigma_y))\n    \n    # Combine elastic and plastic responses\n    stress = stress_elastic * (1 - transition) + stress_plastic * transition\n    \n    return stress\n```",
+  "score": -0.1753564814596113,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.20364707801491,
+  "evaluate_time_seconds": 0.08559560775756836,
+  "usage": {
+    "prompt_tokens": 953,
+    "completion_tokens": 448,
+    "total_tokens": 1401,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 57
+  }
+}

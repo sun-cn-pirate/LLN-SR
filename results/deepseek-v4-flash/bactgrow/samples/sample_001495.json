@@ -1,0 +1,22 @@
+{
+  "sample_order": 1495,
+  "round": 374,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Initial model combining Monod kinetics with environmental factors\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect (Gaussian optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # pH effect (Gaussian optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    \n    # Density-dependent inhibition (logistic growth)\n    K_density = params[6]\n    \n    substrate_term = s / (K_s + s)\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    density_term = 1 - b/K_density\n    \n    return mu_max * substrate_term * temp_term * pH_term * density_term",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. Population density (b) - could have logistic growth effects\n2. Substrate concentration (s) - Monod kinetics\n3. Temperature (temp) - optimal temperature range\n4. pH - optimal pH range\n\nLet me start with a physically meaningful model and improve it:\n\n```python\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Initial model combining Monod kinetics with environmental factors\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect (Gaussian optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # pH effect (Gaussian optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    \n    # Density-dependent inhibition (logistic growth)\n    K_density = params[6]\n    \n    substrate_term = s / (K_s + s)\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    density_term = 1 - b/K_density\n    \n    return mu_max * substrate_term * temp_term * pH_term * density_term\n\n\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic temperature response\"\"\"\n    \n    mu_max = params[0]\n    K_s = params[1]\n    \n    # More realistic temperature response (asymmetric)\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # pH effect\n    pH_opt = params[5]\n    pH_width = params[6]\n    \n    # Density effects\n    K_density = params[7]\n    \n    # Substrate limitation\n    substrate_term = s / (K_s + s)\n    \n    # Temperature response (asymmetric curve)\n    temp_term = np.where(\n        temp < T_opt,\n        np.exp(-((temp - T_opt)**",
+  "score": -0.020907818292879982,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.12096395669505,
+  "evaluate_time_seconds": 0.10698199272155762,
+  "usage": {
+    "prompt_tokens": 659,
+    "completion_tokens": 512,
+    "total_tokens": 1171,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 19
+  }
+}

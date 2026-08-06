@@ -1,0 +1,22 @@
+{
+  "sample_order": 1598,
+  "round": 400,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with interaction effects and substrate toxicity\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance\n    K_d = params[6]         # Density limitation constant\n    K_tox = params[7]       # Substrate toxicity constant (high substrate inhibition)\n    T_pH_interact = params[8]  # Temperature-pH interaction strength\n    \n    # Monod term with substrate inhibition (Haldane kinetics)\n    monod = s / (K_s + s + (s**2 / K_tox))\n    \n    # Temperature factor (Gaussian around optimum with asymmetry)\n    temp_diff = temp - T_opt\n    temp_factor = np.exp(-(temp_diff**2) / (2 * sigma_T**2))\n    \n    # pH factor (Gaussian around optimum)\n    ph_diff = pH - pH_opt",
+  "raw_response": "Looking at the problem, this is about modeling E. Coli bacterial growth rate. The key physical relationships to consider are:\n\n1. **Substrate limitation**: Monod kinetics (Michaelis-Menten type) - growth increases with substrate but saturates\n2. **Temperature effects**: Bacteria have optimal temperature ranges, with reduced growth at extremes\n3. **pH effects**: Similar to temperature, bacteria have optimal pH ranges\n4. **Population density**: Growth slows as population approaches carrying capacity (logistic growth)\n\nThe current equations (v0 and v1) already capture these essential relationships well. However, I can suggest a few improvements:\n\n1. **Add interaction terms**: Temperature and pH often interact in biological systems\n2. **Consider substrate toxicity**: At very high substrate concentrations, growth might decrease\n3. **Use more flexible response curves**: Instead of pure Gaussian, could use broader or sharper responses\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with interaction effects and substrate toxicity\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance\n    K_d = params[6]         # Density limitation constant\n    K_tox = params[7]       # Substrate toxicity constant (high substrate inhibition)\n    T_pH_interact = params[8]  # Temperature-pH interaction strength\n    \n    # Monod term with substrate inhibition (Haldane kinetics)\n    monod = s / (K_s + s + (s**2 / K_tox))\n    \n    # Temperature factor (Gaussian around optimum with asymmetry)\n    temp_diff = temp - T_opt\n    temp_factor = np.exp(-(temp_diff**2) / (2 * sigma_T**2))\n    \n    # pH factor (Gaussian around optimum)\n    ph_diff = pH - pH_opt\n    ph_factor = np.exp(-(ph_diff**2) / (2 * sigma_pH**2",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.35834231460467,
+  "evaluate_time_seconds": 0.07141900062561035,
+  "usage": {
+    "prompt_tokens": 950,
+    "completion_tokens": 512,
+    "total_tokens": 1462,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 438
+  }
+}

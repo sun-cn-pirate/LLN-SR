@@ -1,0 +1,22 @@
+{
+  "sample_order": 1496,
+  "round": 374,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating logistic growth, Monod kinetics, and environmental optima.\"\"\"\n    \n    # Parameters\n    mu_max = params[0]  # Maximum specific growth rate\n    K_s = params[1]     # Half-saturation constant for substrate\n    K_b = params[2]     # Carrying capacity parameter for population\n    T_opt = params[3]   # Optimal temperature\n    T_width = params[4] # Temperature sensitivity\n    pH_opt = params[5]  # Optimal pH\n    pH_width = params[6] # pH sensitivity\n    \n    # Population density effect (logistic growth)\n    # Growth decreases as population approaches carrying capacity\n    population_term = np.maximum(0, 1 - b / K_b)\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian optimum)\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * population_term * substrate_term * temp_term * pH_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering the physical relationships:\n\n1. **Population density (b)**: Growth rate typically depends on current population (logistic growth)\n2. **Substrate concentration (s)**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Optimal temperature with decline on both sides (Gaussian/Arrhenius)\n4. **pH level (pH)**: Optimal pH with decline on both sides (Gaussian)\n\nThe provided `equation_v0` already captures the key physics well with Monod kinetics and Gaussian environmental factors. However, it's missing the population density dependence. Let me improve it:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating logistic growth, Monod kinetics, and environmental optima.\"\"\"\n    \n    # Parameters\n    mu_max = params[0]  # Maximum specific growth rate\n    K_s = params[1]     # Half-saturation constant for substrate\n    K_b = params[2]     # Carrying capacity parameter for population\n    T_opt = params[3]   # Optimal temperature\n    T_width = params[4] # Temperature sensitivity\n    pH_opt = params[5]  # Optimal pH\n    pH_width = params[6] # pH sensitivity\n    \n    # Population density effect (logistic growth)\n    # Growth decreases as population approaches carrying capacity\n    population_term = np.maximum(0, 1 - b / K_b)\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian optimum)\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * population_term * substrate_term * temp_term * pH_term\n    \n    return growth_rate\n```\n\nThis improved version captures:\n- **Logistic growth**: Population density limits growth (term: `1 - b/K_b`)\n- **Monod kinetics**: Substrate limitation follows",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.44334889575839,
+  "evaluate_time_seconds": 0.07692146301269531,
+  "usage": {
+    "prompt_tokens": 659,
+    "completion_tokens": 512,
+    "total_tokens": 1171,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 19
+  }
+}

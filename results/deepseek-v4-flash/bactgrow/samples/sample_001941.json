@@ -1,0 +1,22 @@
+{
+  "sample_order": 1941,
+  "round": 486,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model:\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal temp)\n    - Gaussian pH response (optimal pH)\n    - Growth proportional to biomass\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = half-saturation constant)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian bell curve (params[1] = optimal temp, params[2] = width)\n    temp_effect = np.exp(-0.5 * ((temp - params[1]) / params[2])**2)\n    \n    # pH effect - Gaussian bell curve (params[3] = optimal pH, params[4] = width)\n    ph_effect = np.exp(-0.5 * ((pH - params[3]) / params[4])**2)\n    \n    # Combine effects with biomass and maximum growth rate\n    # params[5] = maximum specific growth rate\n    growth_rate = params[5] * b * substrate_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe key physical relationships are:\n1. **Substrate**: Monod kinetics (saturating relationship)\n2. **Temperature**: Usually has an optimal range with decline on both sides\n3. **pH**: Also has an optimal range\n4. **Population density**: Growth typically depends on available biomass\n\nHere's my solution:\n\n```python\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model:\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal temp)\n    - Gaussian pH response (optimal pH)\n    - Growth proportional to biomass\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = half-saturation constant)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - Gaussian bell curve (params[1] = optimal temp, params[2] = width)\n    temp_effect = np.exp(-0.5 * ((temp - params[1]) / params[2])**2)\n    \n    # pH effect - Gaussian bell curve (params[3] = optimal pH, params[4] = width)\n    ph_effect = np.exp(-0.5 * ((pH - params[3]) / params[4])**2)\n    \n    # Combine effects with biomass and maximum growth rate\n    # params[5] = maximum specific growth rate\n    growth_rate = params[5] * b * substrate_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)\n```\n\nThis model captures the essential physics:\n- **Substrate limitation**: follows Monod kinetics where growth saturates at high substrate concentrations\n- **Temperature**: has an optimal temperature where growth is maximized, declining symmetrically away from it\n- **pH**: similar bell-shaped response with optimal pH\n- **Biomass dependence**: growth rate is proportional to existing biomass (first-order kinetics)\n\nThe parameters would be optimized to fit specific E. coli data, but the functional form represents well-established microbial growth kinetics.",
+  "score": -0.020907761273287553,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.777696760836989,
+  "evaluate_time_seconds": 0.10770845413208008,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 507,
+    "total_tokens": 1407,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 900
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 1087,
+  "round": 272,
+  "island_id": 7,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with smooth elastic-plastic transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temperature)\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Smooth transition parameter (higher = sharper transition)\n    m = params[7]\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening)\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using hyperbolic tangent\n    # This gives a continuous transition between elastic and plastic regions\n    transition = 0.5 * (1 + np.tanh(m * (strain - yield_strain)))\n    \n    # Combine elastic and plastic with smooth weight\n    stress = (1 - transition) * elastic_stress + transition * plastic_stress\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an Aluminum rod as a function of strain and temperature, considering both elastic and plastic regions.\n\nKey physical considerations:\n1. **Elastic region**: Stress follows Hooke's law (σ = Eε) where E is Young's modulus\n2. **Plastic region**: Material yields and work-hardens\n3. **Temperature dependence**: Both E and yield stress decrease with temperature\n4. **Transition**: Smooth transition from elastic to plastic behavior\n\nThe current versions use a min() function to combine elastic and plastic regions, which creates a sharp transition. Let me improve this with a smooth transition:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with smooth elastic-plastic transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (decreases with temperature)\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Smooth transition parameter (higher = sharper transition)\n    m = params[7]\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening)\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using hyperbolic tangent\n    # This gives a continuous transition between elastic and plastic regions\n    transition = 0.5 * (1 + np.tanh(m * (strain - yield_strain)))\n    \n    # Combine elastic and plastic with smooth weight\n    stress = (1 - transition) * elastic_stress + transition * plastic_stress\n    \n    return stress\n```\n\nThis improved version:\n1. Uses a **smooth transition** via hyperbolic tangent instead of sharp min()\n2. The `m` parameter controls how sharp the transition is (higher = sharper)\n3. Maintains temperature dependence in both E and yield stress\n4. Preserves the power-law hardening behavior in the plastic region\n5. More physically realistic for actual aluminum",
+  "score": -0.025315821369312264,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.760265836957842,
+  "evaluate_time_seconds": 0.20505380630493164,
+  "usage": {
+    "prompt_tokens": 707,
+    "completion_tokens": 512,
+    "total_tokens": 1219,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 67
+  }
+}

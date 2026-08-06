@@ -1,0 +1,22 @@
+{
+  "sample_order": 1677,
+  "round": 420,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with physical insights.\n    \n    Physical model:\n    - Elastic region: σ = E(T) * ε, where E decreases linearly with temperature\n    - Plastic region: σ = σ_y(T) + K(T) * (ε - ε_y)^n, where ε_y is yield strain\n    - Temperature-dependent properties follow linear degradation model\n    - Smooth transition using sigmoid function\n    \"\"\"\n    \n    # Temperature in Kelvin (assume room temperature ~300K as reference)\n    T_ref = 300.0\n    T = temp + T_ref  # Convert to absolute temperature if needed\n    \n    # Material properties at reference temperature\n    E_0 = params[0] * 1e9  # Young's modulus at reference temperature (Pa)\n    sigma_y_0 = params[1] * 1e6  # Yield stress at reference temperature (Pa)\n    K_0 = params[2] * 1e6  # Hardening coefficient at reference temperature (Pa)\n    n = params[3]  # Strain hardening exponent\n    \n    # Temperature sensitivity coefficients\n    alpha_E = params[4]  # Temperature coefficient for Young's modulus\n    alpha_sigma_y = params[5]  # Temperature coefficient for yield stress\n    alpha_K = params[6]  # Temperature coefficient for hardening\n    \n    # Temperature-dependent properties\n    E = E_0 * (1 - alpha_E * (T - T_ref) / T_ref)\n    sigma_y = sigma_y_0 * (1 - alpha_sigma_y * (T - T_ref) / T_ref)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: σ = E(T) × ε (Hooke's Law)\n2. **Plastic region**: σ = σ_y(T) + K(T) × ε^n (Power law hardening)\n3. Temperature affects:\n   - Young's modulus (decreases with temperature)\n   - Yield stress (decreases with temperature)\n   - Hardening coefficient\n\nThe key challenge is smoothly transitioning between elastic and plastic regions. Let me create a comprehensive solution:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with physical insights.\n    \n    Physical model:\n    - Elastic region: σ = E(T) * ε, where E decreases linearly with temperature\n    - Plastic region: σ = σ_y(T) + K(T) * (ε - ε_y)^n, where ε_y is yield strain\n    - Temperature-dependent properties follow linear degradation model\n    - Smooth transition using sigmoid function\n    \"\"\"\n    \n    # Temperature in Kelvin (assume room temperature ~300K as reference)\n    T_ref = 300.0\n    T = temp + T_ref  # Convert to absolute temperature if needed\n    \n    # Material properties at reference temperature\n    E_0 = params[0] * 1e9  # Young's modulus at reference temperature (Pa)\n    sigma_y_0 = params[1] * 1e6  # Yield stress at reference temperature (Pa)\n    K_0 = params[2] * 1e6  # Hardening coefficient at reference temperature (Pa)\n    n = params[3]  # Strain hardening exponent\n    \n    # Temperature sensitivity coefficients\n    alpha_E = params[4]  # Temperature coefficient for Young's modulus\n    alpha_sigma_y = params[5]  # Temperature coefficient for yield stress\n    alpha_K = params[6]  # Temperature coefficient for hardening\n    \n    # Temperature-dependent properties\n    E = E_0 * (1 - alpha_E * (T - T_ref) / T_ref)\n    sigma_y = sigma_y_0 * (1 - alpha_sigma_y * (T - T_ref) / T_ref)\n    K = K_0 * (1 - alpha_K *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.702627941966057,
+  "evaluate_time_seconds": 0.07112002372741699,
+  "usage": {
+    "prompt_tokens": 930,
+    "completion_tokens": 512,
+    "total_tokens": 1442,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 34
+  }
+}

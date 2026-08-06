@@ -1,0 +1,22 @@
+{
+  "sample_order": 1588,
+  "round": 397,
+  "island_id": 4,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # params: [ω², γ, β, F₀, F₁, ω_d, p]\n    \n    # Linear restoring force (spring)\n    a = -params[0] * x\n    \n    # Nonlinear damping\n    a += -params[1] * v * np.abs(v)**(params[6] - 1)\n    \n    # Cubic nonlinearity\n    a += -params[2] * x**3",
+  "raw_response": "Looking at this problem, I need to design a function that represents acceleration in a damped nonlinear oscillator with driving force. Let me think through the physical components:\n\n1. **Linear restoring force**: -ω²x (Hooke's law)\n2. **Damping**: -γv (velocity-proportional damping)\n3. **Nonlinearity**: Typically cubic terms like -βx³ (Duffing oscillator)\n4. **Driving force**: F₀sin(ω_d·t) or more complex periodic forcing\n\nThe key physical relationships are:\n- Acceleration depends on position (restoring force)\n- Acceleration depends on velocity (damping)\n- External periodic driving force\n- Nonlinear terms for more realistic systems\n\nLooking at the existing versions, `equation_v1` already has a good structure with:\n- Linear spring term\n- Nonlinear damping (velocity-dependent with exponent)\n- Cubic nonlinearity\n- Both sine and cosine driving components\n- Driving frequency\n\nThis captures the essential physics well. However, I could consider if there's room for improvement:\n\n1. The damping could include both linear and nonlinear components\n2. Could add cross terms between position and velocity\n3. Could include amplitude-dependent frequency\n\nBut actually, `equation_v1` is quite comprehensive. Let me think about whether there's a simpler or more physically meaningful form that might generalize better.\n\nThe most common damped nonlinear oscillator with driving force is the Duffing oscillator:\na = -ω²x - γv - βx³ + F₀sin(ωt)\n\nOr with more general nonlinear damping:\na = -ω²x - γv - δv³ - βx³ + F₀sin(ωt)\n\nLooking at the existing implementations, they're both quite good. The v1 version is more general and includes both sine and cosine terms which allows for arbitrary phase. I'll keep v1 as the best version since it captures the essential physics with good flexibility.\n\nThe function should return:\n```python\ndef equation_v2(t, x, v, params):\n    # params: [ω², γ, β, F₀, F₁, ω_d, p]\n    \n    # Linear restoring force (spring)\n    a = -params[0] * x\n    \n    # Nonlinear damping\n    a += -params[1] * v * np.abs(v)**(params[6] - 1)\n    \n    # Cubic nonlinearity\n    a += -params[2] * x**3\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.563439856749028,
+  "evaluate_time_seconds": 0.0693657398223877,
+  "usage": {
+    "prompt_tokens": 780,
+    "completion_tokens": 512,
+    "total_tokens": 1292,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 780
+  }
+}

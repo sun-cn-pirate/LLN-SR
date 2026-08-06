@@ -1,0 +1,22 @@
+{
+  "sample_order": 1954,
+  "round": 489,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more flexibility.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    temp_opt = params[3]    # Optimal temperature\n    temp_sigma = params[4]  # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    pH_sigma = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (Ks + s)\n    \n    # Logistic growth for population density\n    logistic_term = np.maximum(1 - b / K, 0)  # Ensure non-negative\n    \n    # Temperature response (Gaussian-like curve)\n    temp_response = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH response (Gaussian-like curve)\n    pH_response = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))\n    \n    # Combine all factors\n    growth_rate = mu_max * monod_term * logistic_term * temp_response * pH_response\n    \n    # Apply non-negativity constraint\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate based on multiple environmental factors. The key physical relationships are:\n\n1. **Population density**: Logistic growth - growth slows as population approaches carrying capacity\n2. **Substrate concentration**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature**: Optimal growth around 37°C (body temperature), decreasing at extremes\n4. **pH**: Optimal around 7 (neutral), decreasing at extremes\n\nLet me create a comprehensive equation that captures all these relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more flexibility.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    temp_opt = params[3]    # Optimal temperature\n    temp_sigma = params[4]  # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    pH_sigma = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (Ks + s)\n    \n    # Logistic growth for population density\n    logistic_term = np.maximum(1 - b / K, 0)  # Ensure non-negative\n    \n    # Temperature response (Gaussian-like curve)\n    temp_response = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH response (Gaussian-like curve)\n    pH_response = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))\n    \n    # Combine all factors\n    growth_rate = mu_max * monod_term * logistic_term * temp_response * pH_response\n    \n    # Apply non-negativity constraint\n    return np.maximum(growth_rate, 0)\n```\n\nThis equation captures:\n- **Monod kinetics**: Growth increases with substrate but saturates (s/(Ks+s))\n- **Logistic growth**: Growth decreases as population approaches carrying capacity (1-b/K)\n- **Temperature optimum**: Gaussian response centered at optimal temperature",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.910660378169268,
+  "evaluate_time_seconds": 0.07565641403198242,
+  "usage": {
+    "prompt_tokens": 990,
+    "completion_tokens": 512,
+    "total_tokens": 1502,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 990
+  }
+}

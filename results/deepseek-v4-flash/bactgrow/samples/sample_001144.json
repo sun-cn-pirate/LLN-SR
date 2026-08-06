@@ -1,0 +1,22 @@
+{
+  "sample_order": 1144,
+  "round": 286,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced E. Coli growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (different cardinal temperatures)\n    - pH tolerance curve with skewness\n    - Logistic population density limitation\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [max_rate, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K_capacity]\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=max rate, params[1]=half-saturation)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Asymmetric temperature response using cardinal temperatures (Ratkowsky model)\n    # params[2]=T_min, params[3]=T_opt, params[4]=T_max\n    temp_diff = temp - params[2]\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    temp_effect[mask] = ((temp[mask] - params[2]) * (temp[mask] - params[4]) / \n                         ((params[3] - params[2]) * (params[3] - params[4])))\n    temp_term = np.maximum(0, temp_effect)\n    \n    # pH response with optimal pH and tolerance limits\n    # params[5]=pH_min, params[6]=pH_opt, params[7]=pH_max\n    ph_effect = np.zeros_like(pH)",
+  "raw_response": "Looking at this problem, I need to create a mathematical model for E. Coli bacterial growth rate that captures the key biological relationships:\n\n1. **Population density (b)** - Logistic growth limitation (density-dependent)\n2. **Substrate concentration (s)** - Monod kinetics (substrate limitation)\n3. **Temperature (temp)** - Optimal temperature with thermal sensitivity\n4. **pH level** - Optimal pH with tolerance range\n\nThe improved equation should combine these factors multiplicatively, as they represent independent environmental constraints on growth.\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced E. Coli growth rate model with:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (different cardinal temperatures)\n    - pH tolerance curve with skewness\n    - Logistic population density limitation\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [max_rate, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K_capacity]\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=max rate, params[1]=half-saturation)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Asymmetric temperature response using cardinal temperatures (Ratkowsky model)\n    # params[2]=T_min, params[3]=T_opt, params[4]=T_max\n    temp_diff = temp - params[2]\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    temp_effect[mask] = ((temp[mask] - params[2]) * (temp[mask] - params[4]) / \n                         ((params[3] - params[2]) * (params[3] - params[4])))\n    temp_term = np.maximum(0, temp_effect)\n    \n    # pH response with optimal pH and tolerance limits\n    # params[5]=pH_min, params[6]=pH_opt, params[7]=pH_max\n    ph_effect = np.zeros_like(pH)\n    mask = (pH > params[5]) & (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.886153514031321,
+  "evaluate_time_seconds": 0.13172531127929688,
+  "usage": {
+    "prompt_tokens": 1060,
+    "completion_tokens": 512,
+    "total_tokens": 1572,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1060
+  }
+}

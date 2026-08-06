@@ -1,0 +1,22 @@
+{
+  "sample_order": 1703,
+  "round": 426,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physics: a = -ω₀²x - αx³ - βv - γv³ + F₀cos(ωt + φ)\n    \n    Args:\n        t: time array\n        x: position array\n        v: velocity array\n        params: [ω₀², α, β, γ, F₀, ω, φ, δ, ε]\n                where δ is an additional damping term (v|v|) and \n                ε is an additional nonlinear stiffness term (x⁵)\n    \n    Returns:\n        acceleration array\n    \"\"\"\n    # Extract parameters\n    omega0_sq = params[0]    # Linear stiffness (natural frequency squared)\n    alpha = params[1]        # Cubic nonlinear stiffness\n    beta = params[2]         # Linear damping coefficient\n    gamma = params[3]        # Cubic nonlinear damping\n    F0 = params[4]           # Driving force amplitude\n    omega = params[5]        # Driving frequency\n    phi = params[6]          # Phase shift\n    delta = params[7]        # Quadratic damping (v|v|)\n    epsilon = params[8]      # Quintic nonlinear stiffness",
+  "raw_response": "Looking at this damped nonlinear oscillator problem, I need to consider the key physical relationships:\n\n1. **Restoring forces** depend on position (x) - both linear (-ω₀²x) and nonlinear (-αx³)\n2. **Damping forces** depend on velocity (v) - both linear (-βv) and nonlinear (-γv³ or -γv|v|)\n3. **Driving force** depends on time (t) - typically sinusoidal\n\nThe `equation_v0` captures all these physical terms correctly. However, `equation_v1` is problematic because:\n- It includes an x*v coupling term which isn't standard for a damped oscillator\n- It has a constant offset which doesn't have clear physical meaning\n- The signs are not explicit (all positive, which would make it unstable)\n\nLet me provide a refined version that captures the physics more accurately while being more flexible:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physics: a = -ω₀²x - αx³ - βv - γv³ + F₀cos(ωt + φ)\n    \n    Args:\n        t: time array\n        x: position array\n        v: velocity array\n        params: [ω₀², α, β, γ, F₀, ω, φ, δ, ε]\n                where δ is an additional damping term (v|v|) and \n                ε is an additional nonlinear stiffness term (x⁵)\n    \n    Returns:\n        acceleration array\n    \"\"\"\n    # Extract parameters\n    omega0_sq = params[0]    # Linear stiffness (natural frequency squared)\n    alpha = params[1]        # Cubic nonlinear stiffness\n    beta = params[2]         # Linear damping coefficient\n    gamma = params[3]        # Cubic nonlinear damping\n    F0 = params[4]           # Driving force amplitude\n    omega = params[5]        # Driving frequency\n    phi = params[6]          # Phase shift\n    delta = params[7]        # Quadratic damping (v|v|)\n    epsilon = params[8]      # Quintic nonlinear stiffness\n    \n    # Compute acceleration components\n    restoring_linear = -omega0_sq *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.515000763349235,
+  "evaluate_time_seconds": 0.06940388679504395,
+  "usage": {
+    "prompt_tokens": 800,
+    "completion_tokens": 512,
+    "total_tokens": 1312,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 800
+  }
+}

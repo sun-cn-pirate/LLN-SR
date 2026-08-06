@@ -1,0 +1,22 @@
+{
+  "sample_order": 1169,
+  "round": 293,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0]: maximum specific growth rate (1/hr)\n    # params[1]: half-saturation constant for substrate (mg/L)\n    # Use maximum to avoid division by zero\n    s_safe = np.maximum(s, 1e-10)\n    monod_term = params[0] * s_safe / (params[1] + s_safe)\n    \n    # Temperature effect: use a broader bell-shaped curve\n    # params[2]: optimal temperature (°C) ~ 37\n    # params[3]: temperature range parameter\n    temp_delta = (temp - params[2]) / params[3]\n    temp_term = np.exp(-temp_delta**2)\n    \n    # pH effect: asymmetric bell curve (more sensitive to acidic conditions)\n    # params[4]: optimal pH ~ 7\n    # params[5]: pH sensitivity for acidic side\n    # params[6]: pH sensitivity for basic side\n    ph_delta = pH - params[4]\n    ph_term = np.exp(-(ph_delta**2) / (2 * (params[5] + params[6] * (ph_delta > 0))**2))\n    \n    # Population density effect: logistic term\n    # params[7]: carrying capacity\n    # Add small epsilon to prevent division by zero\n    b_safe = np.maximum(b, 1e-10)\n    logistic_term = np.maximum(0, 1 - b_safe / (params[7] + 1e-10))\n    \n    # Combine all terms multiplicatively\n    growth",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents E. coli bacterial growth rate. The key biological principles to consider are:\n\n1. **Monod kinetics** - substrate limitation follows a saturating curve\n2. **Temperature dependence** - E. coli has optimal growth around 37°C\n3. **pH dependence** - E. coli grows best near neutral pH (~7)\n4. **Population density effects** - logistic-like growth limitation\n\nLet me create an improved version that captures these relationships more precisely:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0]: maximum specific growth rate (1/hr)\n    # params[1]: half-saturation constant for substrate (mg/L)\n    # Use maximum to avoid division by zero\n    s_safe = np.maximum(s, 1e-10)\n    monod_term = params[0] * s_safe / (params[1] + s_safe)\n    \n    # Temperature effect: use a broader bell-shaped curve\n    # params[2]: optimal temperature (°C) ~ 37\n    # params[3]: temperature range parameter\n    temp_delta = (temp - params[2]) / params[3]\n    temp_term = np.exp(-temp_delta**2)\n    \n    # pH effect: asymmetric bell curve (more sensitive to acidic conditions)\n    # params[4]: optimal pH ~ 7\n    # params[5]: pH sensitivity for acidic side\n    # params[6]: pH sensitivity for basic side\n    ph_delta = pH - params[4]\n    ph_term = np.exp(-(ph_delta**2) / (2 * (params[5] + params[6] * (ph_delta > 0))**2))\n    \n    # Population density effect: logistic term\n    # params[7]: carrying capacity\n    # Add small epsilon to prevent division by zero\n    b_safe = np.maximum(b, 1e-10)\n    logistic_term = np.maximum(0, 1 - b_safe / (params[7] + 1e-10))\n    \n    # Combine all terms multiplicatively\n    growth",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'growth' is not defined",
+  "sample_time_seconds": 5.402902561239898,
+  "evaluate_time_seconds": 0.10802102088928223,
+  "usage": {
+    "prompt_tokens": 1053,
+    "completion_tokens": 512,
+    "total_tokens": 1565,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1053
+  }
+}

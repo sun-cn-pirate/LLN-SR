@@ -1,0 +1,22 @@
+{
+  "sample_order": 1242,
+  "round": 311,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate using Monod kinetics with temperature and pH optima.\"\"\"\n    \n    # Unpack parameters with reasonable defaults\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    \n    # Monod term for substrate limitation (saturating)\n    monod = s / (Ks + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian optimum)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Growth rate: proportional to population, limited by substrate, modulated by environmental factors\n    growth = mu_max * b * monod * temp_factor * ph_factor\n    \n    return growth",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. **Population density (b)** - growth should be proportional to current population\n2. **Substrate concentration (s)** - typically follows Monod kinetics (saturating)\n3. **Temperature** - typically has an optimal range (Gaussian-like response)\n4. **pH** - also typically has an optimal range (Gaussian-like response)\n\nThe most physically meaningful model would combine these factors multiplicatively since they represent independent biological constraints:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate using Monod kinetics with temperature and pH optima.\"\"\"\n    \n    # Unpack parameters with reasonable defaults\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH sensitivity\n    \n    # Monod term for substrate limitation (saturating)\n    monod = s / (Ks + s)\n    \n    # Temperature effect (Gaussian optimum)\n    temp_factor = np.exp(-((temp - T_opt) ** 2) / (2 * sigma_T ** 2))\n    \n    # pH effect (Gaussian optimum)\n    ph_factor = np.exp(-((pH - pH_opt) ** 2) / (2 * sigma_pH ** 2))\n    \n    # Growth rate: proportional to population, limited by substrate, modulated by environmental factors\n    growth = mu_max * b * monod * temp_factor * ph_factor\n    \n    return growth\n```\n\nThis model captures:\n- **Exponential growth** when substrate is abundant (b term)\n- **Substrate limitation** via Monod kinetics (s/(Ks + s))\n- **Temperature optimum** via Gaussian curve\n- **pH optimum** via Gaussian curve\n- **Multiplicative interaction** of all factors, which is biologically realistic since all conditions must be favorable simultaneously",
+  "score": -0.0209077612775452,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.328460825141519,
+  "evaluate_time_seconds": 0.10625123977661133,
+  "usage": {
+    "prompt_tokens": 636,
+    "completion_tokens": 478,
+    "total_tokens": 1114,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 124
+  }
+}

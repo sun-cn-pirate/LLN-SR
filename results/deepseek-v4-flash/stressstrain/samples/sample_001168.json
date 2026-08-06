@@ -1,0 +1,22 @@
+{
+  "sample_order": 1168,
+  "round": 292,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Elastic region: Linear (Hooke's law)\n    - Plastic region: Power-law hardening\n    - Temperature softening effects\n    \"\"\"\n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1.0 - params[1] * (temp - 300) / 300)\n    \n    # Temperature softening factor for yield and hardening\n    temp_softening = np.exp(-params[2] * (temp - 300) / 300)\n    \n    # Yield stress (temperature dependent)\n    yield_stress = params[3] * temp_softening\n    \n    # Elastic stress component\n    elastic_stress = E * strain\n    \n    # Plastic stress component (power-law hardening)\n    # Only active when strain exceeds yield strain\n    yield_strain = yield_stress / E\n    plastic_stress = yield_stress + params[4] * np.power(\n        np.maximum(strain - yield_strain, 0), \n        params[5]\n    ) * temp_softening\n    \n    # Combine elastic and plastic regions smoothly\n    # Use sigmoid-like transition\n    transition = 1.0 / (1.0 + np.exp(-params[6] * (strain - yield_strain)))\n    \n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. The physics tells me:\n\n1. **Elastic region**: Linear relationship (Hooke's law) where stress = E × strain\n2. **Plastic region**: Non-linear hardening behavior (power law)\n3. **Temperature effects**: Higher temperatures reduce stiffness and strength\n\nLet me create a physically meaningful model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress model for aluminum rod with:\n    - Elastic region: Linear (Hooke's law)\n    - Plastic region: Power-law hardening\n    - Temperature softening effects\n    \"\"\"\n    # Temperature-dependent elastic modulus (decreases with temperature)\n    E = params[0] * (1.0 - params[1] * (temp - 300) / 300)\n    \n    # Temperature softening factor for yield and hardening\n    temp_softening = np.exp(-params[2] * (temp - 300) / 300)\n    \n    # Yield stress (temperature dependent)\n    yield_stress = params[3] * temp_softening\n    \n    # Elastic stress component\n    elastic_stress = E * strain\n    \n    # Plastic stress component (power-law hardening)\n    # Only active when strain exceeds yield strain\n    yield_strain = yield_stress / E\n    plastic_stress = yield_stress + params[4] * np.power(\n        np.maximum(strain - yield_strain, 0), \n        params[5]\n    ) * temp_softening\n    \n    # Combine elastic and plastic regions smoothly\n    # Use sigmoid-like transition\n    transition = 1.0 / (1.0 + np.exp(-params[6] * (strain - yield_strain)))\n    \n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    return stress\n```\n\nThis model:\n- Uses temperature-dependent elastic modulus that decreases with temperature\n- Has temperature softening for both yield stress and hardening\n- Combines elastic and plastic regions with smooth transition\n- Uses physically meaningful parameters for aluminum behavior",
+  "score": -0.051451046813116415,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.849490510765463,
+  "evaluate_time_seconds": 0.45748281478881836,
+  "usage": {
+    "prompt_tokens": 795,
+    "completion_tokens": 468,
+    "total_tokens": 1263,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 27
+  }
+}

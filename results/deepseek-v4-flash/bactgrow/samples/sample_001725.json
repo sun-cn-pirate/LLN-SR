@@ -1,0 +1,22 @@
+{
+  "sample_order": 1725,
+  "round": 432,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` with logistic growth and interaction effects.\"\"\"\n    \n    mu_max = params[0]  # maximum specific growth rate\n    Ks = params[1]      # half-saturation constant for substrate\n    Kb = params[2]      # carrying capacity for population density\n    temp_opt = params[3]  # optimal temperature\n    temp_sigma = params[4] # temperature sensitivity\n    pH_opt = params[5]    # optimal pH\n    pH_sigma = params[6]  # pH sensitivity\n    interaction = params[7] # temperature-pH interaction term\n    \n    # Monod term for substrate\n    monod = s / (Ks + s)\n    \n    # Logistic growth term (prevents unbounded growth)\n    logistic = np.maximum(0, 1 - b / Kb)\n    \n    # Temperature effect (Gaussian with optimal)\n    temp_effect = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH effect (Gaussian with optimal)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering the key biological factors:\n\n1. **Population density (b)** - growth typically depends on current population\n2. **Substrate concentration (s)** - Monod kinetics describes this relationship\n3. **Temperature (temp)** - enzymes have optimal temperatures, typically Gaussian response\n4. **pH level** - also has an optimal range, typically Gaussian response\n\nThe `equation_v0` already captures the essential physics with:\n- Monod kinetics for substrate limitation\n- Gaussian temperature optimality\n- Gaussian pH optimality\n- Linear dependence on population density\n\nLet me refine this to create `equation_v1` with a more sophisticated model that includes:\n- Logistic growth term for population density (to prevent unbounded growth)\n- Better handling of the Monod constant\n- Combined temperature-pH interaction effects\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` with logistic growth and interaction effects.\"\"\"\n    \n    mu_max = params[0]  # maximum specific growth rate\n    Ks = params[1]      # half-saturation constant for substrate\n    Kb = params[2]      # carrying capacity for population density\n    temp_opt = params[3]  # optimal temperature\n    temp_sigma = params[4] # temperature sensitivity\n    pH_opt = params[5]    # optimal pH\n    pH_sigma = params[6]  # pH sensitivity\n    interaction = params[7] # temperature-pH interaction term\n    \n    # Monod term for substrate\n    monod = s / (Ks + s)\n    \n    # Logistic growth term (prevents unbounded growth)\n    logistic = np.maximum(0, 1 - b / Kb)\n    \n    # Temperature effect (Gaussian with optimal)\n    temp_effect = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH effect (Gaussian with optimal)\n    ph_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))\n    \n    # Interaction between temperature and pH\n    interaction_effect = 1 + interaction * (temp - temp_opt) * (pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.803092066198587,
+  "evaluate_time_seconds": 0.0729362964630127,
+  "usage": {
+    "prompt_tokens": 569,
+    "completion_tokens": 512,
+    "total_tokens": 1081,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 185
+  }
+}

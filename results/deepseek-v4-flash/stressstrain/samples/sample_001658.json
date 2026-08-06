@@ -1,0 +1,22 @@
+{
+  "sample_order": 1658,
+  "round": 415,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with Ramberg-Osgood model and temperature-dependent properties.\"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at 293K (room temperature)\n    # params[1]: temperature coefficient (1/K)\n    E = params[0] * (1 - params[1] * (temp - 293))\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: reference yield stress at 293K\n    # params[3]: temperature coefficient (1/K)\n    sigma_y = params[2] * (1 - params[3] * (temp - 293))\n    \n    # Ramberg-Osgood parameters\n    # params[4]: hardening exponent (typically 0.1-0.5)\n    n = params[4]\n    # params[5]: yield offset (0.2% = 0.002)\n    alpha = params[5]\n    \n    # Total strain = elastic strain + plastic strain\n    # Using Ramberg-Osgood: ε = σ/E + α*(σ/σ_y)^n\n    # Solving for σ given ε requires iterative approach, but we can approximate\n    \n    # For small strains, use elastic solution\n    elastic_stress = E * strain\n    \n    # For larger strains, use Ramberg-Osgood relationship\n    # σ = σ_y * (ε/(α + σ_y/E))^(1/n)  (approximation)\n    plastic_threshold = alpha + sigma_y / E\n    plastic_stress = sigma_y * np.power(np.maximum(strain / plastic_threshold, 1), 1/n)",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod as a function of strain and temperature, considering both elastic and plastic regions. \n\nKey physical considerations:\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε) where E is temperature-dependent\n2. **Plastic region**: Stress follows hardening behavior beyond yield point\n3. **Temperature effects**: Both elastic modulus and yield stress decrease with temperature\n4. **Smooth transition**: The elastic-plastic transition should be continuous\n\nHere's my improved version:\n\n```python\ndef equation_v3(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with Ramberg-Osgood model and temperature-dependent properties.\"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # params[0]: reference modulus at 293K (room temperature)\n    # params[1]: temperature coefficient (1/K)\n    E = params[0] * (1 - params[1] * (temp - 293))\n    \n    # Temperature-dependent yield stress (MPa)\n    # params[2]: reference yield stress at 293K\n    # params[3]: temperature coefficient (1/K)\n    sigma_y = params[2] * (1 - params[3] * (temp - 293))\n    \n    # Ramberg-Osgood parameters\n    # params[4]: hardening exponent (typically 0.1-0.5)\n    n = params[4]\n    # params[5]: yield offset (0.2% = 0.002)\n    alpha = params[5]\n    \n    # Total strain = elastic strain + plastic strain\n    # Using Ramberg-Osgood: ε = σ/E + α*(σ/σ_y)^n\n    # Solving for σ given ε requires iterative approach, but we can approximate\n    \n    # For small strains, use elastic solution\n    elastic_stress = E * strain\n    \n    # For larger strains, use Ramberg-Osgood relationship\n    # σ = σ_y * (ε/(α + σ_y/E))^(1/n)  (approximation)\n    plastic_threshold = alpha + sigma_y / E\n    plastic_stress = sigma_y * np.power(np.maximum(strain / plastic_threshold, 1), 1/n)\n    \n    # Smooth transition using sigmoid function\n    # params[6]: transition sharpness\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.9746198868379,
+  "evaluate_time_seconds": 0.07305908203125,
+  "usage": {
+    "prompt_tokens": 1017,
+    "completion_tokens": 512,
+    "total_tokens": 1529,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 889
+  }
+}

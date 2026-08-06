@@ -1,0 +1,22 @@
+{
+  "sample_order": 1826,
+  "round": 457,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining Monod kinetics with environmental optima.\n    \n    The model captures:\n    - Substrate limitation via Monod kinetics\n    - Temperature optima via Gaussian response\n    - pH optima via Gaussian response  \n    - Density-dependent inhibition via logistic crowding\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]          # Substrate half-saturation constant\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance width\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance width\n    K_density = params[6]   # Density inhibition constant\n    \n    # Monod kinetics for substrate limitation\n    # s/(Ks + s) approaches 1 as s→∞\n    substrate_term = s / (Ks + s)",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering:\n- Population density (b) - affects growth through carrying capacity or inhibition\n- Substrate concentration (s) - Monod kinetics typically\n- Temperature (temp) - optimal temperature range\n- pH level - optimal pH range\n\nThe growth rate should combine these factors multiplicatively since they represent independent environmental constraints.\n\nLet me analyze the provided versions:\n\n**v0**: Uses Haldane kinetics (substrate inhibition), Gaussian temperature/pH responses, and exponential density decay. This is reasonable but the density term is unusual.\n\n**v1**: Uses Monod kinetics, Gaussian temperature/pH, and logistic growth for density. The logistic term `b*(1-b/K_b)` is problematic because it gives zero at both b=0 and b=K_b, which doesn't make sense for growth rate.\n\n**v2**: Needs improvement.\n\nThe key issue is that growth rate should:\n1. Be positive for realistic conditions\n2. Increase with substrate (up to saturation)\n3. Peak at optimal temperature and pH\n4. Decrease with population density (crowding)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining Monod kinetics with environmental optima.\n    \n    The model captures:\n    - Substrate limitation via Monod kinetics\n    - Temperature optima via Gaussian response\n    - pH optima via Gaussian response  \n    - Density-dependent inhibition via logistic crowding\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]          # Substrate half-saturation constant\n    T_opt = params[2]       # Optimal temperature\n    sigma_T = params[3]     # Temperature tolerance width\n    pH_opt = params[4]      # Optimal pH\n    sigma_pH = params[5]    # pH tolerance width\n    K_density = params[6]   # Density inhibition constant\n    \n    # Monod kinetics for substrate limitation\n    # s/(Ks + s) approaches 1 as s→∞\n    substrate_term = s / (Ks + s)\n    \n    # Temperature response (Gaussian centered at optimal)\n    # Normalized to peak at 1 when temp = T_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.121796173974872,
+  "evaluate_time_seconds": 0.07168984413146973,
+  "usage": {
+    "prompt_tokens": 892,
+    "completion_tokens": 512,
+    "total_tokens": 1404,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 124
+  }
+}

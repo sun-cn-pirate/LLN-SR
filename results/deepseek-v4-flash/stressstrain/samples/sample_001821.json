@@ -1,0 +1,22 @@
+{
+  "sample_order": 1821,
+  "round": 456,
+  "island_id": 7,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Ramberg-Osgood type equation for smooth elastic-plastic transition\n    # Using a modified form with power-law hardening\n    n = params[5]  # hardening exponent (typically 3-10 for metals)\n    alpha = params[6]  # yield offset parameter\n    \n    # Calculate stress using Ramberg-Osgood formulation\n    # σ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n    # This gives smooth transition from elastic to plastic\n    \n    # Handle edge cases to avoid division by zero\n    eps = 1e-10\n    \n    # Modified Ramberg-Osgood with temperature effects\n    stress = E * strain / (1 + (E * np.abs(strain) / (yield_stress + eps))**n)**(1/n)\n    \n    # Add linear hardening after yield for better fit in plastic region\n    # This gives a more realistic stress-strain curve\n    hardening_rate = params[7] * (1 - params[8] * (temp - params[2]))\n    \n    # Combine Ramberg-Osgood with linear hardening\n    plastic_strain = np.maximum(0, np.abs(strain) - yield_strain)\n    stress = stress + hardening",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship of an aluminum rod that exhibits both elastic and plastic behavior, with temperature dependence.\n\nKey physical principles:\n1. **Elastic region**: Stress follows Hooke's law (σ = Eε) where E is Young's modulus\n2. **Plastic region**: Material yields and work-hardens\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Smooth transition**: Real materials show a smooth elastic-plastic transition\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Ramberg-Osgood type equation for smooth elastic-plastic transition\n    # Using a modified form with power-law hardening\n    n = params[5]  # hardening exponent (typically 3-10 for metals)\n    alpha = params[6]  # yield offset parameter\n    \n    # Calculate stress using Ramberg-Osgood formulation\n    # σ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n    # This gives smooth transition from elastic to plastic\n    \n    # Handle edge cases to avoid division by zero\n    eps = 1e-10\n    \n    # Modified Ramberg-Osgood with temperature effects\n    stress = E * strain / (1 + (E * np.abs(strain) / (yield_stress + eps))**n)**(1/n)\n    \n    # Add linear hardening after yield for better fit in plastic region\n    # This gives a more realistic stress-strain curve\n    hardening_rate = params[7] * (1 - params[8] * (temp - params[2]))\n    \n    # Combine Ramberg-Osgood with linear hardening\n    plastic_strain = np.maximum(0, np.abs(strain) - yield_strain)\n    stress = stress + hardening",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'hardening' is not defined",
+  "sample_time_seconds": 5.176300328690559,
+  "evaluate_time_seconds": 0.07036709785461426,
+  "usage": {
+    "prompt_tokens": 766,
+    "completion_tokens": 512,
+    "total_tokens": 1278,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 126
+  }
+}

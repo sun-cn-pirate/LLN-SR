@@ -1,0 +1,22 @@
+{
+  "sample_order": 1749,
+  "round": 438,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Duffing-type oscillator with nonlinear damping and driving\n    # a = -ω₀²x - 2γv - αx³ - δv³ + F₀·(x² + v²)·sign(v)\n    \n    # Linear restoring force and damping\n    acc = -params[0] * x - params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    acc += -params[2] * x**3\n    \n    # Nonlinear damping (van der Pol type)\n    acc += -params[3] * x**2 * v\n    \n    # Driving force: using x·v to capture phase information\n    # This creates a self-sustaining oscillation\n    acc += params[4] * x * v\n    \n    # Additional nonlinear damping term\n    acc += -params[5] * v**3\n    \n    return acc",
+  "raw_response": "Looking at this problem, I need to discover the mathematical structure of a damped nonlinear oscillator with driving force. Let me analyze the physical relationships:\n\n1. **Damped oscillator**: acceleration depends on position (restoring force) and velocity (damping)\n2. **Nonlinear**: should include higher-order terms\n3. **Driving force**: needs an explicit time-dependent term or some proxy\n\nSince time isn't provided, I need to think about what's available. The key insight is that for a driven oscillator, the system state (position and velocity) can encode the driving phase if we're looking at the full dynamics.\n\nLet me think about common nonlinear oscillator models:\n\n- **Duffing oscillator**: a = -ω₀²x - 2γv - αx³ + F₀cos(ωt)\n- **Van der Pol**: a = -ω₀²x + μ(1-x²)v\n- **Combined**: a = -ω₀²x - 2γv - αx³ - δv³ + F₀cos(ωt)\n\nFor the driving force without time, I can use the relationship between position and velocity to approximate the driving phase. The most robust approach would be to include both x and v in the driving term.\n\nHere's my improved equation:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Duffing-type oscillator with nonlinear damping and driving\n    # a = -ω₀²x - 2γv - αx³ - δv³ + F₀·(x² + v²)·sign(v)\n    \n    # Linear restoring force and damping\n    acc = -params[0] * x - params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    acc += -params[2] * x**3\n    \n    # Nonlinear damping (van der Pol type)\n    acc += -params[3] * x**2 * v\n    \n    # Driving force: using x·v to capture phase information\n    # This creates a self-sustaining oscillation\n    acc += params[4] * x * v\n    \n    # Additional nonlinear damping term\n    acc += -params[5] * v**3\n    \n    return acc\n```",
+  "score": -2.1555638533782237e-06,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.911349134054035,
+  "evaluate_time_seconds": 0.32094693183898926,
+  "usage": {
+    "prompt_tokens": 635,
+    "completion_tokens": 501,
+    "total_tokens": 1136,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 379
+  }
+}

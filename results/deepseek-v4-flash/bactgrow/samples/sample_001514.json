@@ -1,0 +1,22 @@
+{
+  "sample_order": 1514,
+  "round": 379,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological responses.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH tolerance width\n    K_b = params[7]         # Half-saturation for population density effect\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect using Ratkowsky model (square root model)\n    # This better captures the non-linear response to temperature\n    temp_ratio = np.maximum(0, (temp - T_min) / (T_max - T_min))\n    temp_term = np.power(temp_ratio, 2) * np.exp(-(temp - T_opt)**2 / (2 * (T_max - T_opt)**2))\n    \n    # pH effect using asymmetric Gaussian (better captures pH response)\n    pH_diff = pH - pH_opt",
+  "raw_response": "Looking at this bacterial growth rate problem, I need to consider the key biological factors that influence E. coli growth:\n\n1. **Substrate concentration** - follows Monod kinetics (Michaelis-Menten type)\n2. **Temperature** - has an optimal range, typically around 37°C for E. coli\n3. **pH** - has an optimal range, typically around 7.0-7.5 for E. coli  \n4. **Population density** - growth decreases as density increases (logistic growth)\n\nThe existing equations are already quite good, but I can improve them by considering:\n\n- The temperature effect often follows a broader curve with asymmetric response\n- pH effects might be better modeled with a different functional form\n- The interaction between factors might not be purely multiplicative\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological responses.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH tolerance width\n    K_b = params[7]         # Half-saturation for population density effect\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect using Ratkowsky model (square root model)\n    # This better captures the non-linear response to temperature\n    temp_ratio = np.maximum(0, (temp - T_min) / (T_max - T_min))\n    temp_term = np.power(temp_ratio, 2) * np.exp(-(temp - T_opt)**2 / (2 * (T_max - T_opt)**2))\n    \n    # pH effect using asymmetric Gaussian (better captures pH response)\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff**2) / (2 * pH_width**2 * (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.460265233181417,
+  "evaluate_time_seconds": 0.07004666328430176,
+  "usage": {
+    "prompt_tokens": 950,
+    "completion_tokens": 512,
+    "total_tokens": 1462,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 950
+  }
+}

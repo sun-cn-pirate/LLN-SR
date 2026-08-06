@@ -1,0 +1,22 @@
+{
+  "sample_order": 1831,
+  "round": 458,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with optimum\n    - pH inhibition model with optimum\n    - Logistic growth for population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0]: maximum specific growth rate (1/hr)\n    # params[1]: half-saturation constant for substrate (mg/L)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[2]: minimum temperature (~4°C for E. coli)\n    # params[3]: optimal temperature (~37°C for E. coli)\n    # params[4]: maximum temperature (~48°C for E. coli)\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature effect using cardinal model\n    if T_min < temp < T_max:\n        # Normalized temperature effect\n        temp_effect = ((temp - T_max) * (temp - T_min)**2) / \\\n                     ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - \n                      (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n        # Ensure non-negative\n        temp_effect = np.maximum(0, temp_effect)\n    else:\n        temp_effect = 0",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)  \n- Temperature (temp)\n- pH level (pH)\n\nThe key biological relationships are:\n1. **Substrate limitation**: Monod kinetics (saturating function of substrate)\n2. **Temperature effect**: Optimal growth around 37°C with decline at extremes\n3. **pH effect**: Optimal growth around pH 7 with decline at extremes\n4. **Population density**: Logistic growth limitation (carrying capacity)\n\nHere's my improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with optimum\n    - pH inhibition model with optimum\n    - Logistic growth for population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0]: maximum specific growth rate (1/hr)\n    # params[1]: half-saturation constant for substrate (mg/L)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[2]: minimum temperature (~4°C for E. coli)\n    # params[3]: optimal temperature (~37°C for E. coli)\n    # params[4]: maximum temperature (~48°C for E. coli)\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature effect using cardinal model\n    if T_min < temp < T_max:\n        # Normalized temperature effect\n        temp_effect = ((temp - T_max) * (temp - T_min)**2) / \\\n                     ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - \n                      (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n        # Ensure non-negative\n        temp_effect = np.maximum(0, temp_effect)\n    else:\n        temp_effect = 0\n    \n    # pH effect using a bell-shaped curve\n    # params[5]: optimal pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+  "sample_time_seconds": 4.710414980072528,
+  "evaluate_time_seconds": 0.0703134536743164,
+  "usage": {
+    "prompt_tokens": 936,
+    "completion_tokens": 512,
+    "total_tokens": 1448,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 40
+  }
+}

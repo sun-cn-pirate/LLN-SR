@@ -1,0 +1,22 @@
+{
+  "sample_order": 1985,
+  "round": 497,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical representation.\n    \n    Key improvements:\n    - More realistic temperature dependence using polynomial rather than exponential\n    - Better plastic hardening formulation with strain hardening coefficient\n    - Smoother transition using hyperbolic tangent\n    - Physical constraints on parameters\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # E(T) = E0 * (1 - alpha*T - beta*T^2)\n    E0 = params[0]  # Modulus at absolute zero (GPa)\n    alpha_T = params[1]  # Linear temperature coefficient\n    beta_T = params[2]  # Quadratic temperature coefficient\n    \n    # Ensure temperature doesn't exceed melting point (~660°C)\n    T_norm = np.minimum(temp, 660)\n    E = E0 * (1 - alpha_T * T_norm - beta_T * T_norm**2)\n    E = np.maximum(E, 0.1 * E0)  # Prevent negative modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # sigma_y(T) = sigma_y0 * (1 - gamma*T)\n    sigma_y0 = params[3]  # Yield stress at 0°C (MPa)\n    gamma = params[4]  # Temperature sensitivity of yield stress\n    sigma_y = sigma_y0 * (1 - gamma * T_norm)\n    sigma_y = np.maximum(sigma_y, 0.05 * sigma_y0)  # Keep positive\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to improve the equation for stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical behavior and create a more accurate representation.\n\nThe key physical considerations are:\n1. **Elastic region**: Linear stress-strain relationship (Hooke's law)\n2. **Plastic region**: Nonlinear hardening behavior\n3. **Temperature effects**: Material properties degrade with increasing temperature\n4. **Smooth transition**: Between elastic and plastic regions\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical representation.\n    \n    Key improvements:\n    - More realistic temperature dependence using polynomial rather than exponential\n    - Better plastic hardening formulation with strain hardening coefficient\n    - Smoother transition using hyperbolic tangent\n    - Physical constraints on parameters\n    \"\"\"\n    \n    # Temperature-dependent elastic modulus (GPa)\n    # E(T) = E0 * (1 - alpha*T - beta*T^2)\n    E0 = params[0]  # Modulus at absolute zero (GPa)\n    alpha_T = params[1]  # Linear temperature coefficient\n    beta_T = params[2]  # Quadratic temperature coefficient\n    \n    # Ensure temperature doesn't exceed melting point (~660°C)\n    T_norm = np.minimum(temp, 660)\n    E = E0 * (1 - alpha_T * T_norm - beta_T * T_norm**2)\n    E = np.maximum(E, 0.1 * E0)  # Prevent negative modulus\n    \n    # Temperature-dependent yield stress (MPa)\n    # sigma_y(T) = sigma_y0 * (1 - gamma*T)\n    sigma_y0 = params[3]  # Yield stress at 0°C (MPa)\n    gamma = params[4]  # Temperature sensitivity of yield stress\n    sigma_y = sigma_y0 * (1 - gamma * T_norm)\n    sigma_y = np.maximum(sigma_y, 0.05 * sigma_y0)  # Keep positive\n    \n    # Yield strain\n    epsilon_y = sigma_y / E\n    \n    # Elastic region: linear\n    elastic_stress = E * strain\n    \n    # Plastic region: Power-law hardening with temperature dependence\n    # sigma_plastic = sigma_y + K(T",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.824323709588498,
+  "evaluate_time_seconds": 0.07062864303588867,
+  "usage": {
+    "prompt_tokens": 989,
+    "completion_tokens": 512,
+    "total_tokens": 1501,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 93
+  }
+}

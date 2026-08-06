@@ -1,0 +1,22 @@
+{
+  "sample_order": 1782,
+  "round": 446,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved E. Coli growth rate model incorporating:\n    - Monod kinetics with substrate inhibition\n    - Asymmetric temperature response\n    - pH optimum with interaction effects\n    - Modified logistic density dependence\n    \"\"\"\n    \n    # Substrate term with inhibition (params[0] = max rate, params[1] = Ks, params[2] = Ki)\n    substrate_term = params[0] * s / (params[1] + s + s**2/params[2])\n    \n    # Temperature effect - asymmetric response (params[3] = T_opt, params[4] = T_width_low, params[5] = T_width_high)\n    temp_diff = temp - params[3]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * (params[4] + (params[5] - params[4]) * (temp_diff > 0))**2))\n    \n    # pH effect - Gaussian (params[6] = pH_opt, params[7] = pH_width)\n    ph_effect = np.exp(-((pH - params[6])**2) / (2 * params[7]**2))\n    \n    # Temperature-pH interaction (params[8] = interaction strength)\n    interaction = 1 + params[8] * (temp - 37) * (pH - 7) / 100",
+  "raw_response": "Looking at this problem of modeling E. Coli bacterial growth rate, I need to consider the key biological factors:\n\n1. **Substrate limitation**: Monod kinetics (s/(Ks + s)) - growth increases with substrate but saturates\n2. **Temperature dependence**: E. coli has optimal growth around 37°C with sharp decline outside optimal range\n3. **pH dependence**: E. coli prefers neutral pH (~7) with decline in acidic or basic conditions\n4. **Population density**: Logistic growth inhibition as density increases\n\nThe existing versions capture these effects but can be improved by:\n\n- Using a more realistic temperature response (asymmetric, with sharper decline above optimum)\n- Including interaction effects between temperature and pH\n- Adding substrate inhibition at high concentrations\n- Making the density dependence more flexible\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved E. Coli growth rate model incorporating:\n    - Monod kinetics with substrate inhibition\n    - Asymmetric temperature response\n    - pH optimum with interaction effects\n    - Modified logistic density dependence\n    \"\"\"\n    \n    # Substrate term with inhibition (params[0] = max rate, params[1] = Ks, params[2] = Ki)\n    substrate_term = params[0] * s / (params[1] + s + s**2/params[2])\n    \n    # Temperature effect - asymmetric response (params[3] = T_opt, params[4] = T_width_low, params[5] = T_width_high)\n    temp_diff = temp - params[3]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * (params[4] + (params[5] - params[4]) * (temp_diff > 0))**2))\n    \n    # pH effect - Gaussian (params[6] = pH_opt, params[7] = pH_width)\n    ph_effect = np.exp(-((pH - params[6])**2) / (2 * params[7]**2))\n    \n    # Temperature-pH interaction (params[8] = interaction strength)\n    interaction = 1 + params[8] * (temp - 37) * (pH - 7) / 100\n    \n    # Density dependence (params",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.395063046831638,
+  "evaluate_time_seconds": 0.07075095176696777,
+  "usage": {
+    "prompt_tokens": 1011,
+    "completion_tokens": 512,
+    "total_tokens": 1523,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1011
+  }
+}
