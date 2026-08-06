@@ -40,3 +40,4 @@ def test_usage_cost_accounts_for_cache_fields():
     accounting = results.usage_and_cost(records)
     expected = 100 * 0.0028 / 1e6 + 50 * 0.14 / 1e6 + 25 * 0.28 / 1e6
     assert accounting['estimated_cost_usd'] == expected
+    assert accounting['api_request_count'] == 1

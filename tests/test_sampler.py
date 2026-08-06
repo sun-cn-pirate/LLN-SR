@@ -45,8 +45,12 @@ def test_deepseek_parallel_samples_include_usage(monkeypatch):
         with lock:
             calls.append((url, json, headers, timeout))
         return FakeResponse(200, {
-            'choices': [{'message': {'content': 'def equation(x, params):\n    return x'}}],
+            'choices': [{
+                'message': {'content': 'def equation(x, params):\n    return x'},
+                'finish_reason': 'stop',
+            }],
             'usage': {'prompt_tokens': 10, 'completion_tokens': 2},
+            'system_fingerprint': 'test-fingerprint',
         })
 
     monkeypatch.setattr(sampler.requests, 'post', post)
@@ -56,6 +60,60 @@ def test_deepseek_parallel_samples_include_usage(monkeypatch):
     assert all(sample.code.strip() == 'return x' for sample in samples)
     assert all(sample.usage['prompt_tokens'] == 10 for sample in samples)
     assert all(call[1]['thinking'] == {'type': 'disabled'} for call in calls)
+
+
+def test_compact_prompt_retries_truncated_body_and_aggregates_usage(monkeypatch):
+    monkeypatch.setenv('TEST_DEEPSEEK_KEY', 'test-only-secret')
+    calls = []
+
+    def post(url, json, headers, timeout):
+        del url, headers, timeout
+        calls.append(json)
+        if len(calls) == 1:
+            return FakeResponse(200, {
+                'choices': [{
+                    'message': {'content': '```python\ndef equation(x, params):\n    value = params[0] * x'},
+                    'finish_reason': 'length',
+                }],
+                'usage': {'prompt_tokens': 10, 'completion_tokens': 8},
+            })
+        return FakeResponse(200, {
+            'choices': [{
+                'message': {'content': '    return params[0] * x'},
+                'finish_reason': 'stop',
+            }],
+            'usage': {'prompt_tokens': 12, 'completion_tokens': 4},
+            'system_fingerprint': 'fp-v2',
+        })
+
+    monkeypatch.setattr(sampler.requests, 'post', post)
+    sample = sampler.LocalLLM(1).draw_samples(
+        'def equation(x, params):\n',
+        api_config(
+            api_parallel_requests=1,
+            api_prompt_profile='deepseek-compact-v2',
+            api_format_retries=1,
+            api_max_tokens=1024,
+        ),
+    )[0]
+    assert sample.code == '    return params[0] * x\n'
+    assert sample.format_status == 'complete'
+    assert sample.finish_reason == 'stop'
+    assert sample.system_fingerprint == 'fp-v2'
+    assert len(sample.attempts) == 2
+    assert sample.usage['prompt_tokens'] == 22
+    assert sample.usage['completion_tokens'] == 12
+    assert calls[0]['messages'][0]['role'] == 'system'
+    assert calls[1]['messages'][-1]['role'] == 'user'
+
+
+def test_compact_body_normalization_and_validation():
+    body = sampler._normalize_body(
+        'Explanation first\n```python\ndef equation(x, params):\n'
+        '    value = params[0] * x\n    return value\n```')
+    assert body == '    value = params[0] * x\n    return value\n'
+    assert sampler._validate_body(body) is None
+    assert sampler._validate_body('    value = 1\n') == 'missing_return'
 
 
 def test_auth_error_is_not_retried(monkeypatch):

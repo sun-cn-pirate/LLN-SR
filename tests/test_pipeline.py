@@ -43,7 +43,8 @@ class FakeLLM(sampler.LLM):
 
 def test_checkpoint_resume_and_adaptive_extension(tmp_path):
     FakeLLM.draw_calls = 0
-    runtime_config = config.Config(samples_per_prompt=4, evaluate_timeout_seconds=5)
+    runtime_config = config.Config(
+        samples_per_prompt=4, evaluate_timeout_seconds=5, num_evaluators=4)
     classes = config.ClassConfig(llm_class=FakeLLM, sandbox_class=evaluator.LocalSandbox)
     dataset = {'data': {'inputs': __import__('numpy').arange(6.0).reshape(-1, 1),
                         'outputs': __import__('numpy').arange(6.0)}}
@@ -85,7 +86,10 @@ def test_checkpoint_resume_and_adaptive_extension(tmp_path):
     assert completed['finished'] is True
     # Round 2 reused a persisted model response instead of drawing again.
     assert FakeLLM.draw_calls == 5
-    assert len(list((tmp_path / 'samples').glob('sample_*.json'))) == 21
+    records = __import__('llmsr.profile', fromlist=['load_records']).load_records(tmp_path)
+    assert len(records) == 21
+    assert [record['sample_order'] for record in records] == list(range(21))
+    assert len(list((tmp_path / 'samples').glob('shard_*.json.gz'))) == 1
     assert (tmp_path / 'checkpoints' / 'round_0005.pkl').exists()
 
 
