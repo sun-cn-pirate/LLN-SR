@@ -1,0 +1,174 @@
+method,problem,seed,status,best_expression,complexity,train_mse,train_nmse,id_mse,id_nmse,ood_mse,ood_nmse,elapsed_seconds,configured_search_budget,actual_search_quantity,stop_reason,paper_id_nmse,paper_ood_nmse,error
+deepseek-llm-sr,oscillator1,1,completed,"def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:
+    """""" Mathematical function for acceleration in a damped nonlinear oscillator
+
+    Args:
+        x: A numpy array representing observations of current position.
+        v: A numpy array representing observations of velocity.
+        params: Array of numeric constants or parameters to be optimized
+
+    Return:
+        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.
+    """"""
+    """"""Mathematical function for acceleration in a damped nonlinear oscillator
+    
+    Physical model: a = F₀ + c₁·v + c₂·v³ + k₁·x + k₂·x³ + λ·x·v
+    
+    Args:
+        x: Position observations
+        v: Velocity observations
+        params: Array of [F₀, c₁, c₂, k₁, k₂, λ]
+        
+    Returns:
+        Acceleration array
+    """"""
+    # params[0]: constant driving force (F₀)
+    # params[1]: linear damping coefficient (c₁) - dissipative force
+    # params[2]: nonlinear damping coefficient (c₂) - for v³ term (van der Pol type)
+    # params[3]: linear spring constant (k₁) - Hooke's law
+    # params[4]: nonlinear stiffness (k₂) - for x³ term (Duffing oscillator)
+    # params[5]: coupling coefficient (λ) - for x·v term (gyroscopic/Coriolis type)
+    
+    return (params[0] +                    # constant driving force
+            params[1] * v +                # linear damping
+            params[2] * v**3 +             # nonlinear damping (van der Pol)
+            params[3] * x +                # linear restoring force
+            params[4] * x**3 +             # nonlinear restoring force (Duffing)
+            params[5] * x * v)             # coupling term",,1.326228957265117e-08,3.0395447161792714e-06,1.3260272378484784e-08,3.0393026621371507e-06,0.00024000122427663187,0.03158664346043675,6054.336239993107,4000,4000,1000 rounds completed,,,
+deepseek-llm-sr,oscillator2,1,completed,"def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:
+    """""" Mathematical function for acceleration in a damped nonlinear oscillator
+
+    Args:
+        t: A numpy array representing time.
+        x: A numpy array representing observations of current position.
+        v: A numpy array representing observations of velocity.
+        params: Array of numeric constants or parameters to be optimized
+
+    Return:
+        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.
+    """"""
+    """"""Improved version of `equation_v1`.""""""
+    # params[0]: linear damping coefficient (δ)
+    # params[1]: linear spring constant (α)
+    # params[2]: nonlinear cubic coefficient (β)
+    # params[3]: driving force amplitude (F0)
+    # params[4]: driving frequency (ω)
+    # params[5]: phase shift in driving force
+    # params[6]: constant offset
+    # params[7]: velocity-dependent nonlinearity (quadratic)
+    # params[8]: x² term (asymmetric potential)
+    # params[9]: fifth-order nonlinearity
+    
+    # Standard Duffing oscillator terms
+    dv = (-params[0] * v 
+          - params[1] * x 
+          - params[2] * x**3 
+          + params[3] * np.cos(params[4] * t + params[5])
+          + params[6]
+          + params[7] * v**2
+          + params[8] * x**2
+          - params[9] * x**5)
+    
+    return dv",,0.00022467997705513798,0.0013696006756368125,0.000224680613520679,0.0013694485923785955,0.01595035061822092,0.016443630094553786,6259.489752027206,4000,4000,1000 rounds completed,,,
+deepseek-llm-sr,bactgrow,1,completed,"def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:
+    """""" Mathematical function for bacterial growth rate
+
+    Args:
+        b: A numpy array representing observations of population density of the bacterial species.
+        s: A numpy array representing observations of substrate concentration.
+        temp: A numpy array representing observations of temperature.
+        pH: A numpy array representing observations of pH level.
+        params: Array of numeric constants or parameters to be optimized
+
+    Return:
+        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.
+    """"""
+    """"""Mathematical function for E. coli bacterial growth rate
+    
+    Combines:
+    - Logistic growth for population density
+    - Monod kinetics for substrate limitation
+    - Gaussian temperature response (optimal ~37°C)
+    - Gaussian pH response (optimal ~7)
+    
+    All factors are multiplicative since they represent independent constraints.
+    """"""
+    
+    # Logistic growth term: limits growth as population approaches carrying capacity
+    # params[0] = intrinsic growth rate, params[1] = carrying capacity
+    logistic = params[0] * b * (1 - b / params[1])
+    
+    # Monod kinetics: substrate limitation with saturation
+    # params[2] = half-saturation constant for substrate
+    monod = s / (params[2] + s)
+    
+    # Temperature response (Gaussian, optimal at 37°C)
+    # params[3] = temperature sensitivity (width of optimal range)
+    temp_opt = 37.0
+    temp_resp = np.exp(-((temp - temp_opt) ** 2) / (2 * params[3] ** 2))
+    
+    # pH response (Gaussian, optimal at 7)
+    # params[4] = pH sensitivity
+    pH_opt = 7.0
+    pH_resp = np.exp(-((pH - pH_opt) ** 2) / (2 * params[4] ** 2))
+    
+    # Combine all factors multiplicatively
+    growth_rate = logistic * monod * temp_resp * pH_resp
+    
+    return growth_rate",,0.002065569547817594,0.10649689234294912,0.0018550534883614454,0.09320815712096894,0.011341720429155301,0.23525636988101353,5660.560176326893,4000,4000,1000 rounds completed,,,
+deepseek-llm-sr,stressstrain,1,completed,"def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:
+    """""" Mathematical function for stress in Aluminium rod
+
+    Args:
+        strain: A numpy array representing observations of strain.
+        temp: A numpy array representing observations of temperature.
+        params: Array of numeric constants or parameters to be optimized
+
+    Return:
+        A numpy array representing stress as the result of applying the mathematical function to the inputs.
+    """"""
+    """"""Improved version of `equation_v1` with better temperature dependence and smooth transition.""""""
+    
+    # Temperature-dependent Young's modulus (linear decrease with temperature)
+    # E = E0 * (1 - alpha * (T - T_ref))
+    E = params[0] * (1 - params[1] * (temp - params[2]))
+    
+    # Yield stress (also temperature dependent with similar form)
+    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))
+    
+    # Elastic strain threshold (strain at yield point)
+    yield_strain = yield_stress / E
+    
+    # Plastic hardening parameters
+    n = params[5]  # strain hardening exponent
+    K = params[6]  # hardening coefficient
+    
+    # Elastic region: linear stress-strain relationship
+    elastic_stress = E * strain
+    
+    # Plastic region: power-law hardening with offset
+    # Using the form: σ = σ_y + K(ε - ε_y)^n
+    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n
+    
+    # Smooth transition between elastic and plastic regions
+    # Use a smooth min function to avoid sharp discontinuity
+    stress = np.where(strain <= yield_strain, 
+                     elastic_stress, 
+                     plastic_stress)
+    
+    # Ensure no negative stress for positive strain
+    stress = np.maximum(0, stress)
+    
+    # Handle temperature extremes to prevent division by zero or negative values
+    E = np.maximum(E, params[7])  # minimum modulus
+    yield_stress = np.maximum(yield_stress, params[8])  # minimum yield stress
+    
+    return stress",,0.0050011877019508315,0.06494839554305869,0.005375101401302814,0.07197720171381687,0.004112291556657754,0.2610162787350043,5613.818179700524,4000,4000,1000 rounds completed,,,
+pysr,oscillator1,1,completed,(((x + sin(x)) * (sin(0.24037415) * (0.1281608 + -0.015538612))) / -0.6908964) / (sin(sin(0.519226)) - sin(v)),20,3.764285426355811e-05,0.008627253850243906,3.764071771995915e-05,0.008627389415970445,105.16522687342889,13840.831586167764,20.14295374462381,1024,1024,max_evals_or_timeout_or_internal_early_stop,0.0009,0.3106,
+pysr,oscillator2,1,completed,sin(sin(sin(((-0.4316281 - (exp(exp(x)) - -0.4316281)) * x) - x))),14,0.030497210911442814,0.18590441932927587,0.030497201803420443,0.18588319404484896,0.43144898604199516,0.44479194852559223,20.6848633158952,1024,1024,max_evals_or_timeout_or_internal_early_stop,0.0002,0.0098,
+pysr,bactgrow,1,completed,sin(sin((0.2667745 * 0.43284655) / 2.3644617)) / exp(exp(0.2667745) / b),13,0.019346304365865194,0.9974591731671941,0.01987735787059437,0.9987485035747365,0.04806900027385373,0.9970743485411853,19.66286789998412,1024,1024,max_evals_or_timeout_or_internal_early_stop,0.0376,1.0141,
+pysr,stressstrain,1,completed,sin(sin(cos(temp * (0.7747309 + sin(0.70735824)))) + (-0.006866612 / (log(cos(0.7490821)) / (exp(1.3292181) * strain)))),20,0.026702435858079056,0.346773700454629,0.02578524390433224,0.34528645381317724,0.016461965813564444,1.044877533151294,19.220798254944384,1024,1024,max_evals_or_timeout_or_internal_early_stop,0.0331,0.1304,
+udsr,oscillator1,1,completed,-0.104478*x1**3 + 0.315818*x1**2*x2 - 0.644773*x1**2 - 1.07326*x1*x2**2 + 0.29593*x1*x2 - 1.37125*x1 - 0.452116*x2**3 - 0.927264*x2**2 + 0.780012*x2 + exp(x1)/sin(exp(x2)) - 1.17837,29,4.0976496348556746e-08,9.391281368236404e-06,4.100322083334118e-08,9.398087360345116e-06,0.00024138150825439442,0.03176830310826207,14.513952961191535,1024,1024,sample_budget_completed,0.0003,0.0007,
+udsr,oscillator2,1,completed,log(log(-x3 + (-x1 + x3)*(4.92903e-6*x1**3 + 0.000685686*x1**2*x2 - 0.000354515*x1**2*x3 - 0.000745887*x1**2 + 0.00729039*x1*x2**2 - 0.00354047*x1*x2*x3 - 0.0680145*x1*x2 - 0.0133707*x1*x3**2 + 0.0295921*x1*x3 + 0.0394826*x1 - 0.289856*x2**3 + 1.00113*x2**2*x3 - 0.526118*x2**2 - 0.678342*x2*x3**2 + 0.210369*x2*x3 + 2.03837*x2 + 0.402132*x3**3 + 0.740078*x3**2 - 0.666201*x3 - 0.804293) + sin(x1) - sin(1))),47,0.0074712811031589265,0.045543318015596246,0.0074712243350892535,0.045537785787161424,1.2571236245644972,1.2960013456913582,20.174201912246644,1024,1024,sample_budget_completed,0.0032,0.0015,
+udsr,bactgrow,1,completed,-0.000118693*x1**3 - 0.00142343*x1**2*x2 - 0.000126678*x1**2*x3 + 0.000267862*x1**2*x4 + 0.004538*x1**2 - 0.000595177*x1*x2**2 + 1.65978e-6*x1*x2*x3 + 0.000215034*x1*x2*x4 + 0.0116154*x1*x2 + 8.14171e-5*x1*x3**2 + 7.59522e-5*x1*x3*x4 - 0.00171581*x1*x3 - 0.00145243*x1*x4**2 + 0.0165306*x1*x4 - 0.0673335*x1 + 0.0224726*x2**3 + 7.17352e-6*x2**2*x3 + 0.00365549*x2**2*x4 - 0.242469*x2**2 + 1.90727e-5*x2*x3**2 + 5.68873e-5*x2*x3*x4 - 0.000796247*x2*x3 - 0.00411601*x2*x4**2 + 0.0544394*x2*x4 + 0.364683*x2 + 3.67262e-6*x3**2*x4 - 6.47577e-5*x3**2 - 0.000581198*x3*x4**2 + 0.00757612*x3*x4 - 0.0201446*x3 + 0.00171148*x4**3 - 0.0264558*x4**2 + 0.237621*x4 - log(x4 + sin(x2)) + 0.658609,55,0.01147605081470867,0.5916836590796649,0.011927546090740496,0.5993059483558797,3.58884529956574,74.44185584666677,16.659256021026522,1024,1024,sample_budget_completed,0.3322,5.4584,
+udsr,stressstrain,1,completed,(3.18652*x1**3 + 1.08935*x1**2*x2 - 5.58097*x1**2 - 1.43796*x1*x2**2 + 0.0499536*x1*x2 + 2.85425*x1 + 1.05044*x2**3 - 1.89451*x2**2 + 0.516318*x2 + 0.497274)*cos(x1),40,0.007636507523047361,0.09917222482590586,0.00729818795374364,0.09772897425984033,0.009779485462637903,0.6207256631082441,14.552699915599078,1024,1024,sample_budget_completed,0.0502,0.1761,
