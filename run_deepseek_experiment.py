@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, BooleanOptionalAction
 from collections import deque
 import json
 import os
@@ -229,6 +229,7 @@ def main() -> None:
     parser.add_argument('--api-max-tokens', type=int, default=1024)
     parser.add_argument('--format-retries', type=int, default=1)
     parser.add_argument('--max-parallel-jobs', type=int, default=3)
+    parser.add_argument('--resume', action=BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.max_rounds < 250:
         parser.error('--max-rounds must be at least 250')
