@@ -114,6 +114,10 @@ def test_compact_body_normalization_and_validation():
     assert body == '    value = params[0] * x\n    return value\n'
     assert sampler._validate_body(body) is None
     assert sampler._validate_body('    value = 1\n') == 'missing_return'
+    direct_body = sampler._normalize_body(
+        '    value = params[0] * x\n    return value')
+    assert direct_body == '    value = params[0] * x\n    return value\n'
+    assert sampler._validate_body(direct_body) is None
 
 
 def test_auth_error_is_not_retried(monkeypatch):

@@ -64,10 +64,12 @@ Strict output contract:
 
 def _normalize_body(code: str) -> str:
     """Extract and consistently indent one generated Python function body."""
-    text = code.strip()
+    # Preserve indentation: str.strip() would remove spaces from only the first
+    # line and make later lines appear spuriously nested.
+    text = code.strip('\r\n')
     fenced = re.search(r'```(?:python)?\s*(.*?)```', text, flags=re.DOTALL | re.IGNORECASE)
     if fenced:
-        text = fenced.group(1).strip()
+        text = fenced.group(1).strip('\r\n')
     lines = text.splitlines()
     definition_index = next(
         (index for index, line in enumerate(lines) if re.match(r'^\s*def\s+\w+\s*\(', line)),
