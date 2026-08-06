@@ -137,7 +137,7 @@ def main() -> None:
         'max_rounds': 1000,
         'samples_per_prompt': 4,
         'problems': list(PROBLEMS),
-        'started_at_epoch': time.time(),
+        'manifest_created_at_epoch': time.time(),
         'remote_push_performed': False,
     }
     atomic_json(args.results_root / 'run_manifest.json', manifest)
@@ -150,8 +150,14 @@ def main() -> None:
         smoke_codes = run_stage(args.results_root, environment, stop_after_round=1)
         validate_smoke(args.results_root, smoke_codes)
     full_codes = run_stage(args.results_root, environment, stop_after_round=None)
-    manifest['finished_at_epoch'] = time.time()
+    manifest['manifest_finalized_at_epoch'] = time.time()
     manifest['exit_codes'] = full_codes
+    manifest['active_elapsed_seconds_by_problem'] = {
+        problem: json.loads(
+            (args.results_root / problem / 'final_state.json').read_text(encoding='utf-8')
+        )['elapsed_seconds']
+        for problem in PROBLEMS
+    }
     atomic_json(args.results_root / 'run_manifest.json', manifest)
     del environment['DEEPSEEK_API_KEY']
     key = ''
