@@ -1,8 +1,9 @@
-"""Run four DeepSeek LLM-SR benchmarks with a counted smoke stage."""
+"""Run prompt-adapted DeepSeek LLM-SR benchmarks with gated smoke tests."""
 
 from __future__ import annotations
 
 from argparse import ArgumentParser
+from collections import deque
 import json
 import os
 from pathlib import Path
@@ -11,12 +12,21 @@ import subprocess
 import sys
 import time
 
+from llmsr import results
 
-PROBLEMS = ('oscillator1', 'oscillator2', 'bactgrow', 'stressstrain')
+
+DEFAULT_PROBLEMS = ('oscillator1', 'bactgrow', 'stressstrain')
 GLOBAL_FAILURE_CODES = {41, 42}
+THREAD_LIMIT_ENV = {
+    'OMP_NUM_THREADS': '1',
+    'MKL_NUM_THREADS': '1',
+    'OPENBLAS_NUM_THREADS': '1',
+    'NUMEXPR_NUM_THREADS': '1',
+}
 
 
 def atomic_json(path: Path, content: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + '.tmp')
     with temporary.open('w', encoding='utf-8') as handle:
         json.dump(content, handle, ensure_ascii=False, indent=2)
@@ -35,13 +45,27 @@ def load_key(path: Path) -> str:
     return value
 
 
+def parse_csv(value: str) -> tuple[str, ...]:
+    parsed = tuple(item.strip() for item in value.split(',') if item.strip())
+    if not parsed:
+        raise ValueError('At least one comma-separated value is required.')
+    return parsed
+
+
+def result_dir(root: Path, problem: str, seed: int) -> Path:
+    return root / problem / f'seed_{seed}'
+
+
 def command(
         problem: str,
         root: Path,
         stop_after_round: int | None,
         max_rounds: int,
+        seed: int = 1,
+        prompt_profile: str = 'deepseek-compact-v2',
+        api_max_tokens: int = 1024,
+        format_retries: int = 1,
 ) -> list[str]:
-    result_dir = root / problem
     args = [
         sys.executable, 'main.py', '--use-api',
         '--api-model', 'deepseek-v4-flash',
@@ -49,10 +73,13 @@ def command(
         '--api-key-env', 'DEEPSEEK_API_KEY',
         '--api-disable-thinking',
         '--api-temperature', '0.8',
-        '--api-max-tokens', '512',
+        '--api-max-tokens', str(api_max_tokens),
         '--api-parallel-requests', '4',
         '--api-timeout-seconds', '120',
         '--api-max-retries', '5',
+        '--prompt-profile', prompt_profile,
+        '--format-retries', str(format_retries),
+        '--num-evaluators', '4',
         '--samples-per-prompt', '4',
         '--base-rounds', '250',
         '--max-rounds', str(max_rounds),
@@ -66,8 +93,8 @@ def command(
         '--force-max-rounds',
         '--problem-name', problem,
         '--spec-path', f'specs/specification_{problem}_numpy.txt',
-        '--log-path', str(result_dir),
-        '--seed', '1',
+        '--log-path', str(result_dir(root, problem, seed)),
+        '--seed', str(seed),
     ]
     if stop_after_round is not None:
         args.extend(['--stop-after-round', str(stop_after_round)])
@@ -79,130 +106,208 @@ def run_stage(
         environment: dict,
         stop_after_round: int | None,
         max_rounds: int,
+        problems: tuple[str, ...],
+        seeds: tuple[int, ...],
+        prompt_profile: str,
+        api_max_tokens: int,
+        format_retries: int,
+        max_parallel_jobs: int,
 ) -> dict[str, int]:
-    processes = {}
+    pending = deque((problem, seed) for problem in problems for seed in seeds)
+    processes: dict[str, subprocess.Popen] = {}
     handles = {}
+    exit_codes: dict[str, int] = {}
     try:
-        for problem in PROBLEMS:
-            directory = root / problem
-            directory.mkdir(parents=True, exist_ok=True)
-            handle = (directory / 'process.log').open('a', encoding='utf-8')
-            handles[problem] = handle
-            processes[problem] = subprocess.Popen(
-                command(problem, root, stop_after_round, max_rounds),
-                cwd=Path(__file__).resolve().parent,
-                env=environment,
-                stdout=handle,
-                stderr=subprocess.STDOUT,
-            )
-
-        exit_codes = {}
-        while processes:
-            for problem, process in list(processes.items()):
+        while pending or processes:
+            while pending and len(processes) < max_parallel_jobs:
+                problem, seed = pending.popleft()
+                label = f'{problem}/seed_{seed}'
+                directory = result_dir(root, problem, seed)
+                directory.mkdir(parents=True, exist_ok=True)
+                handle = (directory / 'process.log').open('a', encoding='utf-8')
+                handles[label] = handle
+                processes[label] = subprocess.Popen(
+                    command(
+                        problem, root, stop_after_round, max_rounds, seed,
+                        prompt_profile, api_max_tokens, format_retries),
+                    cwd=Path(__file__).resolve().parent,
+                    env=environment,
+                    stdout=handle,
+                    stderr=subprocess.STDOUT,
+                )
+            for label, process in list(processes.items()):
                 code = process.poll()
                 if code is None:
                     continue
-                exit_codes[problem] = code
-                del processes[problem]
+                exit_codes[label] = code
+                handles[label].close()
+                del handles[label]
+                del processes[label]
                 if code in GLOBAL_FAILURE_CODES:
-                    for remaining in processes.values():
+                    pending.clear()
+                    for other_label, remaining in list(processes.items()):
                         remaining.terminate()
-                    for other_problem, remaining in processes.items():
-                        exit_codes[other_problem] = remaining.wait(timeout=30)
+                        exit_codes[other_label] = remaining.wait(timeout=30)
+                        handles[other_label].close()
                     processes.clear()
+                    handles.clear()
                     break
             if processes:
-                time.sleep(2)
+                time.sleep(1)
         return exit_codes
     finally:
         for handle in handles.values():
             handle.close()
 
 
-def validate_smoke(root: Path, exit_codes: dict[str, int]) -> None:
-    failures = {problem: code for problem, code in exit_codes.items() if code != 0}
+def smoke_metrics(directory: Path) -> dict:
+    records = [record for record in results.load_records(directory) if record.get('round', 0) > 0]
+    if not records:
+        raise RuntimeError(f'No smoke records found in {directory}.')
+    final_truncated = sum(record.get('finish_reason') == 'length' for record in records)
+    initial_truncated = sum(
+        bool(record.get('attempts')) and record['attempts'][0].get('finish_reason') == 'length'
+        for record in records
+    )
+    format_complete = sum(record.get('format_status') == 'complete' for record in records)
+    valid = sum(bool(record.get('valid')) for record in records)
+    repaired = sum(int(record.get('api_request_count', 1)) > 1 for record in records)
+    return {
+        'candidates': len(records),
+        'initial_truncation_rate': initial_truncated / len(records),
+        'final_truncation_rate': final_truncated / len(records),
+        'format_complete_rate': format_complete / len(records),
+        'valid_rate': valid / len(records),
+        'repair_rate': repaired / len(records),
+    }
+
+
+def validate_smoke(root: Path, problems: tuple[str, ...], seeds: tuple[int, ...]) -> dict:
+    metrics = {
+        f'{problem}/seed_{seed}': smoke_metrics(result_dir(root, problem, seed))
+        for problem in problems for seed in seeds
+    }
+    macro_valid = sum(item['valid_rate'] for item in metrics.values()) / len(metrics)
+    failures = {}
+    for label, item in metrics.items():
+        reasons = []
+        if item['final_truncation_rate'] > 0.05:
+            reasons.append('final_truncation_rate > 5%')
+        if item['format_complete_rate'] < 0.95:
+            reasons.append('format_complete_rate < 95%')
+        if item['valid_rate'] < 0.50:
+            reasons.append('valid_rate < 50%')
+        if reasons:
+            failures[label] = reasons
+    if macro_valid < 0.60:
+        failures['macro'] = ['valid_rate < 60%']
+    return {
+        'passed': not failures,
+        'metrics': metrics,
+        'macro_valid_rate': macro_valid,
+        'failures': failures,
+    }
+
+
+def stage_or_raise(**kwargs) -> dict[str, int]:
+    codes = run_stage(**kwargs)
+    failures = {label: code for label, code in codes.items() if code != 0}
     if failures:
-        raise RuntimeError(f'Smoke stage failed: {failures}')
-    for problem in PROBLEMS:
-        paths = list((root / problem / 'samples').glob('sample_*.json'))
-        generated = [path for path in paths if path.name != 'sample_000000.json']
-        if len(generated) != 4:
-            raise RuntimeError(
-                f'{problem} smoke stage produced {len(generated)} candidates, expected 4.'
-            )
+        raise RuntimeError(f'LLM-SR stage failed: {failures}')
+    return codes
 
 
 def main() -> None:
     parser = ArgumentParser()
     parser.add_argument('--key-file', type=Path, default=Path('/root/.config/llm-sr/deepseek_api_key'))
-    parser.add_argument('--results-root', type=Path, default=Path('results/deepseek-v4-flash'))
-    parser.add_argument('--max-rounds', type=int, default=1000)
+    parser.add_argument('--results-root', type=Path, default=Path('results/deepseek-v4-flash-prompt-v2'))
+    parser.add_argument('--problems', default=','.join(DEFAULT_PROBLEMS))
+    parser.add_argument('--seeds', default='1')
+    parser.add_argument('--max-rounds', type=int, default=2500)
+    parser.add_argument('--smoke-rounds', type=int, default=100)
+    parser.add_argument('--prompt-profile', default='deepseek-compact-v2')
+    parser.add_argument('--api-max-tokens', type=int, default=1024)
+    parser.add_argument('--format-retries', type=int, default=1)
+    parser.add_argument('--max-parallel-jobs', type=int, default=3)
     args = parser.parse_args()
     if args.max_rounds < 250:
-        parser.error('--max-rounds must be at least the 250-round base stage')
-    args.results_root.mkdir(parents=True, exist_ok=True)
+        parser.error('--max-rounds must be at least 250')
+    problems = parse_csv(args.problems)
+    unknown = set(problems) - set(DEFAULT_PROBLEMS)
+    if unknown:
+        parser.error(f'Unsupported prompt-v2 problems: {sorted(unknown)}')
+    seeds = tuple(int(seed) for seed in parse_csv(args.seeds))
+
     key = load_key(args.key_file)
     environment = os.environ.copy()
+    environment.update(THREAD_LIMIT_ENV)
     environment['DEEPSEEK_API_KEY'] = key
+    args.results_root.mkdir(parents=True, exist_ok=True)
     manifest_path = args.results_root / 'run_manifest.json'
-    previous_manifest = {}
-    if manifest_path.exists():
-        previous_manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    extension_run = {
-        'started_at_epoch': time.time(),
-        'target_max_rounds': args.max_rounds,
-    }
     manifest = {
-        **previous_manifest,
         'model': 'deepseek-v4-flash',
-        'base_rounds': 250,
+        'prompt_profile': args.prompt_profile,
+        'api_max_tokens': args.api_max_tokens,
+        'format_retries': args.format_retries,
+        'problems': list(problems),
+        'seeds': list(seeds),
         'max_rounds': args.max_rounds,
         'samples_per_prompt': 4,
-        'problems': list(PROBLEMS),
-        'manifest_created_at_epoch': previous_manifest.get(
-            'manifest_created_at_epoch', time.time()),
-        'extension_runs': [
-            *(previous_manifest.get('extension_runs') or []),
-            extension_run,
-        ],
+        'started_at_epoch': time.time(),
         'remote_push_performed': False,
     }
     atomic_json(manifest_path, manifest)
 
-    existing_states = [
-        args.results_root / problem / 'checkpoints' / 'state.json'
-        for problem in PROBLEMS
-    ]
-    if not all(path.exists() for path in existing_states):
-        smoke_codes = run_stage(
-            args.results_root, environment, stop_after_round=1,
-            max_rounds=args.max_rounds)
-        validate_smoke(args.results_root, smoke_codes)
-    full_codes = run_stage(
-        args.results_root, environment, stop_after_round=None,
-        max_rounds=args.max_rounds)
-    manifest['manifest_finalized_at_epoch'] = time.time()
+    common = dict(
+        root=args.results_root,
+        environment=environment,
+        max_rounds=args.max_rounds,
+        problems=problems,
+        seeds=seeds,
+        prompt_profile=args.prompt_profile,
+        api_max_tokens=args.api_max_tokens,
+        format_retries=args.format_retries,
+        max_parallel_jobs=args.max_parallel_jobs,
+    )
+    smoke_path = args.results_root / 'smoke_validation.json'
+    if smoke_path.exists():
+        smoke = json.loads(smoke_path.read_text(encoding='utf-8'))
+    else:
+        stage_or_raise(**common, stop_after_round=args.smoke_rounds)
+        smoke = validate_smoke(args.results_root, problems, seeds)
+        atomic_json(smoke_path, smoke)
+
+    if not smoke['passed']:
+        only_length_failure = all(
+            all(reason == 'final_truncation_rate > 5%' for reason in reasons)
+            for label, reasons in smoke['failures'].items() if label != 'macro'
+        ) and 'macro' not in smoke['failures']
+        if args.api_max_tokens == 1024 and only_length_failure:
+            archive = args.results_root.with_name(args.results_root.name + '-failed-1024')
+            if archive.exists():
+                raise RuntimeError(f'Fallback archive already exists: {archive}')
+            args.results_root.rename(archive)
+            fallback = [
+                *sys.argv[1:], '--api-max-tokens', '1536',
+                '--results-root', str(args.results_root),
+            ]
+            os.execv(sys.executable, [sys.executable, __file__, *fallback])
+        raise RuntimeError(f'Smoke thresholds failed: {smoke["failures"]}')
+
+    full_codes = stage_or_raise(**common, stop_after_round=None)
+    manifest['finished_at_epoch'] = time.time()
     manifest['exit_codes'] = full_codes
-    extension_run['finalized_at_epoch'] = manifest['manifest_finalized_at_epoch']
-    extension_run['exit_codes'] = full_codes
-    manifest['active_elapsed_seconds_by_problem'] = {
-        problem: json.loads(
-            (args.results_root / problem / 'final_state.json').read_text(encoding='utf-8')
-        )['elapsed_seconds']
-        for problem in PROBLEMS
-    }
+    manifest['smoke_validation'] = smoke
     atomic_json(manifest_path, manifest)
     del environment['DEEPSEEK_API_KEY']
     key = ''
-    failures = {problem: code for problem, code in full_codes.items() if code != 0}
-    if failures:
-        raise SystemExit(f'One or more benchmarks failed: {failures}')
 
-    subprocess.run(
-        [sys.executable, 'summarize_results.py', '--results-root', str(args.results_root)],
-        check=True,
-        cwd=Path(__file__).resolve().parent,
-    )
+    subprocess.run([
+        sys.executable, 'summarize_prompt_v2.py',
+        '--results-root', str(args.results_root),
+        '--problems', ','.join(problems),
+        '--seeds', ','.join(str(seed) for seed in seeds),
+    ], check=True, cwd=Path(__file__).resolve().parent)
 
 
 if __name__ == '__main__':

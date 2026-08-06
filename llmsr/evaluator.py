@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from abc import abstractmethod, ABC
 import ast
+import dataclasses
 import time
 from collections.abc import Sequence
 import copy
@@ -247,17 +248,23 @@ class Evaluator:
         self._timeout_seconds = timeout_seconds
         self._sandbox = sandbox_class()
 
-    def analyse(
+    @dataclasses.dataclass
+    class Result:
+        function: code_manipulation.Function
+        scores_per_test: dict
+        error_reason: str | None
+        evaluate_time: float
+
+    def evaluate(
             self,
             sample: str,
-            island_id: int | None,
             version_generated: int | None,
-            **kwargs 
-    ) -> None:
-        """ Compile the hypothesis sample into a program and executes it on test inputs. """
+    ) -> Result:
+        """Compile and execute one candidate without mutating the experience buffer."""
         new_function, program = _sample_to_program(
             sample, version_generated, self._template, self._function_to_evolve)
         scores_per_test = {}
+        error_reason = None
 
         time_reset = time.time()
         
@@ -274,6 +281,17 @@ class Evaluator:
                 scores_per_test[current_input] = test_output
 
         evaluate_time = time.time() - time_reset
+        return self.Result(new_function, scores_per_test, error_reason, evaluate_time)
+
+    def register_result(
+            self,
+            result: Result,
+            island_id: int | None,
+            **kwargs,
+    ) -> None:
+        """Register an evaluated result; callers control deterministic commit order."""
+        new_function = result.function
+        scores_per_test = result.scores_per_test
 
         if scores_per_test:
             self._database.register_program(
@@ -281,7 +299,7 @@ class Evaluator:
                 island_id,
                 scores_per_test,
                 **kwargs,
-                evaluate_time=evaluate_time
+                evaluate_time=result.evaluate_time,
             )
         
         else:
@@ -292,8 +310,22 @@ class Evaluator:
                 new_function.global_sample_nums = global_sample_nums
                 new_function.score = None
                 new_function.sample_time = sample_time
-                new_function.evaluate_time = evaluate_time
+                new_function.evaluate_time = result.evaluate_time
                 profiler.register_function(
                     new_function,
-                    metadata={**kwargs, 'error_reason': error_reason or 'evaluation_failed'},
+                    metadata={
+                        **kwargs,
+                        'error_reason': result.error_reason or 'evaluation_failed',
+                    },
                 )
+
+    def analyse(
+            self,
+            sample: str,
+            island_id: int | None,
+            version_generated: int | None,
+            **kwargs,
+    ) -> None:
+        """Backward-compatible sequential evaluate-and-register operation."""
+        result = self.evaluate(sample, version_generated)
+        self.register_result(result, island_id, **kwargs)

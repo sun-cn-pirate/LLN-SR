@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
+from llmsr import profile
+
 
 FLASH_PRICES_PER_MILLION_USD = {
     'prompt_cache_hit_tokens': 0.0028,
@@ -20,12 +22,7 @@ FLASH_PRICES_PER_MILLION_USD = {
 
 
 def load_records(result_dir: str | Path) -> list[dict[str, Any]]:
-    paths = sorted((Path(result_dir) / 'samples').glob('sample_*.json'))
-    records = []
-    for path in paths:
-        with path.open(encoding='utf-8') as handle:
-            records.append(json.load(handle))
-    return records
+    return profile.load_records(result_dir)
 
 
 def best_record(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -92,11 +89,15 @@ def usage_and_cost(records: list[dict[str, Any]]) -> dict:
         'prompt_cache_miss_tokens': 0,
         'completion_tokens': 0,
         'total_tokens': 0,
+        'api_request_count': 0,
     }
     for record in records:
         usage = record.get('usage') or {}
         for field in totals:
-            totals[field] += int(usage.get(field, 0) or 0)
+            if field == 'api_request_count':
+                totals[field] += int(record.get(field, 1) or 1)
+            else:
+                totals[field] += int(usage.get(field, 0) or 0)
 
     cache_accounted = (
         totals['prompt_cache_hit_tokens'] + totals['prompt_cache_miss_tokens']

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import gzip
 import os
 from pathlib import Path
 from typing import Any
@@ -11,7 +12,9 @@ from llmsr import code_manipulation
 
 
 class Profiler:
-    """Persist every evaluated candidate as one atomic JSON artifact."""
+    """Persist evaluated candidates in small atomic compressed shards."""
+
+    _SHARD_SIZE = 100
 
     def __init__(
             self,
@@ -74,26 +77,57 @@ class Profiler:
             'sample_time_seconds': program.sample_time,
             'evaluate_time_seconds': program.evaluate_time,
             'usage': metadata.get('usage', {}),
+            'finish_reason': metadata.get('finish_reason'),
+            'system_fingerprint': metadata.get('system_fingerprint'),
+            'format_status': metadata.get('format_status', 'unchecked'),
+            'attempts': metadata.get('attempts', ()),
+            'api_request_count': metadata.get('api_request_count', 1),
         }
-        path = self._json_dir / f'sample_{sample_order:06d}.json'
-        temporary = path.with_suffix('.json.tmp')
-        with temporary.open('w', encoding='utf-8') as handle:
-            json.dump(content, handle, ensure_ascii=False, indent=2)
-            handle.flush()
-            os.fsync(handle.fileno())
+        shard_start = (sample_order // self._SHARD_SIZE) * self._SHARD_SIZE
+        shard_end = shard_start + self._SHARD_SIZE - 1
+        path = self._json_dir / f'shard_{shard_start:06d}_{shard_end:06d}.json.gz'
+        records = {record['sample_order']: record for record in _read_shard(path)}
+        records[sample_order] = content
+        temporary = path.with_suffix('.json.gz.tmp')
+        with temporary.open('wb') as raw_handle:
+            with gzip.GzipFile(fileobj=raw_handle, mode='wb', mtime=0) as zipped:
+                zipped.write(json.dumps(
+                    [records[key] for key in sorted(records)],
+                    ensure_ascii=False,
+                    separators=(',', ':'),
+                ).encode('utf-8'))
+            raw_handle.flush()
+            os.fsync(raw_handle.fileno())
         os.replace(temporary, path)
+
+
+def _read_shard(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    with gzip.open(path, 'rt', encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def load_records(log_dir: str | Path) -> list[dict[str, Any]]:
+    """Load either legacy one-file records or compact v2 shards."""
+    sample_dir = Path(log_dir) / 'samples'
+    records: dict[int, dict[str, Any]] = {}
+    for path in sorted(sample_dir.glob('sample_*.json')):
+        with path.open(encoding='utf-8') as handle:
+            record = json.load(handle)
+        records[int(record['sample_order'])] = record
+    for path in sorted(sample_dir.glob('shard_*.json.gz')):
+        for record in _read_shard(path):
+            records[int(record['sample_order'])] = record
+    return [records[key] for key in sorted(records)]
 
 
 def read_round_records(log_dir: str | Path, round_number: int) -> list[dict[str, Any]]:
     """Read all atomically completed candidate records for one round."""
-    sample_dir = Path(log_dir) / 'samples'
-    records: list[dict[str, Any]] = []
-    for path in sorted(sample_dir.glob('sample_*.json')):
-        with path.open(encoding='utf-8') as handle:
-            record = json.load(handle)
-        if record.get('round') == round_number:
-            records.append(record)
-    return records
+    return [
+        record for record in load_records(log_dir)
+        if record.get('round') == round_number
+    ]
 
 
 def read_sample_records(
@@ -101,10 +135,12 @@ def read_sample_records(
         first_sample: int,
         last_sample: int,
 ) -> list[dict[str, Any]]:
-    sample_dir = Path(log_dir) / 'samples'
-    records: list[dict[str, Any]] = []
-    for sample_order in range(first_sample, last_sample + 1):
-        path = sample_dir / f'sample_{sample_order:06d}.json'
-        with path.open(encoding='utf-8') as handle:
-            records.append(json.load(handle))
+    wanted = set(range(first_sample, last_sample + 1))
+    records = [
+        record for record in load_records(log_dir)
+        if int(record['sample_order']) in wanted
+    ]
+    if len(records) != len(wanted):
+        found = {int(record['sample_order']) for record in records}
+        raise FileNotFoundError(f'Missing sample records: {sorted(wanted - found)}')
     return records
