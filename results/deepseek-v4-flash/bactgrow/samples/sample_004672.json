@@ -1,0 +1,22 @@
+{
+  "sample_order": 4672,
+  "round": 1168,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version considering E. Coli specific growth characteristics.\"\"\"\n    \n    # Substrate limitation using Monod kinetics with inhibition term\n    # μ = μ_max * s / (Ks + s + s²/Ki)\n    # Include substrate inhibition at high concentrations (common for E. coli)\n    substrate_term = s / (params[1] + s + (s**2 / params[8]))\n    \n    # Temperature effect using Cardinal Temperature Model (CTM)\n    # More accurate than Gaussian for bacterial growth\n    # T_min, T_opt, T_max are cardinal temperatures\n    T_min = params[2]\n    T_opt = params[3]\n    T_max = params[4]\n    \n    # CTM formula: (T-T_min)/(T_opt-T_min) * sqrt((T_max-T)/(T_max-T_opt))\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_effect[mask] = ((temp[mask] - T_min) / (T_opt - T_min)) * \\\n                        np.sqrt((T_max - temp[mask]) / (T_max - T_opt))\n    # Zero outside valid range\n    temp_effect[~mask] = 0.001\n    \n    # pH effect using asymmetric bell curve\n    # E. coli has optimal pH around 7, with sharper decline at low pH than high\n    pH_opt = params[5]\n    pH_width_low = params[6]  # width for pH below optimum\n    pH_width_high = params[7] # width for pH above optimum\n    \n    ph_effect = np.zeros_like(pH)",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on four factors: population density, substrate concentration, temperature, and pH level.\n\nThe current implementations (v0, v1, v2) all use the same structure:\n1. Monod kinetics for substrate limitation\n2. Gaussian temperature effect\n3. Gaussian pH effect\n4. Logistic density dependence\n5. Multiplicative combination\n\nLet me create an improved version that considers additional biological factors and potentially better mathematical forms:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version considering E. Coli specific growth characteristics.\"\"\"\n    \n    # Substrate limitation using Monod kinetics with inhibition term\n    # μ = μ_max * s / (Ks + s + s²/Ki)\n    # Include substrate inhibition at high concentrations (common for E. coli)\n    substrate_term = s / (params[1] + s + (s**2 / params[8]))\n    \n    # Temperature effect using Cardinal Temperature Model (CTM)\n    # More accurate than Gaussian for bacterial growth\n    # T_min, T_opt, T_max are cardinal temperatures\n    T_min = params[2]\n    T_opt = params[3]\n    T_max = params[4]\n    \n    # CTM formula: (T-T_min)/(T_opt-T_min) * sqrt((T_max-T)/(T_max-T_opt))\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_effect[mask] = ((temp[mask] - T_min) / (T_opt - T_min)) * \\\n                        np.sqrt((T_max - temp[mask]) / (T_max - T_opt))\n    # Zero outside valid range\n    temp_effect[~mask] = 0.001\n    \n    # pH effect using asymmetric bell curve\n    # E. coli has optimal pH around 7, with sharper decline at low pH than high\n    pH_opt = params[5]\n    pH_width_low = params[6]  # width for pH below optimum\n    pH_width_high = params[7] # width for pH above optimum\n    \n    ph_effect = np.zeros_like(pH)\n    # Asymmetric",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.225777014624327,
+  "evaluate_time_seconds": 0.06907987594604492,
+  "usage": {
+    "prompt_tokens": 980,
+    "completion_tokens": 512,
+    "total_tokens": 1492,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 980
+  }
+}

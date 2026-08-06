@@ -1,0 +1,22 @@
+{
+  "sample_order": 8700,
+  "round": 2175,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate (Ks)\n    Ks = np.abs(params[0]) + 0.1  # Ensure positive\n    monod = s / (Ks + s)\n    \n    # Logistic growth for population density\n    # params[1] = carrying capacity (K)\n    K = np.abs(params[1]) + 0.1  # Ensure positive\n    logistic_factor = np.maximum(0, 1 - b / K)\n    \n    # Temperature effect - asymmetric bell curve for E. coli\n    # params[2] = optimal temperature (Topt, ~37°C)\n    # params[3] = temperature width parameter\n    Topt = params[2]\n    width_T = np.abs(params[3]) + 1.0\n    \n    # Use asymmetric function: sharper decline above optimum\n    temp_diff = temp - Topt\n    temp_effect = np.exp(-(temp_diff**2) / (2 * width_T**2))\n    # Apply additional penalty for high temperatures (protein denaturation)\n    high_temp_penalty = np.exp(-np.maximum(0, temp_diff) * 0.05)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - affects growth through crowding/limiting factors\n- Substrate concentration (s) - provides nutrients for growth\n- Temperature (temp) - affects enzyme activity and metabolic rates\n- pH level - affects protein structure and enzyme function\n\nLet me think about the physical relationships:\n\n1. **Substrate limitation**: Monod kinetics (s/(Ks + s)) - growth increases with substrate but saturates\n2. **Population density**: Logistic growth - growth decreases as population approaches carrying capacity\n3. **Temperature**: Bell-shaped curve - E. coli has optimal growth around 37°C, with decline at both lower and higher temperatures\n4. **pH**: Bell-shaped curve - E. coli grows best around pH 7, with decline in acidic or basic conditions\n\nI'll create a comprehensive model that captures these physical relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate (Ks)\n    Ks = np.abs(params[0]) + 0.1  # Ensure positive\n    monod = s / (Ks + s)\n    \n    # Logistic growth for population density\n    # params[1] = carrying capacity (K)\n    K = np.abs(params[1]) + 0.1  # Ensure positive\n    logistic_factor = np.maximum(0, 1 - b / K)\n    \n    # Temperature effect - asymmetric bell curve for E. coli\n    # params[2] = optimal temperature (Topt, ~37°C)\n    # params[3] = temperature width parameter\n    Topt = params[2]\n    width_T = np.abs(params[3]) + 1.0\n    \n    # Use asymmetric function: sharper decline above optimum\n    temp_diff = temp - Topt\n    temp_effect = np.exp(-(temp_diff**2) / (2 * width_T**2))\n    # Apply additional penalty for high temperatures (protein denaturation)\n    high_temp_penalty = np.exp(-np.maximum(0, temp_diff) * 0.05)\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.020907918922603,
+  "evaluate_time_seconds": 0.07380175590515137,
+  "usage": {
+    "prompt_tokens": 1030,
+    "completion_tokens": 512,
+    "total_tokens": 1542,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 6
+  }
+}

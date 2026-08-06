@@ -1,0 +1,22 @@
+{
+  "sample_order": 8683,
+  "round": 2171,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with physical Ramberg-Osgood model and smooth transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure positive values for physical validity\n    E = np.maximum(E, 1e-6)  # Prevent division by zero\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Ramberg-Osgood parameters\n    n = params[5]  # strain hardening exponent (typically 5-20 for metals)\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions.\n\nKey physical considerations:\n1. **Elastic region**: Linear relationship (Hooke's law) - stress = E × strain\n2. **Plastic region**: Non-linear hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me analyze the existing versions:\n\n- **v0**: Uses min() for transition (sharp, not physical)\n- **v1**: Uses sigmoid for smooth transition (better), but has issues with division by zero when strain is 0\n\nLet me create an improved version that:\n- Handles edge cases properly\n- Uses a more physically accurate Ramberg-Osgood model\n- Has proper temperature dependence\n- Maintains continuity at yield point\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with physical Ramberg-Osgood model and smooth transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure positive values for physical validity\n    E = np.maximum(E, 1e-6)  # Prevent division by zero\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Ramberg-Osgood parameters\n    n = params[5]  # strain hardening exponent (typically 5-20 for metals)\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region using Ramberg-Osgood formulation\n    # The total strain = elastic strain + plastic strain\n    # ε = σ/E + (σ/K)^(1/n)\n    # This is implicit, so we need to solve for stress\n    \n    # For simplicity and",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.7870461121201515,
+  "evaluate_time_seconds": 0.0736851692199707,
+  "usage": {
+    "prompt_tokens": 986,
+    "completion_tokens": 512,
+    "total_tokens": 1498,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 90
+  }
+}

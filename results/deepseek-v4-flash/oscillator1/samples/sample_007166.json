@@ -1,0 +1,22 @@
+{
+  "sample_order": 7166,
+  "round": 1792,
+  "island_id": 3,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with optimal physical structure.\"\"\"\n    \n    # Linear restoring force (spring constant) - always present\n    acceleration = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term) - captures nonlinear spring behavior\n    acceleration += -params[1] * x**3\n    \n    # Linear damping (viscous friction) - always present for damped oscillator\n    acceleration += -params[2] * v\n    \n    # Constant driving force - captures external forcing\n    acceleration += params[3] * np.ones_like(x)\n    \n    # Nonlinear damping (quadratic drag) - relevant for high velocities\n    acceleration += -params[4] * v * np.abs(v)\n    \n    # Position-dependent driving force - captures parametric excitation\n    # Using sin(x) and cos(x) as basis functions for periodic driving\n    acceleration += params[5] * np.sin(x) + params[6] * np.cos(x)\n    \n    # Velocity-dependent driving force - captures velocity coupling\n    acceleration += params[7] * v * np.abs(x)  # Velocity-position coupling\n    \n    return acceleration",
+  "raw_response": "Looking at the physical model of a damped nonlinear oscillator with driving force, I need to consider the key physical relationships:\n\n1. **Restoring force**: Linear (spring) + nonlinear (Duffing) terms\n2. **Damping**: Linear (viscous) + possibly nonlinear (quadratic drag)\n3. **Driving force**: Could be constant or time-varying (but we only have x and v as inputs)\n\nThe most physically meaningful and parsimonious form would be:\n\n- Linear restoring: -k·x\n- Cubic nonlinearity: -α·x³  \n- Linear damping: -γ·v\n- Driving force: Could be constant, or depend on x and/or v\n\nFor a general damped nonlinear oscillator with driving force, the key terms should be:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with optimal physical structure.\"\"\"\n    \n    # Linear restoring force (spring constant) - always present\n    acceleration = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term) - captures nonlinear spring behavior\n    acceleration += -params[1] * x**3\n    \n    # Linear damping (viscous friction) - always present for damped oscillator\n    acceleration += -params[2] * v\n    \n    # Constant driving force - captures external forcing\n    acceleration += params[3] * np.ones_like(x)\n    \n    # Nonlinear damping (quadratic drag) - relevant for high velocities\n    acceleration += -params[4] * v * np.abs(v)\n    \n    # Position-dependent driving force - captures parametric excitation\n    # Using sin(x) and cos(x) as basis functions for periodic driving\n    acceleration += params[5] * np.sin(x) + params[6] * np.cos(x)\n    \n    # Velocity-dependent driving force - captures velocity coupling\n    acceleration += params[7] * v * np.abs(x)  # Velocity-position coupling\n    \n    return acceleration\n```\n\nThis structure captures:\n- **Harmonic oscillator** (params[0])\n- **Nonlinear stiffness** (params[1])\n- **Energy dissipation** (params[2], params[4])\n- **External forcing** (params[3], params[5-7])\n- **Position-velocity coupling** (params[7])\n\nThe form is physically motivated, captures all",
+  "score": -0.0003662088118021773,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.937710473313928,
+  "evaluate_time_seconds": 0.4642207622528076,
+  "usage": {
+    "prompt_tokens": 892,
+    "completion_tokens": 512,
+    "total_tokens": 1404,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 380
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 4125,
+  "round": 1032,
+  "island_id": 9,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with full nonlinear oscillator physics.\"\"\"\n    \n    # Unpack parameters (up to 10 for generality)\n    k1 = params[0]   # Linear spring constant (ω₀²)\n    k2 = params[1]   # Linear damping coefficient (γ)\n    k3 = params[2]   # Cubic nonlinearity (Duffing term)\n    k4 = params[3]   # Quintic nonlinearity\n    k5 = params[4]   # Nonlinear velocity damping (quadratic)\n    F0 = params[5]   # Driving force amplitude\n    omega = params[6] # Driving frequency\n    phi = params[7]   # Phase offset\n    \n    # Restoring force: combination of linear, cubic, and quintic terms\n    # This captures both hardening and softening spring behavior\n    restoring = -k1*x - k3*x**3 - k4*x**5\n    \n    # Damping force: linear + quadratic terms\n    # v*|v| ensures damping always opposes motion\n    damping = -k2*v - k5*v*np.abs(v)\n    \n    # External driving force\n    driving = F0 * np.cos(omega*t + phi)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The key physical elements are:\n\n1. **Restoring force** - depends on position (linear + nonlinear terms)\n2. **Damping force** - depends on velocity (linear + nonlinear terms)  \n3. **Driving force** - time-dependent periodic forcing\n\nLet me analyze the physics more carefully:\n\n- For a damped nonlinear oscillator, the most common form is the Duffing oscillator: `ẍ + γẋ + ω₀²x + αx³ = F₀cos(ωt)`\n- This gives acceleration: `a = -ω₀²x - αx³ - γv + F₀cos(ωt)`\n\nHowever, we can make it more general by including:\n- Higher-order nonlinearities (x⁵)\n- Nonlinear damping (v²·sign(v) for quadratic drag)\n- Phase offset in the driving force\n\nThe most physically complete version would be:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with full nonlinear oscillator physics.\"\"\"\n    \n    # Unpack parameters (up to 10 for generality)\n    k1 = params[0]   # Linear spring constant (ω₀²)\n    k2 = params[1]   # Linear damping coefficient (γ)\n    k3 = params[2]   # Cubic nonlinearity (Duffing term)\n    k4 = params[3]   # Quintic nonlinearity\n    k5 = params[4]   # Nonlinear velocity damping (quadratic)\n    F0 = params[5]   # Driving force amplitude\n    omega = params[6] # Driving frequency\n    phi = params[7]   # Phase offset\n    \n    # Restoring force: combination of linear, cubic, and quintic terms\n    # This captures both hardening and softening spring behavior\n    restoring = -k1*x - k3*x**3 - k4*x**5\n    \n    # Damping force: linear + quadratic terms\n    # v*|v| ensures damping always opposes motion\n    damping = -k2*v - k5*v*np.abs(v)\n    \n    # External driving force\n    driving = F0 * np.cos(omega*t + phi)\n    \n    # Total acceleration",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.977082514204085,
+  "evaluate_time_seconds": 0.11698651313781738,
+  "usage": {
+    "prompt_tokens": 887,
+    "completion_tokens": 512,
+    "total_tokens": 1399,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 503
+  }
+}

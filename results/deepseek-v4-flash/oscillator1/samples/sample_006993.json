@@ -1,0 +1,22 @@
+{
+  "sample_order": 6993,
+  "round": 1749,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring force) - ω₀²*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term) - β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - γ*v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag) - δ*v*|v|\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - F₀*sin(ω*t + φ)\n    # Since we don't have time, we use a state-dependent driving\n    # This represents a feedback-controlled driving\n    driving_force = params[4] * np.sin(params[5] * x + params[6] * v)\n    \n    # Additional nonlinear damping for high velocities\n    # This captures velocity saturation effects\n    cubic_damping = -params[7] * v**3\n    \n    # Position-dependent damping (spatial friction)\n    # This captures friction that varies with position\n    spatial_damping = -params[8] * x * v\n    \n    # Combine all forces\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + nonlinear_damping + \n                   driving_force + cubic_damping + spatial_damping)\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to understand the physical system:\n\n1. **Damped nonlinear oscillator** - This suggests:\n   - Restoring force (spring-like): typically -kx or -kx³ (Duffing oscillator)\n   - Damping: proportional to velocity (viscous damping)\n   - Nonlinear damping: could be v|v| or v³\n\n2. **Driving force** - External periodic force, typically sinusoidal\n\n3. **Physical relationships**:\n   - Position x and velocity v are the state variables\n   - Acceleration should be the sum of all forces\n   - The system should conserve energy when damping=0 and driving=0\n\nLet me analyze the structure:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring force) - ω₀²*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term) - β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - γ*v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag) - δ*v*|v|\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - F₀*sin(ω*t + φ)\n    # Since we don't have time, we use a state-dependent driving\n    # This represents a feedback-controlled driving\n    driving_force = params[4] * np.sin(params[5] * x + params[6] * v)\n    \n    # Additional nonlinear damping for high velocities\n    # This captures velocity saturation effects\n    cubic_damping = -params[7] * v**3\n    \n    # Position-dependent damping (spatial friction)\n    # This captures friction that varies with position\n    spatial_damping = -params[8] * x * v\n    \n    # Combine all forces\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + nonlinear_damping + \n                   driving_force + cubic_damping + spatial_damping)\n    \n    return acceleration\n```\n\nThis improved version:\n\n1. **Keeps the essential physics**:\n   - Linear and",
+  "score": -4.887955671610479e-08,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.152939124032855,
+  "evaluate_time_seconds": 0.7024171352386475,
+  "usage": {
+    "prompt_tokens": 810,
+    "completion_tokens": 512,
+    "total_tokens": 1322,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 426
+  }
+}

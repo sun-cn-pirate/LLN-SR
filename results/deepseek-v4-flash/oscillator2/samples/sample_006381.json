@@ -1,0 +1,22 @@
+{
+  "sample_order": 6381,
+  "round": 1596,
+  "island_id": 2,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω²x - βv - αx³ + F₀·sin(ω_d·t + φ) + c + γ·|v|·v\n    \n    Where:\n    - Linear restoring force: -ω²x (params[0])\n    - Linear damping: -βv (params[1])  \n    - Cubic nonlinearity: -αx³ (params[2])\n    - Nonlinear damping: -γ|v|v (params[3])\n    - Driving force amplitude: F₀ (params[4])\n    - Driving force frequency: ω_d (params[5])\n    - Driving force phase: φ (params[6])\n    - Constant offset: c (params[7])\n    - Quadratic nonlinearity: -δx² (params[8])\n    \n    Args:\n        t: Time array\n        x: Position array\n        v: Velocity array  \n        params: Array of parameters [ω², β, α, γ, F₀, ω_d, φ, c, δ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"",
+  "raw_response": "Looking at this problem, I need to understand the physical system: a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring force**: Usually linear (-kx) plus nonlinear terms\n2. **Damping**: Velocity-dependent forces\n3. **Driving force**: Time-dependent external force\n\nLet me analyze the provided versions and improve upon them:\n\n**Weaknesses of current versions:**\n- `equation_v0`: Uses `sign(v)` which is discontinuous\n- `equation_v1`: Good structure but could be more general\n- Both treat parameters somewhat arbitrarily\n\n**Key improvements needed:**\n1. Use `abs(v)*v` instead of `v²·sign(v)` for smoother nonlinear damping\n2. Include both quadratic and cubic nonlinearities\n3. Add a velocity-dependent damping term that's physically meaningful\n4. Consider parametric driving (multiplicative noise)\n\nHere's my improved version:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω²x - βv - αx³ + F₀·sin(ω_d·t + φ) + c + γ·|v|·v\n    \n    Where:\n    - Linear restoring force: -ω²x (params[0])\n    - Linear damping: -βv (params[1])  \n    - Cubic nonlinearity: -αx³ (params[2])\n    - Nonlinear damping: -γ|v|v (params[3])\n    - Driving force amplitude: F₀ (params[4])\n    - Driving force frequency: ω_d (params[5])\n    - Driving force phase: φ (params[6])\n    - Constant offset: c (params[7])\n    - Quadratic nonlinearity: -δx² (params[8])\n    \n    Args:\n        t: Time array\n        x: Position array\n        v: Velocity array  \n        params: Array of parameters [ω², β, α, γ, F₀, ω_d, φ, c, δ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Restoring force: linear + quadratic + cubic nonlinearities\n    restoring = -params[0] * x - params[8] * x**2 - params[2] *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.744063527323306,
+  "evaluate_time_seconds": 0.07454442977905273,
+  "usage": {
+    "prompt_tokens": 881,
+    "completion_tokens": 512,
+    "total_tokens": 1393,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 881
+  }
+}

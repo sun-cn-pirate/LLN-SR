@@ -1,0 +1,22 @@
+{
+  "sample_order": 5545,
+  "round": 1387,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth rate model with physical constraints\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Parameter extraction with physical constraints\n    mu_max = np.abs(params[0]) + 1e-6  # Maximum specific growth rate (1/hr)\n    K_s = np.abs(params[1]) + 1e-6    # Half-saturation constant for substrate (mg/L)\n    K_b = np.abs(params[2]) + 1e-6    # Density inhibition constant (cells/mL)\n    T_opt = params[3]                  # Optimal temperature (°C)\n    T_width = np.abs(params[4]) + 1e-6 # Temperature sensitivity width (°C)\n    pH_opt = params[5]                 # Optimal pH\n    pH_width = np.abs(params[6]) + 1e-6 # pH sensitivity width\n    \n    # Monod kinetics for substrate limitation\n    # At low substrate: growth ∝ s, at high substrate: growth → max\n    monod_term = s / (s + K_s)\n    \n    # Temperature effect using modified Arrhenius equation\n    # Gaussian shape centered at optimal temperature\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH effect with Gaussian shape centered at optimal pH\n    ph_effect = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering four key factors:\n1. Population density (b) - typically causes growth inhibition at high densities\n2. Substrate concentration (s) - follows Monod kinetics\n3. Temperature (temp) - has an optimal range\n4. pH level - also has an optimal range\n\nThe most physically meaningful approach combines:\n- **Monod kinetics** for substrate limitation (s/(K_s + s))\n- **Gaussian temperature response** with optimal temperature\n- **Gaussian pH response** with optimal pH\n- **Logistic growth** with carrying capacity for density effects\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth rate model with physical constraints\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Parameter extraction with physical constraints\n    mu_max = np.abs(params[0]) + 1e-6  # Maximum specific growth rate (1/hr)\n    K_s = np.abs(params[1]) + 1e-6    # Half-saturation constant for substrate (mg/L)\n    K_b = np.abs(params[2]) + 1e-6    # Density inhibition constant (cells/mL)\n    T_opt = params[3]                  # Optimal temperature (°C)\n    T_width = np.abs(params[4]) + 1e-6 # Temperature sensitivity width (°C)\n    pH_opt = params[5]                 # Optimal pH\n    pH_width = np.abs(params[6]) + 1e-6 # pH sensitivity width\n    \n    # Monod kinetics for substrate limitation\n    # At low substrate: growth ∝ s, at high substrate: growth → max\n    monod_term = s / (s + K_s)\n    \n    # Temperature effect using modified Arrhenius equation\n    # Gaussian shape centered at optimal temperature\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH effect with Gaussian shape centered at optimal pH\n    ph_effect = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.804648372810334,
+  "evaluate_time_seconds": 0.07146239280700684,
+  "usage": {
+    "prompt_tokens": 981,
+    "completion_tokens": 512,
+    "total_tokens": 1493,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 469
+  }
+}

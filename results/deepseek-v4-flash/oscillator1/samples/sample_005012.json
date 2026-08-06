@@ -1,0 +1,22 @@
+{
+  "sample_order": 5012,
+  "round": 1253,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - k3*x³ - c*v + F*sin(ωt)\n    But since we only have x and v, we use the phase from state variables to\n    approximate the driving force.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of [k, k3, c, F, ω, φ] parameters\n    \"\"\"\n    \n    # Parameters for the oscillator\n    # params[0]: linear stiffness (k)\n    # params[1]: nonlinear stiffness coefficient (k3) \n    # params[2]: linear damping coefficient (c)\n    # params[3]: driving force amplitude (F)\n    # params[4]: driving frequency (ω)\n    # params[5]: phase offset (φ)\n    \n    # Linear restoring force: F = -k*x\n    linear_force = -params[0] * x\n    \n    # Cubic nonlinear restoring force: F = -k3*x³\n    nonlinear_force = -params[1] * x**3\n    \n    # Linear damping: F = -c*v\n    damping_force = -params[2] * v\n    \n    # Driving force - approximate phase from state variables\n    # For a harmonic oscillator, the phase can be approximated using arctan2\n    # This captures the oscillation phase\n    phase = np.arctan2(v, x)  # Natural phase from state",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The key physical components to consider are:\n\n1. **Restoring forces**: Linear (spring) and nonlinear (Duffing-type)\n2. **Damping forces**: Linear (viscous) and potentially nonlinear\n3. **Driving force**: External periodic force\n\nThe current implementations have issues:\n- The phase calculation `np.arctan2(v, x)` is problematic because it doesn't directly capture time-dependent driving\n- The driving force should depend on time, but we only have x and v as inputs\n- However, for a damped oscillator, we can approximate the driving phase using the state variables\n\nLet me create a more physically meaningful version that captures the essential dynamics:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - k3*x³ - c*v + F*sin(ωt)\n    But since we only have x and v, we use the phase from state variables to\n    approximate the driving force.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of [k, k3, c, F, ω, φ] parameters\n    \"\"\"\n    \n    # Parameters for the oscillator\n    # params[0]: linear stiffness (k)\n    # params[1]: nonlinear stiffness coefficient (k3) \n    # params[2]: linear damping coefficient (c)\n    # params[3]: driving force amplitude (F)\n    # params[4]: driving frequency (ω)\n    # params[5]: phase offset (φ)\n    \n    # Linear restoring force: F = -k*x\n    linear_force = -params[0] * x\n    \n    # Cubic nonlinear restoring force: F = -k3*x³\n    nonlinear_force = -params[1] * x**3\n    \n    # Linear damping: F = -c*v\n    damping_force = -params[2] * v\n    \n    # Driving force - approximate phase from state variables\n    # For a harmonic oscillator, the phase can be approximated using arctan2\n    # This captures the oscillation phase\n    phase = np.arctan2(v, x)  # Natural phase from state",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.995297573041171,
+  "evaluate_time_seconds": 0.07047486305236816,
+  "usage": {
+    "prompt_tokens": 866,
+    "completion_tokens": 512,
+    "total_tokens": 1378,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 866
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 5944,
+  "round": 1486,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation (params[0] = half-saturation constant Ks)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - Modified Ratkowsky model (more realistic for bacteria)\n    # params[1] = T_min, params[2] = T_max, params[3] = T_opt\n    # Temperature factor that's zero below T_min, zero above T_max, and peaks at T_opt\n    temp_factor = np.zeros_like(temp)\n    mask = (temp > params[1]) & (temp < params[2])\n    temp_factor[mask] = ((temp[mask] - params[1]) * (params[2] - temp[mask]) / \n                         ((params[3] - params[1]) * (params[2] - params[3])))**0.5\n    \n    # pH effect - Asymmetric bell curve\n    # params[4] = pH_min, params[5] = pH_max, params[6] = pH_opt\n    ph_diff = pH - params[6]\n    ph_effect = np.exp(-(ph_diff**2) / (2 * params[7]**2))",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. Let me think through the physical relationships:\n\n1. **Population density (b)**: Growth typically increases with population initially but has density-dependent limitations\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal range with reduced growth at both low and high temperatures\n4. **pH level**: Also has an optimal range with reduced growth outside it\n\nThe key improvements I can make:\n\n- The density feedback in v0 is problematic (could become negative)\n- The temperature and pH effects could use sharper or more realistic shapes\n- Consider combining factors multiplicatively as they're independent constraints\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation (params[0] = half-saturation constant Ks)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - Modified Ratkowsky model (more realistic for bacteria)\n    # params[1] = T_min, params[2] = T_max, params[3] = T_opt\n    # Temperature factor that's zero below T_min, zero above T_max, and peaks at T_opt\n    temp_factor = np.zeros_like(temp)\n    mask = (temp > params[1]) & (temp < params[2])\n    temp_factor[mask] = ((temp[mask] - params[1]) * (params[2] - temp[mask]) / \n                         ((params[3] - params[1]) * (params[2] - params[3])))**0.5\n    \n    # pH effect - Asymmetric bell curve\n    # params[4] = pH_min, params[5] = pH_max, params[6] = pH_opt\n    ph_diff = pH - params[6]\n    ph_effect = np.exp(-(ph_diff**2) / (2 * params[7]**2))\n    # Set to zero outside acceptable pH range\n    ph_effect[(pH < params[4]) | (pH > params[5])] = ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.199392445851117,
+  "evaluate_time_seconds": 0.06939435005187988,
+  "usage": {
+    "prompt_tokens": 943,
+    "completion_tokens": 512,
+    "total_tokens": 1455,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 431
+  }
+}

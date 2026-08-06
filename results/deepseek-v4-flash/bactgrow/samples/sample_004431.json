@@ -1,0 +1,22 @@
+{
+  "sample_order": 4431,
+  "round": 1108,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # Logistic growth term\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics\n    monod = s / (params[2] + s)\n    \n    # Temperature response (Gaussian)\n    temp_resp = np.exp(-((temp - 37.0) ** 2) / (2 * params[3] ** 2))\n    \n    # pH response (Gaussian)\n    pH_resp = np.exp(-((pH - 7.0) ** 2) / (2 * params[4] ** 2))\n    \n    # Combine multiplicatively\n    growth_rate = logistic * monod * temp_resp * pH_resp\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental and biological factors. The growth rate should depend on:\n\n1. **Population density** - logistic growth (carrying capacity)\n2. **Substrate concentration** - Monod kinetics (substrate limitation)\n3. **Temperature** - optimal around 37°C (body temperature)\n4. **pH level** - optimal around 7 (neutral pH)\n\nThe key insight is that these factors act **multiplicatively** since they represent independent constraints - if any factor is limiting, the growth rate decreases proportionally.\n\nLet me analyze the proposed solution:\n\n```python\ndef equation_v0(b, s, temp, pH, params):\n    # Logistic growth term\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics\n    monod = s / (params[2] + s)\n    \n    # Temperature response (Gaussian)\n    temp_resp = np.exp(-((temp - 37.0) ** 2) / (2 * params[3] ** 2))\n    \n    # pH response (Gaussian)\n    pH_resp = np.exp(-((pH - 7.0) ** 2) / (2 * params[4] ** 2))\n    \n    # Combine multiplicatively\n    growth_rate = logistic * monod * temp_resp * pH_resp\n    \n    return growth_rate\n```\n\nThis solution is quite good but has a potential issue: when population density `b` exceeds carrying capacity `params[1]`, the logistic term becomes negative, which would give negative growth rates. This is biologically unrealistic.\n\nLet me improve this:\n\n```python\ndef equation_v1(b, s, temp, pH, params):\n    \"\"\"Improved version with bounded logistic growth\"\"\"\n    \n    # Logistic growth with bounded population (cannot go negative)\n    # Use max to ensure non-negative growth\n    carrying_capacity = params[1]\n    logistic = params[0] * b * np.maximum(0, 1 - b / carrying_capacity)\n    \n    # Monod kinetics (substrate limitation)\n    half_saturation = params[2]\n    monod = s / (half_saturation + s)\n    \n    # Temperature response (Gaussian, optimal at 37°C)\n    temp_width = params[3]\n    temp_resp = np.exp(-((temp - 37.0) ** 2",
+  "score": -0.002065569547817594,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.9654551688581705,
+  "evaluate_time_seconds": 0.39731264114379883,
+  "usage": {
+    "prompt_tokens": 625,
+    "completion_tokens": 512,
+    "total_tokens": 1137,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 113
+  }
+}

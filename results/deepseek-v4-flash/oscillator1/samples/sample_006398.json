@@ -1,0 +1,22 @@
+{
+  "sample_order": 6398,
+  "round": 1600,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model (Duffing oscillator):\n    a = -ω₀²·x - β·x³ - 2ζω₀·v + F₀·sin(ωt)\n    \n    Since time is not explicitly available, we model the system using\n    state variables only. The driving force is represented through\n    a combination of position and velocity terms that can capture\n    oscillatory behavior.\n    \n    The model includes:\n    1. Linear spring force: -k·x\n    2. Cubic nonlinearity: -β·x³  \n    3. Linear damping: -c·v\n    4. A term that captures the effect of external driving through\n       state-dependent forcing\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [k, c, β, F₀, ω₀, γ]\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    # Extract parameters\n    k = params[0]      # Linear stiffness\n    c = params[1]",
+  "raw_response": "Looking at the physical system of a damped nonlinear oscillator with driving force, I need to think about what time-dependent information is available. Since we only have position and velocity observations, I need to consider how to model the driving force without explicit time dependence.\n\nLooking at the previous versions, there are some issues:\n- v0 assumes uniform time sampling and creates a time array, which may not be appropriate\n- v1 tries to use position and velocity for the driving force, but this conflates the state variables with external forcing\n\nA better approach would be to recognize that for a damped Duffing oscillator, the standard form is:\na = -ω₀²x - βx³ - 2ζω₀v + F₀cos(ωt)\n\nHowever, without time information, we need to think about what's physically meaningful. The driving force creates a limit cycle, and the acceleration should include:\n- Linear restoring force: -k·x\n- Cubic nonlinearity: -β·x³  \n- Damping: -c·v\n- Driving force: This is the tricky part without time\n\nLet me propose a version that captures the essential physics while being more careful about the driving force representation:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model (Duffing oscillator):\n    a = -ω₀²·x - β·x³ - 2ζω₀·v + F₀·sin(ωt)\n    \n    Since time is not explicitly available, we model the system using\n    state variables only. The driving force is represented through\n    a combination of position and velocity terms that can capture\n    oscillatory behavior.\n    \n    The model includes:\n    1. Linear spring force: -k·x\n    2. Cubic nonlinearity: -β·x³  \n    3. Linear damping: -c·v\n    4. A term that captures the effect of external driving through\n       state-dependent forcing\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [k, c, β, F₀, ω₀, γ]\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    # Extract parameters\n    k = params[0]      # Linear stiffness\n    c = params[1]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.589218877721578,
+  "evaluate_time_seconds": 0.06861519813537598,
+  "usage": {
+    "prompt_tokens": 907,
+    "completion_tokens": 512,
+    "total_tokens": 1419,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 395
+  }
+}

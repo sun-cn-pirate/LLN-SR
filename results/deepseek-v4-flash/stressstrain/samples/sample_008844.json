@@ -1,0 +1,22 @@
+{
+  "sample_order": 8844,
+  "round": 2211,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T) × ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T) × (ε - ε_y)^n\n    - Temperature affects both E and σ_y\n    \n    Args:\n        strain: Strain observations\n        temp: Temperature observations\n        params: [E_ref, alpha_E, T_ref, σ_y_ref, alpha_σ, n, K_ref, alpha_K]\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    # E(T) = E_ref * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield stress: σ_y(T) = σ_y_ref * (1 - alpha_σ * (T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Yield strain (temperature dependent)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent\n    K = params[6] * (1 - params[7] * (temp - params[2]))  # temperature-dependent hardening coefficient\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # σ = σ_y + K * (ε - ε_y)^n\n    plastic_excess = np.maximum(0, strain - yield_strain)\n    plastic_stress = yield_stress + K * plastic_excess**n",
+  "raw_response": "Looking at this problem about stress in an Aluminium rod, I need to consider the physical relationships between stress, strain, and temperature. \n\nFor metals like aluminium, the stress-strain relationship typically shows:\n1. **Elastic region**: Linear relationship (Hooke's law) where stress = E × strain\n2. **Plastic region**: Non-linear hardening behavior after yield point\n3. **Temperature dependence**: Both Young's modulus and yield stress decrease with temperature\n\nLet me create an improved version that better captures the physical behavior with smooth transitions:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T) × ε (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K(T) × (ε - ε_y)^n\n    - Temperature affects both E and σ_y\n    \n    Args:\n        strain: Strain observations\n        temp: Temperature observations\n        params: [E_ref, alpha_E, T_ref, σ_y_ref, alpha_σ, n, K_ref, alpha_K]\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    # E(T) = E_ref * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield stress: σ_y(T) = σ_y_ref * (1 - alpha_σ * (T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Yield strain (temperature dependent)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent\n    K = params[6] * (1 - params[7] * (temp - params[2]))  # temperature-dependent hardening coefficient\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # σ = σ_y + K * (ε - ε_y)^n\n    plastic_excess = np.maximum(0, strain - yield_strain)\n    plastic_stress = yield_stress + K * plastic_excess**n\n    \n    # Smooth transition using sigmoid function\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.524026003200561,
+  "evaluate_time_seconds": 0.06955099105834961,
+  "usage": {
+    "prompt_tokens": 1013,
+    "completion_tokens": 512,
+    "total_tokens": 1525,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 501
+  }
+}

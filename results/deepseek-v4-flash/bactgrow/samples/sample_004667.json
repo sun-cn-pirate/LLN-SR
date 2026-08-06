@@ -1,0 +1,22 @@
+{
+  "sample_order": 4667,
+  "round": 1167,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more accurate physical models.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: half-saturation constant for substrate (Ks)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth for population density\n    # params[2]: carrying capacity (K)\n    # Ensure non-negative growth when b < K\n    logistic_term = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[3]: T_min (minimum temperature)\n    # params[4]: T_max (maximum temperature)\n    # params[5]: T_opt (optimal temperature)\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[4])\n    temp_effect[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[4])) / \\\n                        ((params[5] - params[3]) * (params[5] - params[4]))\n    temp_effect = np.maximum(0, temp_effect)\n    \n    # pH effect (Gaussian optimum)\n    # params[6]: pH_opt (optimal pH)\n    # params[7]: pH_sensitivity (sigma_pH)\n    ph_effect = np.exp(-((pH - params[6])**2) / (2 * params[7]**2))\n    \n    # Combine all effects\n    growth_rate = monod_term * logistic_term * temp_effect * ph_",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for E. Coli bacterial growth rate. The key physical relationships are:\n\n1. **Substrate concentration (s)**: Typically follows Monod kinetics (saturating function)\n2. **Population density (b)**: Logistic growth with carrying capacity\n3. **Temperature (temp)**: Cardinal temperature model with minimum, optimum, and maximum\n4. **pH level**: Gaussian optimum around optimal pH\n\nLet me create a more physically accurate version that captures all these relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more accurate physical models.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: half-saturation constant for substrate (Ks)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth for population density\n    # params[2]: carrying capacity (K)\n    # Ensure non-negative growth when b < K\n    logistic_term = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[3]: T_min (minimum temperature)\n    # params[4]: T_max (maximum temperature)\n    # params[5]: T_opt (optimal temperature)\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[4])\n    temp_effect[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[4])) / \\\n                        ((params[5] - params[3]) * (params[5] - params[4]))\n    temp_effect = np.maximum(0, temp_effect)\n    \n    # pH effect (Gaussian optimum)\n    # params[6]: pH_opt (optimal pH)\n    # params[7]: pH_sensitivity (sigma_pH)\n    ph_effect = np.exp(-((pH - params[6])**2) / (2 * params[7]**2))\n    \n    # Combine all effects\n    growth_rate = monod_term * logistic_term * temp_effect * ph_",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'ph_' is not defined",
+  "sample_time_seconds": 4.849368581082672,
+  "evaluate_time_seconds": 0.06882929801940918,
+  "usage": {
+    "prompt_tokens": 878,
+    "completion_tokens": 512,
+    "total_tokens": 1390,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 366
+  }
+}

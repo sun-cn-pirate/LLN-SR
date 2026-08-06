@@ -1,0 +1,22 @@
+{
+  "sample_order": 6795,
+  "round": 1699,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` incorporating population density effects.\"\"\"\n    \n    # Parameters:\n    # params[0]: mu_max (maximum growth rate)\n    # params[1]: K_s (half-saturation constant for substrate)\n    # params[2]: T_opt (optimal temperature)\n    # params[3]: T_width (temperature sensitivity)\n    # params[4]: pH_opt (optimal pH)\n    # params[5]: pH_width (pH sensitivity)\n    # params[6]: K_b (carrying capacity for population density)\n    \n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    T_width = params[3]\n    pH_opt = params[4]\n    pH_width = params[5]\n    K_b = params[6]\n    \n    # Substrate limitation (Monod equation)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian-like optimum)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian-like optimum)\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect (logistic growth limitation)\n    density_term = np.maximum(0, 1 - b / K_b)\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * density_term\n    \n    return growth_rate",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n1. Population density (b) - could have logistic growth limitations\n2. Substrate concentration (s) - Monod kinetics for substrate limitation\n3. Temperature (temp) - optimal temperature range with decline on both sides\n4. pH level - optimal pH with decline on both sides\n\nThe current equations only use substrate, temperature, and pH, but neglect population density. For bacterial growth, population density typically causes growth inhibition at high densities (logistic growth).\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` incorporating population density effects.\"\"\"\n    \n    # Parameters:\n    # params[0]: mu_max (maximum growth rate)\n    # params[1]: K_s (half-saturation constant for substrate)\n    # params[2]: T_opt (optimal temperature)\n    # params[3]: T_width (temperature sensitivity)\n    # params[4]: pH_opt (optimal pH)\n    # params[5]: pH_width (pH sensitivity)\n    # params[6]: K_b (carrying capacity for population density)\n    \n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    T_width = params[3]\n    pH_opt = params[4]\n    pH_width = params[5]\n    K_b = params[6]\n    \n    # Substrate limitation (Monod equation)\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian-like optimum)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian-like optimum)\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Population density effect (logistic growth limitation)\n    density_term = np.maximum(0, 1 - b / K_b)\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * density_term\n    \n    return growth_rate\n```\n\nThis improved version adds:\n1. **Population density effect**: Uses logistic growth",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.694690283853561,
+  "evaluate_time_seconds": 0.07471227645874023,
+  "usage": {
+    "prompt_tokens": 906,
+    "completion_tokens": 512,
+    "total_tokens": 1418,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 10
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 8130,
+  "round": 2033,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved bacterial growth rate model with robust handling and additional flexibility.\n    \n    The model combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Gaussian temperature response\n    - Gaussian pH response\n    - Optional interaction terms\n    \"\"\"\n    \n    # Unpack parameters with defaults for robustness\n    mu_max = params[0]           # Maximum growth rate\n    K = max(params[1], 1e-6)     # Carrying capacity (avoid zero)\n    Ks = max(params[2], 1e-6)    # Half-saturation constant\n    T_opt = params[3]            # Optimal temperature\n    sigma_T = max(params[4], 0.1) # Temperature sensitivity\n    pH_opt = params[5]           # Optimal pH\n    sigma_pH = max(params[6], 0.1) # pH sensitivity\n    n = params[7] if len(params) > 7 else 1.0  # Hill coefficient for substrate\n    m = params[8] if len(params) > 8 else 1.0  # Interaction exponent",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level. This is a classic biological kinetics problem.\n\nThe key biological relationships are:\n1. **Population density**: Growth typically follows logistic growth (density-dependent)\n2. **Substrate concentration**: Follows Monod kinetics (saturation behavior)\n3. **Temperature**: Usually has an optimal temperature with Gaussian-like decline\n4. **pH**: Also has an optimal pH with decline away from it\n\nThe most physically meaningful approach is to combine these multiplicative factors, as I've done in `equation_v0`. This captures the fact that all conditions must be favorable simultaneously for maximum growth.\n\nThe current `equation_v0` provides a good starting point, but I should consider:\n- Making it more robust to edge cases\n- Accounting for potential interactions between variables\n- Ensuring numerical stability\n\nLet me provide an improved version that maintains the physical structure while being more general and robust:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved bacterial growth rate model with robust handling and additional flexibility.\n    \n    The model combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Gaussian temperature response\n    - Gaussian pH response\n    - Optional interaction terms\n    \"\"\"\n    \n    # Unpack parameters with defaults for robustness\n    mu_max = params[0]           # Maximum growth rate\n    K = max(params[1], 1e-6)     # Carrying capacity (avoid zero)\n    Ks = max(params[2], 1e-6)    # Half-saturation constant\n    T_opt = params[3]            # Optimal temperature\n    sigma_T = max(params[4], 0.1) # Temperature sensitivity\n    pH_opt = params[5]           # Optimal pH\n    sigma_pH = max(params[6], 0.1) # pH sensitivity\n    n = params[7] if len(params) > 7 else 1.0  # Hill coefficient for substrate\n    m = params[8] if len(params) > 8 else 1.0  # Interaction exponent\n    \n    # Population density term (logistic, with protection against negative values)\n    b_pos = np.maximum(b, 0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.614620684180409,
+  "evaluate_time_seconds": 0.07148599624633789,
+  "usage": {
+    "prompt_tokens": 675,
+    "completion_tokens": 512,
+    "total_tokens": 1187,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 163
+  }
+}

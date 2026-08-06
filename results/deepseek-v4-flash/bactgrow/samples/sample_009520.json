@@ -1,0 +1,22 @@
+{
+  "sample_order": 9520,
+  "round": 2380,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric Gaussian to capture sharper decline at high temps\n    # params[1] = optimal temperature\n    # params[2] = temperature sensitivity at low temps\n    # params[3] = temperature sensitivity at high temps (can be different)\n    temp_diff = temp - params[1]\n    temp_effect = np.where(\n        temp_diff <= 0,\n        np.exp(-0.5 * (temp_diff / params[2])**2),  # Cold side\n        np.exp(-0.5 * (temp_diff / params[3])**2)   # Hot side\n    )\n    \n    # pH effect - Gaussian with asymmetric response\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity at low pH\n    # params[6] = pH sensitivity at high pH\n    pH_diff = pH - params[4]\n    ph_effect = np.where(\n        pH_diff <= 0,\n        np.exp(-0.5 * (pH_diff / params[5])**2),  # Acidic side\n        np.exp(-0.5 * (pH_diff / params[6])**2)   # Basic side\n    )\n    \n    # Density-dependent growth (logistic-type with carrying capacity)\n    # params[7] = carrying capacity (K)\n    density_factor",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. Let me analyze the key physical relationships:\n\n1. **Population density (b)**: Growth is typically proportional to existing biomass\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature, with reduced growth at both low and high temperatures  \n4. **pH level**: Also has an optimal range, with inhibition outside that range\n\nThe most sophisticated version `equation_v2` should capture all these effects while being physically meaningful. Let me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect - asymmetric Gaussian to capture sharper decline at high temps\n    # params[1] = optimal temperature\n    # params[2] = temperature sensitivity at low temps\n    # params[3] = temperature sensitivity at high temps (can be different)\n    temp_diff = temp - params[1]\n    temp_effect = np.where(\n        temp_diff <= 0,\n        np.exp(-0.5 * (temp_diff / params[2])**2),  # Cold side\n        np.exp(-0.5 * (temp_diff / params[3])**2)   # Hot side\n    )\n    \n    # pH effect - Gaussian with asymmetric response\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity at low pH\n    # params[6] = pH sensitivity at high pH\n    pH_diff = pH - params[4]\n    ph_effect = np.where(\n        pH_diff <= 0,\n        np.exp(-0.5 * (pH_diff / params[5])**2),  # Acidic side\n        np.exp(-0.5 * (pH_diff / params[6])**2)   # Basic side\n    )\n    \n    # Density-dependent growth (logistic-type with carrying capacity)\n    # params[7] = carrying capacity (K)\n    density_factor",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'density_factor' is not defined",
+  "sample_time_seconds": 5.356491522863507,
+  "evaluate_time_seconds": 0.07107329368591309,
+  "usage": {
+    "prompt_tokens": 954,
+    "completion_tokens": 512,
+    "total_tokens": 1466,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 442
+  }
+}

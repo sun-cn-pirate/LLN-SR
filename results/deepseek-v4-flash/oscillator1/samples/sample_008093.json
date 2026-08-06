@@ -1,0 +1,22 @@
+{
+  "sample_order": 8093,
+  "round": 2024,
+  "island_id": 5,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Restoring forces (spring forces)\n    # Linear term: -ω₀²·x\n    linear_spring = -params[0] * x\n    \n    # Nonlinear cubic term (Duffing nonlinearity): -β·x³  \n    cubic_nonlinearity = -params[1] * x**3\n    \n    # Damping forces\n    # Linear viscous damping: -γ·v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force approximation\n    # Since we don't have time, we use combinations of x and v to represent\n    # the periodic nature of the forcing. This captures the phase relationship\n    # between the driving force and the oscillator's state.\n    \n    # Option 1: Use trigonometric functions of position and velocity\n    # This creates a periodic-like driving that depends on the state\n    driving_force = params[4] * np.cos(params[5] * x) + \\\n                    params[6] * np.sin(params[7] * v) + \\\n                    params[8] * np.cos(params[9] * x * v)\n    \n    # Combine all forces\n    acceleration = linear_spring + cubic_nonlinearity + \\\n                   linear_damping + quadratic_d",
+  "raw_response": "Looking at this problem, I need to model acceleration in a damped nonlinear oscillator with driving force. The key physics to consider:\n\n1. **Restoring forces**: Linear (-k·x) and possibly nonlinear (-k·x³ for Duffing type)\n2. **Damping forces**: Linear (-c·v) and possibly nonlinear (-c·v|v| for quadratic drag)\n3. **Driving force**: Periodic forcing, typically F₀·cos(ω·t)\n\nHowever, since we only have position and velocity as inputs (no time), I need to think about how to represent the driving force using only these state variables. The driving force in real oscillators depends on time, but we can approximate its effect using combinations of x and v.\n\nLet me create a more robust version that captures the essential physics while being more flexible:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Restoring forces (spring forces)\n    # Linear term: -ω₀²·x\n    linear_spring = -params[0] * x\n    \n    # Nonlinear cubic term (Duffing nonlinearity): -β·x³  \n    cubic_nonlinearity = -params[1] * x**3\n    \n    # Damping forces\n    # Linear viscous damping: -γ·v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force approximation\n    # Since we don't have time, we use combinations of x and v to represent\n    # the periodic nature of the forcing. This captures the phase relationship\n    # between the driving force and the oscillator's state.\n    \n    # Option 1: Use trigonometric functions of position and velocity\n    # This creates a periodic-like driving that depends on the state\n    driving_force = params[4] * np.cos(params[5] * x) + \\\n                    params[6] * np.sin(params[7] * v) + \\\n                    params[8] * np.cos(params[9] * x * v)\n    \n    # Combine all forces\n    acceleration = linear_spring + cubic_nonlinearity + \\\n                   linear_damping + quadratic_d",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'quadratic_d' is not defined",
+  "sample_time_seconds": 5.816966711077839,
+  "evaluate_time_seconds": 0.07353687286376953,
+  "usage": {
+    "prompt_tokens": 605,
+    "completion_tokens": 512,
+    "total_tokens": 1117,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 349
+  }
+}

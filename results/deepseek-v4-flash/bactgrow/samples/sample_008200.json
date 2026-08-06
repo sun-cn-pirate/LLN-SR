@@ -1,0 +1,22 @@
+{
+  "sample_order": 8200,
+  "round": 2050,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Complete Monod-based growth model with environmental optima.\n    \n    Structure:\n    - Monod kinetics for substrate: s/(Ks + s)\n    - Logistic density dependence: (1 - b/K)\n    - Temperature response: Gaussian around optimal T\n    - pH response: Gaussian around optimal pH\n    \"\"\"\n    \n    # Unpack parameters (all positive)\n    mu_max = np.abs(params[0])      # Maximum growth rate\n    Ks = np.abs(params[1]) + 0.1    # Half-saturation constant\n    K = np.abs(params[2]) + 0.1     # Carrying capacity\n    T_opt = np.abs(params[3])       # Optimal temperature\n    T_width = np.abs(params[4]) + 0.1  # Temperature sensitivity\n    pH_opt = np.abs(params[5])      # Optimal pH\n    pH_width = np.abs(params[6]) + 0.1 # pH sensitivity\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (Ks + s)\n    \n    # Population density effect (logistic)\n    density_term = np.maximum(0, 1 - b / K)\n    \n    # Temperature effect (Gaussian around optimal)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian around optimal)\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n\n1. **Population density (b)** - logistic growth limitation\n2. **Substrate concentration (s)** - Monod kinetics\n3. **Temperature (temp)** - optimal temperature response\n4. **pH level (pH)** - optimal pH response\n\nThe physical relationships suggest:\n- Growth rate increases with substrate but saturates (Monod kinetics)\n- Growth rate decreases at extreme temperatures (Gaussian-like response)\n- Growth rate decreases at extreme pH values (Gaussian-like response)\n- Growth rate decreases as population approaches carrying capacity\n\nHere's my refined version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Complete Monod-based growth model with environmental optima.\n    \n    Structure:\n    - Monod kinetics for substrate: s/(Ks + s)\n    - Logistic density dependence: (1 - b/K)\n    - Temperature response: Gaussian around optimal T\n    - pH response: Gaussian around optimal pH\n    \"\"\"\n    \n    # Unpack parameters (all positive)\n    mu_max = np.abs(params[0])      # Maximum growth rate\n    Ks = np.abs(params[1]) + 0.1    # Half-saturation constant\n    K = np.abs(params[2]) + 0.1     # Carrying capacity\n    T_opt = np.abs(params[3])       # Optimal temperature\n    T_width = np.abs(params[4]) + 0.1  # Temperature sensitivity\n    pH_opt = np.abs(params[5])      # Optimal pH\n    pH_width = np.abs(params[6]) + 0.1 # pH sensitivity\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (Ks + s)\n    \n    # Population density effect (logistic)\n    density_term = np.maximum(0, 1 - b / K)\n    \n    # Temperature effect (Gaussian around optimal)\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian around optimal)\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combined growth rate\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.869538162834942,
+  "evaluate_time_seconds": 0.07104325294494629,
+  "usage": {
+    "prompt_tokens": 1021,
+    "completion_tokens": 512,
+    "total_tokens": 1533,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 509
+  }
+}

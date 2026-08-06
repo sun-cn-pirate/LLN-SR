@@ -1,0 +1,22 @@
+{
+  "sample_order": 9888,
+  "round": 2472,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with realistic E. coli growth kinetics.\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # 1. Logistic growth term with carrying capacity\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: carrying capacity (K)\n    K = max(params[1], 1e-6)\n    logistic = params[0] * b * np.maximum(1 - b/K, 0)\n    \n    # 2. Monod kinetics for substrate limitation\n    # params[2]: half-saturation constant (Ks)\n    Ks = max(params[2], 1e-6)\n    monod = s / (Ks + s)\n    \n    # 3. Temperature response - asymmetric curve for E. coli\n    # Optimal at 37°C, sharp decline above, gradual decline below\n    # params[3]: temperature sensitivity (lower value = sharper peak)\n    temp_opt = 37.0\n    temp_width_low = max(params[3], 5.0)   # Wider below optimal\n    temp_width_high = max(params[3] * 0.5, 2.0)  # Narrower above optimal",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. Based on biological knowledge, E. coli growth follows:\n\n1. **Population density**: Logistic growth with carrying capacity\n2. **Substrate concentration**: Monod kinetics (saturation curve)\n3. **Temperature**: Optimal growth around 37°C with sharp decline at extremes\n4. **pH**: Optimal around 7.0 with decline at acidic/alkaline conditions\n\nThe key improvements needed from v0 and v1:\n- Use proper logistic growth formulation\n- Ensure non-negative outputs\n- Better parameter initialization\n- Consider the multiplicative nature of environmental constraints\n\nHere's my improved implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with realistic E. coli growth kinetics.\"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # 1. Logistic growth term with carrying capacity\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: carrying capacity (K)\n    K = max(params[1], 1e-6)\n    logistic = params[0] * b * np.maximum(1 - b/K, 0)\n    \n    # 2. Monod kinetics for substrate limitation\n    # params[2]: half-saturation constant (Ks)\n    Ks = max(params[2], 1e-6)\n    monod = s / (Ks + s)\n    \n    # 3. Temperature response - asymmetric curve for E. coli\n    # Optimal at 37°C, sharp decline above, gradual decline below\n    # params[3]: temperature sensitivity (lower value = sharper peak)\n    temp_opt = 37.0\n    temp_width_low = max(params[3], 5.0)   # Wider below optimal\n    temp_width_high = max(params[3] * 0.5, 2.0)  # Narrower above optimal\n    \n    temp_resp = np.where(temp <= temp_opt,\n                        np.exp(-((temp - temp_opt)**2) / (2 * temp_width_low**2)),\n                        np.exp(-((temp - temp_opt)**2) / (2",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.80765763297677,
+  "evaluate_time_seconds": 0.07345056533813477,
+  "usage": {
+    "prompt_tokens": 989,
+    "completion_tokens": 512,
+    "total_tokens": 1501,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 733
+  }
+}

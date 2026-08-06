@@ -1,0 +1,22 @@
+{
+  "sample_order": 4383,
+  "round": 1096,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved mathematical function for E. coli bacterial growth rate\n    \n    Combines multiple biological constraints:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate\n    - Asymmetric temperature response (more sensitive to high temps)\n    - Asymmetric pH response (more sensitive to acidic conditions)\n    - Optional interaction terms\n    \"\"\"\n    \n    # Logistic growth term with carrying capacity\n    # params[0] = max growth rate, params[1] = carrying capacity\n    logistic = params[0] * np.maximum(b, 0) * np.maximum(1 - b/params[1], 0)\n    \n    # Monod kinetics with half-saturation constant\n    # params[2] = half-saturation constant\n    monod = s / (params[2] + np.maximum(s, 0))\n    \n    # Asymmetric temperature response (cardinal temperature model)\n    # Tmin ≈ 8°C, Topt ≈ 37°C, Tmax ≈ 48°C\n    # params[3] = temperature range parameter\n    Tmin, Topt, Tmax = 8.0, 37.0, 48.0",
+  "raw_response": "Looking at the problem, I need to create a mathematical function that models E. coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)  \n- Temperature (temp)\n- pH level (pH)\n\nThe current implementation `equation_v0` uses:\n1. Logistic growth for population density\n2. Monod kinetics for substrate limitation\n3. Gaussian temperature response\n4. Gaussian pH response\n\nLet me analyze the physical relationships:\n\n1. **Population density**: Growth should follow logistic growth - increases with density but limited by carrying capacity\n2. **Substrate concentration**: Follows Monod kinetics - increases with substrate but saturates\n3. **Temperature**: E. coli has optimal growth at ~37°C, with decreased growth at both lower and higher temperatures\n4. **pH**: E. coli grows best at ~7, with reduced growth at extreme pH values\n\nThe current implementation seems reasonable but can be improved. Let me create an enhanced version:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved mathematical function for E. coli bacterial growth rate\n    \n    Combines multiple biological constraints:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate\n    - Asymmetric temperature response (more sensitive to high temps)\n    - Asymmetric pH response (more sensitive to acidic conditions)\n    - Optional interaction terms\n    \"\"\"\n    \n    # Logistic growth term with carrying capacity\n    # params[0] = max growth rate, params[1] = carrying capacity\n    logistic = params[0] * np.maximum(b, 0) * np.maximum(1 - b/params[1], 0)\n    \n    # Monod kinetics with half-saturation constant\n    # params[2] = half-saturation constant\n    monod = s / (params[2] + np.maximum(s, 0))\n    \n    # Asymmetric temperature response (cardinal temperature model)\n    # Tmin ≈ 8°C, Topt ≈ 37°C, Tmax ≈ 48°C\n    # params[3] = temperature range parameter\n    Tmin, Topt, Tmax = 8.0, 37.0, 48.0\n    \n    # Use Ratkowsky model for temperature\n    if temp.any() >",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.262687238864601,
+  "evaluate_time_seconds": 0.06872057914733887,
+  "usage": {
+    "prompt_tokens": 625,
+    "completion_tokens": 512,
+    "total_tokens": 1137,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 113
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 8368,
+  "round": 2092,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physics model: \n    a = -k·x - β·x³ - c·v + F₀·sin(ω·x) + F₁\n    \"\"\"\n    \n    # Linear spring force\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping\n    damping = -params[2] * v\n    \n    # Nonlinear damping (cubic velocity term)\n    damping_nonlinear = -params[3] * v**3\n    \n    # Driving force - using position as proxy for time in periodic forcing\n    # This captures parametric driving or position-dependent forcing\n    drive_force = params[4] * np.sin(params[5] * x)\n    \n    # Constant bias force\n    bias = params[6] * np.ones_like(x)\n    \n    # Combine all forces\n    acceleration = spring_linear + spring_cubic + damping + damping_nonlinear + drive_force + bias\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. \n\nThe key physical relationships are:\n- **Restoring force**: proportional to displacement (Hooke's law), possibly with nonlinear terms\n- **Damping force**: proportional to velocity (linear and/or nonlinear)\n- **Driving force**: periodic external forcing\n\nThe most general form for such a system would be:\n\n```\na = -k·x - β·x³ - c·v - δ·v³ + F₀·sin(ω·t + φ)\n```\n\nHowever, since we only have position (x) and velocity (v) as inputs (no explicit time), I need to express the driving force in terms of these available variables. \n\nHere's my complete implementation:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physics model: \n    a = -k·x - β·x³ - c·v + F₀·sin(ω·x) + F₁\n    \"\"\"\n    \n    # Linear spring force\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping\n    damping = -params[2] * v\n    \n    # Nonlinear damping (cubic velocity term)\n    damping_nonlinear = -params[3] * v**3\n    \n    # Driving force - using position as proxy for time in periodic forcing\n    # This captures parametric driving or position-dependent forcing\n    drive_force = params[4] * np.sin(params[5] * x)\n    \n    # Constant bias force\n    bias = params[6] * np.ones_like(x)\n    \n    # Combine all forces\n    acceleration = spring_linear + spring_cubic + damping + damping_nonlinear + drive_force + bias\n    \n    return acceleration\n```\n\nThis function captures:\n1. **Linear restoring force** (params[0]): Hooke's law spring term\n2. **Nonlinear stiffness** (params[1]): Duffing oscillator term for hardening/softening springs\n3. **Linear damping** (params[2]): Standard viscous drag\n4. **Nonlinear damping** (params[3]):",
+  "score": -0.0004028741439915386,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.859665741212666,
+  "evaluate_time_seconds": 0.23355865478515625,
+  "usage": {
+    "prompt_tokens": 1020,
+    "completion_tokens": 512,
+    "total_tokens": 1532,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1020
+  }
+}

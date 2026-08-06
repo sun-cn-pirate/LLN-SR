@@ -1,0 +1,22 @@
+{
+  "sample_order": 8652,
+  "round": 2163,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Physical model:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (Arrhenius-type for low temp, denaturation for high temp)\n    - Gaussian pH response\n    - Logistic density inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_low_sigma, T_high_sigma, pH_opt, pH_sigma, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    # Growth rate increases with substrate but saturates at high concentrations\n    substrate_term = np.where(s > 0, s / (params[1] + s), 0)\n    \n    # Asymmetric temperature response\n    # params[2]=T_opt, params[3]=T_low_sigma, params[4]=T_high_sigma\n    temp_diff = temp - params[2]\n    temp_sigma = np.where(temp_diff < 0, params[3], params[4])\n    temp_term = np.exp(-(temp_diff**2) / (2 * temp_sigma**2))\n    \n    # pH response - symmetric Gaussian\n    # params[5]=pH_opt, params[6]=pH_sigma\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))",
+  "raw_response": "Looking at the physical relationships for E. Coli bacterial growth:\n\n1. **Substrate (s)**: Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Optimal growth around 37°C with asymmetric response (faster drop at high temps due to protein denaturation)\n3. **pH**: Optimal around 7.0 with symmetric Gaussian response\n4. **Population density (b)**: Logistic inhibition - growth decreases as density increases\n\nThe multiplicative model makes physical sense since these factors are independent. Let me provide an improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. Coli bacterial growth rate\n    \n    Physical model:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (Arrhenius-type for low temp, denaturation for high temp)\n    - Gaussian pH response\n    - Logistic density inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_low_sigma, T_high_sigma, pH_opt, pH_sigma, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    # Growth rate increases with substrate but saturates at high concentrations\n    substrate_term = np.where(s > 0, s / (params[1] + s), 0)\n    \n    # Asymmetric temperature response\n    # params[2]=T_opt, params[3]=T_low_sigma, params[4]=T_high_sigma\n    temp_diff = temp - params[2]\n    temp_sigma = np.where(temp_diff < 0, params[3], params[4])\n    temp_term = np.exp(-(temp_diff**2) / (2 * temp_sigma**2))\n    \n    # pH response - symmetric Gaussian\n    # params[5]=pH_opt, params[6]=pH_sigma\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Logistic density inhibition\n    # params[7]=K (carrying capacity",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 7.304022914730012,
+  "evaluate_time_seconds": 0.06757616996765137,
+  "usage": {
+    "prompt_tokens": 956,
+    "completion_tokens": 512,
+    "total_tokens": 1468,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 700
+  }
+}

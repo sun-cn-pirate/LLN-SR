@@ -1,0 +1,22 @@
+{
+  "sample_order": 7904,
+  "round": 1976,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physics and smoother transitions.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - alpha * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    # σ_y(T) = σ_y0 * (1 - beta * (T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Strain hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Smooth transition parameter (controls sharpness)\n    transition_width = params[7]  # should be small relative to strain scale\n    \n    # Calculate elastic stress\n    elastic_stress = E * strain\n    \n    # Calculate plastic stress (only where strain > yield_strain)\n    plastic_excess = np.maximum(0, strain - yield_strain)\n    plastic_stress = yield_stress + K * plastic_excess**n\n    \n    # Smooth transition using a smoothstep function\n    # This provides a C1 continuous transition\n    x = (strain - yield_strain) / transition_width\n    smoothstep = np.clip(x, 0, 1)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic deformation regions. Let me analyze the physics:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E(T) × ε, where E is temperature-dependent Young's modulus\n2. **Plastic region**: After yielding, stress follows hardening behavior, typically with power-law hardening\n3. **Temperature effects**: Both E and yield stress decrease with increasing temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nThe previous versions have some issues - they don't handle the transition smoothly enough and the temperature dependence could be more realistic.\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physics and smoother transitions.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - alpha * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    # σ_y(T) = σ_y0 * (1 - beta * (T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Strain hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Smooth transition parameter (controls sharpness)\n    transition_width = params[7]  # should be small relative to strain scale\n    \n    # Calculate elastic stress\n    elastic_stress = E * strain\n    \n    # Calculate plastic stress (only where strain > yield_strain)\n    plastic_excess = np.maximum(0, strain - yield_strain)\n    plastic_stress = yield_stress + K * plastic_excess**n\n    \n    # Smooth transition using a smoothstep function\n    # This provides a C1 continuous transition\n    x = (strain - yield_strain) / transition_width\n    smoothstep = np.clip(x, 0, 1)\n    smoothstep = smoothstep * smoothstep * (3 - 2 *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.3932695970870554,
+  "evaluate_time_seconds": 0.12457871437072754,
+  "usage": {
+    "prompt_tokens": 932,
+    "completion_tokens": 512,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 36
+  }
+}

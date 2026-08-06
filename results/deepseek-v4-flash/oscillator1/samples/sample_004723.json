@@ -1,0 +1,22 @@
+{
+  "sample_order": 4723,
+  "round": 1181,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - αx³ - 2βv + F₀\n    where F₀ represents the external driving force (constant amplitude)\n    \"\"\"\n    \n    # Linear restoring force (spring constant): -k₁·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Constant driving force (amplitude)\n    driving_force = params[3] * np.ones_like(x)\n    \n    # Total acceleration\n    acceleration = linear_restoring + nonlinear_restoring + linear_damping + driving_force\n    \n    return acceleration",
+  "raw_response": "Looking at this damped nonlinear oscillator system with driving force, I need to think about the physical relationships:\n\n1. **Position (x)** contributes to:\n   - Linear restoring force: -ω₀²x\n   - Nonlinear (cubic) restoring force: -αx³\n\n2. **Velocity (v)** contributes to:\n   - Linear damping: -2βv\n\n3. **Driving force** should be time-dependent, but since we only have x and v, we need to think about what's physically meaningful.\n\nThe key insight is that for a driven oscillator, the driving force typically has a sinusoidal form in time. Since we don't have explicit time, we can't directly include F₀·sin(ωt). However, we can use the state variables to approximate the phase.\n\nLooking more carefully at the physics, the driving force typically appears as an additive term that depends on time, not on the state variables directly. Since we only have access to x and v, the most physically meaningful approach would be to keep the driving force as a constant amplitude term, or possibly approximate it using combinations of x and v.\n\nLet me reconsider the structure:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - αx³ - 2βv + F₀\n    where F₀ represents the external driving force (constant amplitude)\n    \"\"\"\n    \n    # Linear restoring force (spring constant): -k₁·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Constant driving force (amplitude)\n    driving_force = params[3] * np.ones_like(x)\n    \n    # Total acceleration\n    acceleration = linear_restoring + nonlinear_restoring + linear_damping + driving_force\n    \n    return acceleration\n```\n\nThis captures the essential physics:\n- The restoring force is nonlinear (cubic term)\n- There's linear damping proportional to velocity\n- There's an external driving force (constant amplitude)\n\n",
+  "score": -0.0004109871421948827,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.4442125908099115,
+  "evaluate_time_seconds": 0.15165090560913086,
+  "usage": {
+    "prompt_tokens": 816,
+    "completion_tokens": 512,
+    "total_tokens": 1328,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 816
+  }
+}

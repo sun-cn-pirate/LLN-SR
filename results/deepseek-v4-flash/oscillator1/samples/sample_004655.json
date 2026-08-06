@@ -1,0 +1,22 @@
+{
+  "sample_order": 4655,
+  "round": 1164,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physically grounded structure.\n    \n    Physical model for a damped nonlinear oscillator with driving force:\n    m·a = -k·x - c·v - k₃·x³ + F₀·cos(ω·t)\n    \n    Since we don't have direct time access, we structure the forcing term\n    to be learnable from the state variables while maintaining physical meaning.\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k₁*x\n    # This represents the spring force\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃*x³\n    # This captures nonlinear stiffness effects\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ*v\n    # This represents velocity-proportional damping\n    linear_damping = -params[2] * v",
+  "raw_response": "Looking at the physical system described - a damped nonlinear oscillator with driving force - I need to think about what the most physically meaningful equation structure would be.\n\nThe standard form for such a system is:\n\nm·a = -k·x - c·v - k₃·x³ + F₀·cos(ω·t)\n\nwhere:\n- -k·x is the linear spring force (Hooke's law)\n- -c·v is the linear damping (viscous friction)\n- -k₃·x³ is the cubic nonlinearity (Duffing term)\n- F₀·cos(ω·t) is the external driving force\n\nSince we only have access to position (x) and velocity (v) as inputs, not time directly, the driving force needs to be expressed in terms of these state variables. However, this is physically challenging since the driving force depends on time, not the state.\n\nA more physically accurate approach would recognize that we're building a function skeleton that could be fit to data. Let me create a version that captures the essential physics while being flexible enough for parameter optimization:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physically grounded structure.\n    \n    Physical model for a damped nonlinear oscillator with driving force:\n    m·a = -k·x - c·v - k₃·x³ + F₀·cos(ω·t)\n    \n    Since we don't have direct time access, we structure the forcing term\n    to be learnable from the state variables while maintaining physical meaning.\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k₁*x\n    # This represents the spring force\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃*x³\n    # This captures nonlinear stiffness effects\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ*v\n    # This represents velocity-proportional damping\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic): -δ*v*|v|\n    # This captures drag effects at higher velocities\n    quadratic_damping = -params[3] * v *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.246838276274502,
+  "evaluate_time_seconds": 0.07099533081054688,
+  "usage": {
+    "prompt_tokens": 942,
+    "completion_tokens": 512,
+    "total_tokens": 1454,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 46
+  }
+}

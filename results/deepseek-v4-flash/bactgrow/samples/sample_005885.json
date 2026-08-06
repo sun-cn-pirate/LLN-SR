@@ -1,0 +1,22 @@
+{
+  "sample_order": 5885,
+  "round": 1472,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = maximum specific growth rate at optimal conditions\n    # params[1] = half-saturation constant for substrate\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using Cardinal Temperature Model with asymmetry\n    # params[2] = minimum temperature for growth\n    # params[3] = optimal temperature for growth\n    # params[4] = maximum temperature for growth\n    if temp.shape == ():\n        temp = np.array([temp])\n    \n    temp_effect = np.zeros_like(temp, dtype=float)\n    if params[2] < params[3] < params[4]:\n        valid = (temp >= params[2]) & (temp <= params[4])\n        if np.any(valid):\n            # Cardinal Temperature Model with shouldered shape\n            if params[2] < params[3]:\n                temp_effect[valid] = ((temp[valid] - params[2]) / (params[3] - params[2])) ** 0.5 * \\\n                                     ((params[4] - temp[valid]) / (params[4] - params[3])) ** 0.25",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. Population density (b)\n2. Substrate concentration (s)\n3. Temperature (temp)\n4. pH level (pH)\n\nBased on established biological models for bacterial growth:\n\n- **Substrate limitation**: Monod kinetics - growth increases with substrate but saturates\n- **Temperature**: Optimal growth temperature with decline on either side (Gaussian or Cardinal Temperature Model)\n- **pH**: Optimal pH with decline on either side (Gaussian or similar)\n- **Population density**: Logistic growth limitation - growth decreases as population approaches carrying capacity\n\nThe previous versions already implement reasonable models. Let me refine to create an improved version that might capture more complex interactions:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = maximum specific growth rate at optimal conditions\n    # params[1] = half-saturation constant for substrate\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using Cardinal Temperature Model with asymmetry\n    # params[2] = minimum temperature for growth\n    # params[3] = optimal temperature for growth\n    # params[4] = maximum temperature for growth\n    if temp.shape == ():\n        temp = np.array([temp])\n    \n    temp_effect = np.zeros_like(temp, dtype=float)\n    if params[2] < params[3] < params[4]:\n        valid = (temp >= params[2]) & (temp <= params[4])\n        if np.any(valid):\n            # Cardinal Temperature Model with shouldered shape\n            if params[2] < params[3]:\n                temp_effect[valid] = ((temp[valid] - params[2]) / (params[3] - params[2])) ** 0.5 * \\\n                                     ((params[4] - temp[valid]) / (params[4] - params[3])) ** 0.25\n    \n    # pH effect using modified Gaussian with asymmetric response\n    # params[5] = optimal pH\n    # params[6] = pH tolerance (width of response curve)\n    ph_effect = np.exp(-((pH - params[5]) **",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.414522061124444,
+  "evaluate_time_seconds": 0.06880950927734375,
+  "usage": {
+    "prompt_tokens": 999,
+    "completion_tokens": 512,
+    "total_tokens": 1511,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 999
+  }
+}

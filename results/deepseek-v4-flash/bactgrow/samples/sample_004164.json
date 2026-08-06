@@ -1,0 +1,22 @@
+{
+  "sample_order": 4164,
+  "round": 1041,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling of E. coli growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density (carrying capacity)\n    # params[1] = carrying capacity\n    # params[2] = logistic growth rate\n    logistic = 1 / (1 + np.exp(-params[2] * (1 - b/params[1])))\n    \n    # Temperature effect using asymmetric bell curve\n    # params[3] = optimal temperature\n    # params[4] = temperature sensitivity (lower for more peaked)\n    # params[5] = asymmetry parameter (positive for sharper decline above optimum)\n    temp_diff = temp - params[3]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[4]**2))\n    \n    # pH effect using Gaussian\n    # params[6] = optimal pH\n    # params[7] = pH sensitivity\n    ph_effect = np.exp(-((pH - params[6])**2) / (2 * params[7]**2))\n    \n    # Combine effects multiplicatively\n    # params[8] = maximum specific growth rate\n    growth_rate = params[8] * monod * logistic * temp_effect * ph_effect\n    \n    # Ensure non-negative growth and handle edge cases\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at the physical model for E. coli bacterial growth, I need to consider several key biological factors:\n\n1. **Monod kinetics** for substrate limitation (standard in microbiology)\n2. **Temperature effects** (E. coli has optimal growth around 37°C)\n3. **pH effects** (E. coli prefers neutral pH ~7)\n4. **Population density effects** (logistic growth/carrying capacity)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling of E. coli growth.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density (carrying capacity)\n    # params[1] = carrying capacity\n    # params[2] = logistic growth rate\n    logistic = 1 / (1 + np.exp(-params[2] * (1 - b/params[1])))\n    \n    # Temperature effect using asymmetric bell curve\n    # params[3] = optimal temperature\n    # params[4] = temperature sensitivity (lower for more peaked)\n    # params[5] = asymmetry parameter (positive for sharper decline above optimum)\n    temp_diff = temp - params[3]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[4]**2))\n    \n    # pH effect using Gaussian\n    # params[6] = optimal pH\n    # params[7] = pH sensitivity\n    ph_effect = np.exp(-((pH - params[6])**2) / (2 * params[7]**2))\n    \n    # Combine effects multiplicatively\n    # params[8] = maximum specific growth rate\n    growth_rate = params[8] * monod * logistic * temp_effect * ph_effect\n    \n    # Ensure non-negative growth and handle edge cases\n    return np.maximum(growth_rate, 0)\n```\n\nThis version:\n- Uses proper **Monod kinetics** for substrate limitation\n- Implements **logistic growth** with carrying capacity to model population density effects\n- Uses **Gaussian temperature response** centered near optimal (37°C)\n- Uses **Gaussian pH response**",
+  "score": -0.02090809434788994,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.1811108267866075,
+  "evaluate_time_seconds": 0.13871455192565918,
+  "usage": {
+    "prompt_tokens": 917,
+    "completion_tokens": 512,
+    "total_tokens": 1429,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 917
+  }
+}

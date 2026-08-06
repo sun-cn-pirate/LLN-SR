@@ -1,0 +1,22 @@
+{
+  "sample_order": 9498,
+  "round": 2375,
+  "island_id": 2,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Stress in Aluminium rod with elastic-plastic behavior and temperature dependence\n    Using Ramberg-Osgood model for smooth elastic-plastic transition\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    K = params[4]            # Strength coefficient (MPa)\n    n = params[5]            # Strain hardening exponent\n    \n    # Temperature-dependent properties\n    delta_T = temp - T_ref\n    E = E0 * (1 - alpha_E * delta_T)  # Linear temperature dependence\n    sigma_y = sigma_y0 * (1 - alpha_E * delta_T)  # Yield stress follows similar trend\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Ramberg-Osgood model: ε = σ/E + α(σ/σ_y)^n\n    # This creates a smooth transition from elastic to plastic behavior\n    # where α is a material constant (typically 0.002-0.005)\n    alpha_ro = 0.002  # Ramberg-Osgood constant",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents stress in an Aluminium rod given strain and temperature data, covering both elastic and plastic regions. The existing versions have a discontinuity at the yield point which isn't physically accurate - real materials show smooth transitions.\n\nLet me analyze the physical principles:\n1. **Elastic region**: Linear relationship σ = E·ε (Hooke's Law)\n2. **Plastic region**: Power law hardening with yield stress\n3. **Temperature effects**: Both modulus and yield stress typically decrease with temperature\n4. **Smooth transition**: Real materials transition smoothly from elastic to plastic behavior\n\nI'll create a smoother version using the Ramberg-Osgood model, which is more physically accurate for metals:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Stress in Aluminium rod with elastic-plastic behavior and temperature dependence\n    Using Ramberg-Osgood model for smooth elastic-plastic transition\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    K = params[4]            # Strength coefficient (MPa)\n    n = params[5]            # Strain hardening exponent\n    \n    # Temperature-dependent properties\n    delta_T = temp - T_ref\n    E = E0 * (1 - alpha_E * delta_T)  # Linear temperature dependence\n    sigma_y = sigma_y0 * (1 - alpha_E * delta_T)  # Yield stress follows similar trend\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Ramberg-Osgood model: ε = σ/E + α(σ/σ_y)^n\n    # This creates a smooth transition from elastic to plastic behavior\n    # where α is a material constant (typically 0.002-0.005)\n    alpha_ro = 0.002  # Ramberg-Osgood constant\n    \n    # Solve for stress using",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.934075511991978,
+  "evaluate_time_seconds": 0.06894302368164062,
+  "usage": {
+    "prompt_tokens": 1023,
+    "completion_tokens": 512,
+    "total_tokens": 1535,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 895
+  }
+}

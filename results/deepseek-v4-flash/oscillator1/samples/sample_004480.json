@@ -1,0 +1,22 @@
+{
+  "sample_order": 4480,
+  "round": 1120,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m·a = -k·x - c·v - β·x³ + F₀·sin(ω·t)\n    where the driving force is periodic with time\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k₁·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Driving force: F₀·sin(ω·t + φ)\n    # Since we don't have time directly, we use the phase space variables\n    # to estimate the temporal evolution. The velocity and position can \n    # help track the phase of the oscillation.\n    # For a periodic driving force, we can use:\n    # F₀·sin(ω·t) ≈ F₀·sin(ω·(t₀ + ∫dt)) ≈ F₀·sin(ω·φ(x,v))\n    # where φ(x,v) captures the phase evolution\n    \n    # Simple approximation: driving force proportional to velocity\n    # This captures the periodic nature of the forcing\n    driving_force = params[3] * np.sin(params[4] * v)",
+  "raw_response": "Looking at the physical system of a damped nonlinear oscillator with driving force, I need to carefully consider the mathematical structure:\n\nThe standard equation for a damped nonlinear (Duffing) oscillator with driving force is:\nm·a = -k·x - c·v - β·x³ + F₀·cos(ω·t)\n\nKey observations:\n1. The driving force typically depends on TIME, not position or velocity\n2. However, we only have access to position and velocity\n3. The system should capture both linear and nonlinear restoring forces\n4. Damping should include both linear and potentially nonlinear terms\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m·a = -k·x - c·v - β·x³ + F₀·sin(ω·t)\n    where the driving force is periodic with time\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k₁·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Driving force: F₀·sin(ω·t + φ)\n    # Since we don't have time directly, we use the phase space variables\n    # to estimate the temporal evolution. The velocity and position can \n    # help track the phase of the oscillation.\n    # For a periodic driving force, we can use:\n    # F₀·sin(ω·t) ≈ F₀·sin(ω·(t₀ + ∫dt)) ≈ F₀·sin(ω·φ(x,v))\n    # where φ(x,v) captures the phase evolution\n    \n    # Simple approximation: driving force proportional to velocity\n    # This captures the periodic nature of the forcing\n    driving_force = params[3] * np.sin(params[4] * v)\n    \n    # Alternative driving force using position as phase proxy\n    # driving_force = params[3] * np.sin(params[",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.557669771835208,
+  "evaluate_time_seconds": 0.07510900497436523,
+  "usage": {
+    "prompt_tokens": 942,
+    "completion_tokens": 512,
+    "total_tokens": 1454,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 686
+  }
+}

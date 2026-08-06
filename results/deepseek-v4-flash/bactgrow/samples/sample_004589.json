@@ -1,0 +1,22 @@
+{
+  "sample_order": 4589,
+  "round": 1148,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version using Haldane kinetics for substrate and asymmetric temperature response.\"\"\"\n    \n    # Substrate effect: Haldane kinetics (includes substrate inhibition)\n    mu_max = params[0]\n    K_s = params[1]\n    K_i = params[2]  # inhibition constant\n    substrate_term = (s / (K_s + s)) * (1 / (1 + s/K_i))\n    \n    # Population density effect: modified logistic with Allee effect\n    K_b = params[3]  # carrying capacity\n    b_min = params[4]  # minimum viable population (Allee effect)\n    logistic_term = np.maximum(0, (1 - b/K_b)) * np.maximum(0, (b - b_min)/(b + 0.01))\n    \n    # Temperature effect: asymmetric response (skewed Gaussian)\n    T_opt = params[5]\n    T_min = params[6]\n    T_max = params[7]\n    T_width = params[8]\n    # Use a skewed function that's zero below T_min and above T_max\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate based on population density (b), substrate concentration (s), temperature, and pH. \n\nThe previous versions use Monod kinetics for substrate, logistic growth for population density, and Gaussian functions for temperature and pH effects. \n\nLet me think about what physical improvements could be made:\n\n1. **Temperature effect**: Bacteria typically have asymmetric temperature responses - they grow slowly at low temperatures, peak at optimal, and die rapidly at high temperatures. A skewed distribution might be better than symmetric Gaussian.\n\n2. **pH effect**: Similar asymmetric response, but usually more symmetric than temperature.\n\n3. **Substrate inhibition**: At very high substrate concentrations, growth can be inhibited (Haldane kinetics).\n\n4. **Population density**: The logistic term already captures this, but maybe there's a quorum sensing effect.\n\nLet me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version using Haldane kinetics for substrate and asymmetric temperature response.\"\"\"\n    \n    # Substrate effect: Haldane kinetics (includes substrate inhibition)\n    mu_max = params[0]\n    K_s = params[1]\n    K_i = params[2]  # inhibition constant\n    substrate_term = (s / (K_s + s)) * (1 / (1 + s/K_i))\n    \n    # Population density effect: modified logistic with Allee effect\n    K_b = params[3]  # carrying capacity\n    b_min = params[4]  # minimum viable population (Allee effect)\n    logistic_term = np.maximum(0, (1 - b/K_b)) * np.maximum(0, (b - b_min)/(b + 0.01))\n    \n    # Temperature effect: asymmetric response (skewed Gaussian)\n    T_opt = params[5]\n    T_min = params[6]\n    T_max = params[7]\n    T_width = params[8]\n    # Use a skewed function that's zero below T_min and above T_max\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        temp_term[mask] = np.exp(-((temp[mask] - T_opt)**2) /",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.380752873141319,
+  "evaluate_time_seconds": 0.0689079761505127,
+  "usage": {
+    "prompt_tokens": 762,
+    "completion_tokens": 512,
+    "total_tokens": 1274,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 378
+  }
+}

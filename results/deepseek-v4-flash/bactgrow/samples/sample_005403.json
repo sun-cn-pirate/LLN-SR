@@ -1,0 +1,22 @@
+{
+  "sample_order": 5403,
+  "round": 1351,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of equation_v1 with more realistic biological factors.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    n = params[2]           # Hill coefficient for substrate (cooperativity)\n    K_b = params[3]         # Carrying capacity for population\n    T_opt = params[4]       # Optimal temperature\n    T_sigma = params[5]     # Temperature sensitivity\n    pH_opt = params[6]      # Optimal pH\n    pH_sigma = params[7]    # pH sensitivity\n    alpha = params[8]       # Temperature-pH interaction strength\n    \n    # Monod kinetics with Hill coefficient for substrate\n    substrate_term = (s**n) / (K_s**n + s**n)\n    \n    # Logistic growth term for population density\n    # Classic logistic: r*(1 - b/K)\n    density_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature effect - Gaussian with asymmetry\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_sigma ** 2))\n    \n    # pH effect - Gaussian\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. **Population density (b)** - typically follows logistic growth with carrying capacity\n2. **Substrate concentration (s)** - typically follows Monod kinetics\n3. **Temperature (temp)** - typically has an optimal range with Gaussian-like response\n4. **pH level** - also has an optimal range with Gaussian-like response\n\nThe current equations (v0 and v1) are already quite comprehensive, but I can improve them by:\n\n1. Making the density term more realistic (classic logistic growth rather than simple inverse)\n2. Adding interaction terms between temperature and pH\n3. Making the substrate limitation more flexible with a Hill coefficient\n4. Adding a minimum growth threshold\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of equation_v1 with more realistic biological factors.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    n = params[2]           # Hill coefficient for substrate (cooperativity)\n    K_b = params[3]         # Carrying capacity for population\n    T_opt = params[4]       # Optimal temperature\n    T_sigma = params[5]     # Temperature sensitivity\n    pH_opt = params[6]      # Optimal pH\n    pH_sigma = params[7]    # pH sensitivity\n    alpha = params[8]       # Temperature-pH interaction strength\n    \n    # Monod kinetics with Hill coefficient for substrate\n    substrate_term = (s**n) / (K_s**n + s**n)\n    \n    # Logistic growth term for population density\n    # Classic logistic: r*(1 - b/K)\n    density_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature effect - Gaussian with asymmetry\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_sigma ** 2))\n    \n    # pH effect - Gaussian\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))\n    \n    # Temperature-pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.946299351751804,
+  "evaluate_time_seconds": 0.0692143440246582,
+  "usage": {
+    "prompt_tokens": 918,
+    "completion_tokens": 512,
+    "total_tokens": 1430,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 406
+  }
+}

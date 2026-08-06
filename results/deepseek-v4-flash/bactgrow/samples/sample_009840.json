@@ -1,0 +1,22 @@
+{
+  "sample_order": 9840,
+  "round": 2460,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic E. coli growth dynamics.\"\"\"\n    \n    # Unpack parameters with physically meaningful values\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]          # Half-saturation constant for substrate (g/L)\n    T_opt = params[2]       # Optimal temperature (°C) - ~37°C for E. coli\n    sigma_T = params[3]     # Temperature sensitivity parameter\n    pH_opt = params[4]      # Optimal pH - ~7.0 for E. coli\n    sigma_pH = params[5]    # pH sensitivity parameter\n    K_b = params[6]         # Carrying capacity (population density)\n    n = params[7]           # Hill coefficient for density dependence\n    \n    # Substrate limitation using Monod kinetics\n    # Growth rate increases with substrate but saturates\n    substrate_factor = s / (Ks + s)\n    \n    # Temperature effect using asymmetric bell curve\n    # More sensitive to high temperatures (protein denaturation)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    # Add asymmetry: sharper drop at high temperatures\n    high_temp_mask = temp > T_opt",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b) - affects growth through competition/resource limitation\n- Substrate concentration (s) - Monod kinetics for substrate limitation\n- Temperature (temp) - optimal temperature around 37°C for E. coli\n- pH level (pH) - optimal pH around 7.0 for E. coli\n\nThe physical relationships suggest:\n1. **Substrate**: Monod equation (s/(Ks + s)) - growth increases with substrate but saturates\n2. **Temperature**: Gaussian/Arrhenius-type effect - peaks at optimal temperature (~37°C)\n3. **pH**: Gaussian-type effect - peaks at optimal pH (~7.0)  \n4. **Population density**: Logistic/Verhulst-type inhibition - growth decreases as population approaches carrying capacity\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic E. coli growth dynamics.\"\"\"\n    \n    # Unpack parameters with physically meaningful values\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]          # Half-saturation constant for substrate (g/L)\n    T_opt = params[2]       # Optimal temperature (°C) - ~37°C for E. coli\n    sigma_T = params[3]     # Temperature sensitivity parameter\n    pH_opt = params[4]      # Optimal pH - ~7.0 for E. coli\n    sigma_pH = params[5]    # pH sensitivity parameter\n    K_b = params[6]         # Carrying capacity (population density)\n    n = params[7]           # Hill coefficient for density dependence\n    \n    # Substrate limitation using Monod kinetics\n    # Growth rate increases with substrate but saturates\n    substrate_factor = s / (Ks + s)\n    \n    # Temperature effect using asymmetric bell curve\n    # More sensitive to high temperatures (protein denaturation)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    # Add asymmetry: sharper drop at high temperatures\n    high_temp_mask = temp > T_opt\n    temp_factor[high",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.9370078928768635,
+  "evaluate_time_seconds": 0.07184338569641113,
+  "usage": {
+    "prompt_tokens": 952,
+    "completion_tokens": 512,
+    "total_tokens": 1464,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 440
+  }
+}

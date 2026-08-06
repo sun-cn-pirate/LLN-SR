@@ -1,0 +1,22 @@
+{
+  "sample_order": 8088,
+  "round": 2022,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version using Monod kinetics with multiplicative environmental factors\"\"\"\n    \n    # Unpack parameters (with constraints for physical meaning)\n    mu_max = np.abs(params[0]) + 1e-6      # Maximum growth rate (positive)\n    Ks = np.abs(params[1]) + 1e-6          # Half-saturation constant (positive)\n    K_carry = np.abs(params[2]) + 1e-6     # Carrying capacity (positive)\n    \n    # Temperature effect (Gaussian curve with optimal temperature)\n    T_opt = params[3]                      # Optimal temperature (~37°C for E. coli)\n    T_width = np.abs(params[4]) + 0.1      # Temperature sensitivity (positive)\n    \n    # pH effect (Gaussian curve with optimal pH)\n    pH_opt = params[5]                     # Optimal pH (~7 for E. coli)\n    pH_width = np.abs(params[6]) + 0.1     # pH sensitivity (positive)\n    \n    # Monod term for substrate limitation (saturating)\n    monod_term = s / (Ks + s)",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on the physical relationships between the variables:\n\n1. **Population density (b)**: Growth typically follows logistic growth - slows down as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature with decreased growth at extremes (Gaussian-like)\n4. **pH level**: Also has an optimal pH with decreased growth at extremes (Gaussian-like)\n\nThe `equation_v0` already captures these relationships well with a multiplicative model combining:\n- Monod kinetics for substrate\n- Gaussian curves for temperature and pH effects\n- Logistic inhibition for population density\n\nThis is the most physically meaningful model. However, let me improve it slightly by making the population term more standard (using a proper carrying capacity) and ensuring the parameters are well-scaled:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version using Monod kinetics with multiplicative environmental factors\"\"\"\n    \n    # Unpack parameters (with constraints for physical meaning)\n    mu_max = np.abs(params[0]) + 1e-6      # Maximum growth rate (positive)\n    Ks = np.abs(params[1]) + 1e-6          # Half-saturation constant (positive)\n    K_carry = np.abs(params[2]) + 1e-6     # Carrying capacity (positive)\n    \n    # Temperature effect (Gaussian curve with optimal temperature)\n    T_opt = params[3]                      # Optimal temperature (~37°C for E. coli)\n    T_width = np.abs(params[4]) + 0.1      # Temperature sensitivity (positive)\n    \n    # pH effect (Gaussian curve with optimal pH)\n    pH_opt = params[5]                     # Optimal pH (~7 for E. coli)\n    pH_width = np.abs(params[6]) + 0.1     # pH sensitivity (positive)\n    \n    # Monod term for substrate limitation (saturating)\n    monod_term = s / (Ks + s)\n    \n    # Temperature term (Gaussian, favoring optimal temperature)\n    temp_term = np.exp(-((temp - T_opt) ** 2) /",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.5981222577393055,
+  "evaluate_time_seconds": 0.07167553901672363,
+  "usage": {
+    "prompt_tokens": 672,
+    "completion_tokens": 512,
+    "total_tokens": 1184,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 672
+  }
+}

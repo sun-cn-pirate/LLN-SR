@@ -140,7 +140,8 @@ def trajectory(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def write_trajectory(path: str | Path, rows: list[dict[str, Any]]) -> None:
     path = Path(path)
     with path.open('w', newline='', encoding='utf-8') as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(
+            handle, fieldnames=list(rows[0].keys()), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 

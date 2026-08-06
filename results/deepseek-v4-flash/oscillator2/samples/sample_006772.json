@@ -1,0 +1,22 @@
+{
+  "sample_order": 6772,
+  "round": 1693,
+  "island_id": 3,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v2` with physically consistent signs.\"\"\"\n    \n    # Restoring forces (spring potential, including nonlinear terms)\n    # Negative sign ensures restoring behavior (opposes displacement)\n    restoring = -(params[0] * x + params[2] * x**3 + params[3] * x**5)\n    \n    # Damping forces (always oppose velocity, ensuring energy dissipation)\n    # Linear damping plus nonlinear damping terms\n    damping = -(params[1] * v + params[4] * v**3 + params[8] * x**2 * v)\n    \n    # Driving force (periodic external forcing)\n    driving = params[5] * np.sin(params[6] * t + params[7])\n    \n    # Constant offset (external constant force)\n    offset = params[9] * np.ones_like(t)\n    \n    # Total acceleration (mass normalized to 1)\n    # Ensure driving force is positive amplitude\n    return restoring + damping + driving + offset",
+  "raw_response": "Looking at this problem, I need to find the mathematical function skeleton for acceleration in a damped nonlinear oscillator system with driving force. Let me analyze the physical meaning and relationships.\n\nThe general form of such a system would be:\n- Linear restoring force: -kx (spring force)\n- Linear damping: -cv (friction/damping)\n- Nonlinear terms (Duffing type): -αx³ (cubic stiffness)\n- Nonlinear damping: -βv³ or -γv|x|²\n- Driving force: F₀sin(ωt + φ)\n\nThe key insight is that acceleration should be the negative of restoring forces minus damping forces plus the driving force, all normalized to unit mass.\n\nLooking at the provided versions, `equation_v1` seems to have the most physically meaningful structure with proper signs (negative for restoring and damping, positive for driving). However, I notice some potential improvements:\n\n1. The sign convention for damping should ensure energy dissipation\n2. Cross-terms like x²v are physically meaningful for position-dependent damping\n3. The driving force should be explicitly positive\n\nLet me create an improved version that maintains physical consistency:\n\n```python\ndef equation_v3(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v2` with physically consistent signs.\"\"\"\n    \n    # Restoring forces (spring potential, including nonlinear terms)\n    # Negative sign ensures restoring behavior (opposes displacement)\n    restoring = -(params[0] * x + params[2] * x**3 + params[3] * x**5)\n    \n    # Damping forces (always oppose velocity, ensuring energy dissipation)\n    # Linear damping plus nonlinear damping terms\n    damping = -(params[1] * v + params[4] * v**3 + params[8] * x**2 * v)\n    \n    # Driving force (periodic external forcing)\n    driving = params[5] * np.sin(params[6] * t + params[7])\n    \n    # Constant offset (external constant force)\n    offset = params[9] * np.ones_like(t)\n    \n    # Total acceleration (mass normalized to 1)\n    # Ensure driving force is positive amplitude\n    return restoring + damping + driving + offset\n```\n\nThis maintains the physical structure while ensuring:\n- Restoring forces oppose displacement (negative)\n- Damping forces oppose velocity (negative)\n- Driving",
+  "score": -0.0006121499213541116,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.358948010019958,
+  "evaluate_time_seconds": 0.6319022178649902,
+  "usage": {
+    "prompt_tokens": 1010,
+    "completion_tokens": 512,
+    "total_tokens": 1522,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1010
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6412,
+  "round": 1603,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Population density term (logistic growth)\n    K_b = params[2]\n    population_term = np.maximum(0.001, (1 - b / K_b))\n    \n    # Temperature effect (Gaussian, E. coli optimal ~37°C)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian, E. coli optimal ~7)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combined effect with all multiplicative factors\n    growth_rate = mu_max * monod_term * population_term * temp_term * ph_term\n    \n    # Ensure non-negative growth rate\n    return np.maximum(0, growth_rate)",
+  "raw_response": "Looking at the problem, I need to create a mathematical function that models E. coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)  \n- Temperature (temp)\n- pH level (pH)\n\nThe most physically accurate model for bacterial growth combines several well-known biological principles:\n\n1. **Monod kinetics** for substrate limitation (growth increases with substrate but saturates)\n2. **Logistic growth** for population density effects (growth decreases as population approaches carrying capacity)\n3. **Gaussian temperature response** (E. coli has optimal growth around 37°C)\n4. **Gaussian pH response** (E. coli prefers neutral pH around 7)\n\nThe `equation_v0` already captures this physics well. Let me verify if there are improvements needed:\n\n```python\ndef equation_v0(b, s, temp, pH, params):\n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Population density term (logistic growth)\n    K_b = params[2]\n    population_term = np.maximum(0.001, (1 - b / K_b))\n    \n    # Temperature effect (Gaussian, E. coli optimal ~37°C)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian, E. coli optimal ~7)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combined effect with all multiplicative factors\n    growth_rate = mu_max * monod_term * population_term * temp_term * ph_term\n    \n    # Ensure non-negative growth rate\n    return np.maximum(0, growth_rate)\n```\n\nThis model is already quite good because:\n- It captures the multiplicative nature of environmental factors\n- Uses physics-based equations (Monod, logistic, Gaussian)\n- Has appropriate biological constraints (non-negative growth)\n- Parameters have clear biological meaning\n\nThe `equation_v1` and `equation_v2` are linear approximations that would not capture the complex nonlinear relationships correctly.\n\n**Conclusion**: The `equation_v0",
+  "score": -0.02090756208871986,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.750842206180096,
+  "evaluate_time_seconds": 0.07513785362243652,
+  "usage": {
+    "prompt_tokens": 704,
+    "completion_tokens": 512,
+    "total_tokens": 1216,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 192
+  }
+}

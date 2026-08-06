@@ -1,0 +1,22 @@
+{
+  "sample_order": 8938,
+  "round": 2235,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with power-law hardening and exponential temperature effects.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at reference temperature (GPa)\n    alpha = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]    # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    K = params[4]        # Strength coefficient for plastic region (MPa)\n    n = params[5]        # Strain hardening exponent (typically 0.1-0.5)\n    beta = params[6]     # Temperature softening coefficient for yield (1/K)\n    gamma = params[7]    # Temperature softening coefficient for strength coefficient (1/K)\n    \n    # Temperature difference from reference\n    dT = temp - T_ref\n    \n    # Temperature-dependent properties using exponential decay (more physical)\n    E = E0 * np.exp(-alpha * dT)\n    sigma_y = sigma_y0 * np.exp(-beta * dT)\n    K_temp = K * np.exp(-gamma * dT)\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    K_temp = np",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that describes stress in an Aluminum rod considering both elastic and plastic regions, with temperature dependence.\n\nLet me analyze the physical relationships:\n\n1. **Elastic region**: Follows Hooke's law (σ = E·ε) where E depends on temperature\n2. **Plastic region**: Follows power-law hardening (σ = K·εⁿ) with temperature effects\n3. **Yield point**: The transition between elastic and plastic regions, which also depends on temperature\n\nThe key improvements I can make:\n\n1. **Better temperature dependence**: Use exponential decay for both modulus and yield strength (more realistic than linear)\n2. **Power-law hardening**: Real metals show power-law hardening in plastic region (σ = K·εⁿ)\n3. **Reference temperature handling**: Use a proper reference temperature\n4. **Smooth transition**: Avoid sharp discontinuity at yield point\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with power-law hardening and exponential temperature effects.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at reference temperature (GPa)\n    alpha = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]    # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    K = params[4]        # Strength coefficient for plastic region (MPa)\n    n = params[5]        # Strain hardening exponent (typically 0.1-0.5)\n    beta = params[6]     # Temperature softening coefficient for yield (1/K)\n    gamma = params[7]    # Temperature softening coefficient for strength coefficient (1/K)\n    \n    # Temperature difference from reference\n    dT = temp - T_ref\n    \n    # Temperature-dependent properties using exponential decay (more physical)\n    E = E0 * np.exp(-alpha * dT)\n    sigma_y = sigma_y0 * np.exp(-beta * dT)\n    K_temp = K * np.exp(-gamma * dT)\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    K_temp = np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.358207980170846,
+  "evaluate_time_seconds": 0.06573295593261719,
+  "usage": {
+    "prompt_tokens": 978,
+    "completion_tokens": 512,
+    "total_tokens": 1490,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 82
+  }
+}

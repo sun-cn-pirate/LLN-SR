@@ -1,0 +1,22 @@
+{
+  "sample_order": 8376,
+  "round": 2094,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv - δv|v| + F₀sin(ωt)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω₀², β, γ, δ, F₀, ω, φ₀] - 7 parameters\n    \"\"\"\n    \n    # Restoring forces\n    linear_restoring = -params[0] * x          # -ω₀²x (linear spring)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force approximation\n    # For a harmonic oscillator, we can estimate phase as atan2(v, x*ω₀)\n    # This gives us an approximate time-dependent forcing\n    omega = np.sqrt(params[0])  # Natural frequency\n    phase = np.arctan2(v, x * omega) ",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for a damped nonlinear oscillator system with driving force. Let me analyze the key physical components:\n\n1. **Linear restoring force**: -ω₀²x (spring force)\n2. **Nonlinear restoring force**: -βx³ (Duffing nonlinearity)  \n3. **Linear damping**: -γv (viscous damping)\n4. **Nonlinear damping**: -δv|v| (quadratic drag)\n5. **Driving force**: F₀sin(ωt)\n\nSince we don't have explicit time, I need to think about how to represent the driving force using only x and v. \n\nFor a harmonic oscillator, the phase can be represented as: φ = atan2(v/ω, x)\n\nThe driving force depends on time through sin(ωt + φ₀), but we can approximate this using the state variables. \n\nHere's my approach:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv - δv|v| + F₀sin(ωt)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω₀², β, γ, δ, F₀, ω, φ₀] - 7 parameters\n    \"\"\"\n    \n    # Restoring forces\n    linear_restoring = -params[0] * x          # -ω₀²x (linear spring)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force approximation\n    # For a harmonic oscillator, we can estimate phase as atan2(v, x*ω₀)\n    # This gives us an approximate time-dependent forcing\n    omega = np.sqrt(params[0])  # Natural frequency\n    phase = np.arctan2(v, x * omega) ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.791774436831474,
+  "evaluate_time_seconds": 0.07503986358642578,
+  "usage": {
+    "prompt_tokens": 925,
+    "completion_tokens": 512,
+    "total_tokens": 1437,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 669
+  }
+}

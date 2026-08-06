@@ -1,0 +1,22 @@
+{
+  "sample_order": 4470,
+  "round": 1118,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic parameterization.\"\"\"\n    \n    # Unpack parameters with meaningful defaults\n    mu_max = params[0]        # Maximum specific growth rate (1/hour)\n    K_s = params[1]           # Half-saturation constant for substrate (mg/L)\n    K = params[2]             # Carrying capacity (population density)\n    T_opt = params[3]         # Optimal temperature (37°C for E. coli)\n    T_sigma = params[4]       # Temperature sensitivity parameter\n    pH_opt = params[5]        # Optimal pH (7.0 for E. coli)\n    pH_sigma = params[6]      # pH sensitivity parameter\n    n = params[7]             # Hill coefficient for substrate kinetics (optional)\n    \n    # Logistic growth term (population density limiting factor)\n    # Growth slows as b approaches carrying capacity K\n    logistic_term = np.maximum(1 - b / K, 0)  # Ensure non-negative\n    \n    # Monod kinetics with Hill coefficient for substrate\n    # Allows for cooperative effects if n > 1\n    monod_term = (s**n) / (K_s**n + s**n)",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nThe key physical relationships are:\n1. **Logistic growth**: Growth rate decreases as population approaches carrying capacity\n2. **Monod kinetics**: Growth rate increases with substrate but saturates\n3. **Temperature**: Optimal growth at ~37°C for E. coli, with decline at extremes\n4. **pH**: Optimal at ~7.0, with decline at acidic/alkaline extremes\n\nHere's my improved version that captures these relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic parameterization.\"\"\"\n    \n    # Unpack parameters with meaningful defaults\n    mu_max = params[0]        # Maximum specific growth rate (1/hour)\n    K_s = params[1]           # Half-saturation constant for substrate (mg/L)\n    K = params[2]             # Carrying capacity (population density)\n    T_opt = params[3]         # Optimal temperature (37°C for E. coli)\n    T_sigma = params[4]       # Temperature sensitivity parameter\n    pH_opt = params[5]        # Optimal pH (7.0 for E. coli)\n    pH_sigma = params[6]      # pH sensitivity parameter\n    n = params[7]             # Hill coefficient for substrate kinetics (optional)\n    \n    # Logistic growth term (population density limiting factor)\n    # Growth slows as b approaches carrying capacity K\n    logistic_term = np.maximum(1 - b / K, 0)  # Ensure non-negative\n    \n    # Monod kinetics with Hill coefficient for substrate\n    # Allows for cooperative effects if n > 1\n    monod_term = (s**n) / (K_s**n + s**n)\n    \n    # Temperature effect using cardinal temperature model\n    # More realistic than simple Gaussian - has sharp decline at extremes\n    if T_opt > 0:\n        # Use square root model (Ratkowsky) for temperature\n        temp_term = np.where(temp > 0, \n                           np.sqrt(np.maximum(temp, 0) / T_opt",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.48990020621568,
+  "evaluate_time_seconds": 0.0689697265625,
+  "usage": {
+    "prompt_tokens": 829,
+    "completion_tokens": 512,
+    "total_tokens": 1341,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 445
+  }
+}

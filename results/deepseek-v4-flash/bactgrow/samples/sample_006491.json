@@ -1,0 +1,22 @@
+{
+  "sample_order": 6491,
+  "round": 1623,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    k_s = params[0] + 1e-6  # prevent division by zero\n    monod = s / (k_s + s)\n    \n    # Logistic growth with carrying capacity\n    # params[1] = carrying capacity\n    # params[2] = steepness of logistic curve\n    carrying_capacity = params[1] + 1e-6\n    logistic = 1 / (1 + np.exp(-params[2] * (1 - b / carrying_capacity)))\n    \n    # Temperature effect - use Ratkowsky square-root model\n    # params[3] = minimum temperature for growth\n    # params[4] = maximum temperature for growth\n    # params[5] = optimum temperature\n    t_min = params[3]\n    t_max = params[4]\n    t_opt = params[5]\n    \n    # Temperature effect using Ratkowsky model\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > t_min) & (temp < t_max)\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - t_min) * (t_max - temp[mask])) ** 0.5\n        temp_effect[mask] /= ((t_opt - t_min) * (t_max - t_opt)) ** 0.5",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on four key factors: population density, substrate concentration, temperature, and pH level. \n\nThe physical relationships are:\n1. **Substrate limitation**: Monod kinetics - growth increases with substrate but saturates\n2. **Population density**: Logistic growth - growth decreases as population approaches carrying capacity\n3. **Temperature**: Optimal temperature with decreased growth at extremes (typically bell-shaped for E. coli, optimal ~37°C)\n4. **pH**: Optimal pH with decreased growth at extremes (E. coli prefers ~7.0)\n\nHere's my improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    k_s = params[0] + 1e-6  # prevent division by zero\n    monod = s / (k_s + s)\n    \n    # Logistic growth with carrying capacity\n    # params[1] = carrying capacity\n    # params[2] = steepness of logistic curve\n    carrying_capacity = params[1] + 1e-6\n    logistic = 1 / (1 + np.exp(-params[2] * (1 - b / carrying_capacity)))\n    \n    # Temperature effect - use Ratkowsky square-root model\n    # params[3] = minimum temperature for growth\n    # params[4] = maximum temperature for growth\n    # params[5] = optimum temperature\n    t_min = params[3]\n    t_max = params[4]\n    t_opt = params[5]\n    \n    # Temperature effect using Ratkowsky model\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > t_min) & (temp < t_max)\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - t_min) * (t_max - temp[mask])) ** 0.5\n        temp_effect[mask] /= ((t_opt - t_min) * (t_max - t_opt)) ** 0.5\n    \n    # pH effect - asymmetric bell curve\n    #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.478875006083399,
+  "evaluate_time_seconds": 0.06882691383361816,
+  "usage": {
+    "prompt_tokens": 775,
+    "completion_tokens": 512,
+    "total_tokens": 1287,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 391
+  }
+}

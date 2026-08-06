@@ -1,0 +1,22 @@
+{
+  "sample_order": 4133,
+  "round": 1034,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\" Improved version using Monod kinetics with temperature and pH effects \"\"\"\n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    T_width = params[3]\n    pH_opt = params[4]\n    pH_width = params[5]\n    K = params[6]\n    \n    # Monod term for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) / T_width) ** 2)\n    \n    # pH effect (Gaussian)\n    ph_term = np.exp(-((pH - pH_opt) / pH_width) ** 2)\n    \n    # Population density effect (logistic)\n    density_term = np.maximum",
+  "raw_response": "We need to model bacterial growth rate, which typically follows Monod kinetics for substrate limitation, with additional effects from temperature and pH. The classic Monod equation is:\n\nμ = μ_max * (s / (Ks + s))\n\nTemperature and pH typically modify μ_max through bell-shaped curves (like the Ratkowsky or cardinal temperature model). \n\nA reasonable functional form:\n\nμ = μ_max * (s / (Ks + s)) * f(temp) * f(pH)\n\nwhere:\n- f(temp) could be: exp(-((temp - T_opt)/T_width)^2)  \n- f(pH) could be: exp(-((pH - pH_opt)/pH_width)^2)\n\nPopulation density may also have an inhibitory effect via logistic growth (like carrying capacity), so we could include a term like (1 - b/K).\n\nCombining these:\n\ngrowth = μ_max * (s/(Ks+s)) * exp(-((temp - T_opt)/T_width)^2) * exp(-((pH - pH_opt)/pH_width)^2) * (1 - b/K)\n\nWe'll parameterize with params array:\n- params[0] = μ_max  \n- params[1] = Ks  \n- params[2] = T_opt  \n- params[3] = T_width  \n- params[4] = pH_opt  \n- params[5] = pH_width  \n- params[6] = K (carrying capacity)\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Improved version using Monod kinetics with temperature and pH effects \"\"\"\n    mu_max = params[0]\n    Ks = params[1]\n    T_opt = params[2]\n    T_width = params[3]\n    pH_opt = params[4]\n    pH_width = params[5]\n    K = params[6]\n    \n    # Monod term for substrate\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-((temp - T_opt) / T_width) ** 2)\n    \n    # pH effect (Gaussian)\n    ph_term = np.exp(-((pH - pH_opt) / pH_width) ** 2)\n    \n    # Population density effect (logistic)\n    density_term = np.maximum",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.55274617113173,
+  "evaluate_time_seconds": 0.11987137794494629,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6104,
+  "round": 1526,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more flexible parameter handling.\"\"\"\n    \n    # Logistic growth term with mortality rate\n    # params[0] = intrinsic growth rate (r)\n    # params[1] = carrying capacity (K)\n    # params[2] = death rate (d)\n    logistic = params[0] * b * (1 - b / params[1]) - params[2] * b\n    \n    # Monod kinetics with substrate inhibition possibility\n    # params[3] = half-saturation constant (Ks)\n    # params[4] = substrate inhibition constant (Ki)\n    monod = s / (params[3] + s + (s**2 / params[4]))\n    \n    # Temperature response using asymmetric Gaussian (Cardinal Temperature Model with 3 parameters)\n    # params[5] = Tmin (minimum temperature)\n    # params[6] = Topt (optimal temperature) \n    # params[7] = Tmax (maximum temperature)\n    Tmin, Topt, Tmax = params[5], params[6], params[7]\n    \n    # Cardinal Temperature Model (CTM)\n    temp_resp = np.zeros_like(temp)\n    valid_temp = (temp > Tmin) & (temp < Tmax)",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that describes E. coli bacterial growth rate based on four inputs: population density, substrate concentration, temperature, and pH level.\n\nThe key physical principles for bacterial growth are:\n1. **Logistic growth** - population can't exceed carrying capacity\n2. **Monod kinetics** - substrate limitation follows saturation kinetics\n3. **Temperature dependence** - bacteria have optimal temperature (~37°C for E. coli)\n4. **pH dependence** - bacteria have optimal pH (~7 for E. coli)\n\nThe current implementation in `equation_v0` and `equation_v1` looks reasonable but could be improved. Let me create an enhanced version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more flexible parameter handling.\"\"\"\n    \n    # Logistic growth term with mortality rate\n    # params[0] = intrinsic growth rate (r)\n    # params[1] = carrying capacity (K)\n    # params[2] = death rate (d)\n    logistic = params[0] * b * (1 - b / params[1]) - params[2] * b\n    \n    # Monod kinetics with substrate inhibition possibility\n    # params[3] = half-saturation constant (Ks)\n    # params[4] = substrate inhibition constant (Ki)\n    monod = s / (params[3] + s + (s**2 / params[4]))\n    \n    # Temperature response using asymmetric Gaussian (Cardinal Temperature Model with 3 parameters)\n    # params[5] = Tmin (minimum temperature)\n    # params[6] = Topt (optimal temperature) \n    # params[7] = Tmax (maximum temperature)\n    Tmin, Topt, Tmax = params[5], params[6], params[7]\n    \n    # Cardinal Temperature Model (CTM)\n    temp_resp = np.zeros_like(temp)\n    valid_temp = (temp > Tmin) & (temp < Tmax)\n    temp_resp[valid_temp] = ((temp[valid_temp] - Tmax) * (temp[valid_temp] - Tmin)**2) / \\\n                           ((Topt - Tmin) * ((Topt - Tmin) * (temp[valid_temp] - Topt",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.903723277151585,
+  "evaluate_time_seconds": 0.0708761215209961,
+  "usage": {
+    "prompt_tokens": 1013,
+    "completion_tokens": 512,
+    "total_tokens": 1525,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 501
+  }
+}

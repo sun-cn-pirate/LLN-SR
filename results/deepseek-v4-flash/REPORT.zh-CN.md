@@ -1,18 +1,19 @@
 # LLM-SR × DeepSeek 初步趋势复现报告
 
 本实验为单次随机运行，不代表统计显著结果，也不构成论文严格数值复现。
+四项均从原有 1000 轮检查点继续搜索到 2500 轮；短暂 API 故障均通过检查点恢复。
 NMSE 定义为 `MSE / Var(y)`；最佳方程仅在训练集拟合参数，ID/OOD 使用冻结参数。
 
 ## 汇总
 
-| Benchmark | 轮数 | 合法率 | Train NMSE | ID NMSE | OOD NMSE | 估算费用(USD) |
-|---|---:|---:|---:|---:|---:|---:|
-| oscillator1 | 1000 | 30.90% | 3.03954e-06 | 3.0393e-06 | 0.0315866 | 0.9350 |
-| oscillator2 | 1000 | 29.90% | 0.0013696 | 0.00136945 | 0.0164436 | 0.9331 |
-| bactgrow | 1000 | 14.37% | 0.106497 | 0.0932082 | 0.235256 | 0.8264 |
-| stressstrain | 1000 | 4.92% | 0.0649484 | 0.0719772 | 0.261016 | 0.7833 |
+| Benchmark | 轮数 | 合法率 | 1000→2500 Train MSE 改善 | Train NMSE | ID NMSE | OOD NMSE | 估算费用(USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| oscillator1 | 2500 | 26.63% | 33.90% | 2.00915e-06 | 2.00937e-06 | 0.0317546 | 2.3774 |
+| oscillator2 | 2500 | 27.34% | 99.95% | 6.56393e-07 | 6.57027e-07 | 7.34518e-05 | 2.3519 |
+| bactgrow | 2500 | 11.48% | 0.14% | 0.106348 | 0.0960092 | 0.219742 | 2.0352 |
+| stressstrain | 2500 | 4.32% | 10.30% | 0.0582587 | 0.0667452 | 0.327362 | 1.8822 |
 
-总估算费用：`$3.4778` USD。
+总估算费用：`$8.6467` USD。
 
 ## 最佳方程
 
@@ -34,32 +35,39 @@ def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:
     """
     """Mathematical function for acceleration in a damped nonlinear oscillator
 
-    Physical model: a = F₀ + c₁·v + c₂·v³ + k₁·x + k₂·x³ + λ·x·v
+    Physical model: a = -k*x - c*v - α*x³ - β*v³ + F₀*sin(ω*x) + D₀*x*v
 
     Args:
         x: Position observations
         v: Velocity observations
-        params: Array of [F₀, c₁, c₂, k₁, k₂, λ]
+        params: Array of parameters [k, c, α, β, F₀, ω, D₀]
 
     Returns:
-        Acceleration array
+        Acceleration values
     """
-    # params[0]: constant driving force (F₀)
-    # params[1]: linear damping coefficient (c₁) - dissipative force
-    # params[2]: nonlinear damping coefficient (c₂) - for v³ term (van der Pol type)
-    # params[3]: linear spring constant (k₁) - Hooke's law
-    # params[4]: nonlinear stiffness (k₂) - for x³ term (Duffing oscillator)
-    # params[5]: coupling coefficient (λ) - for x·v term (gyroscopic/Coriolis type)
+    # Linear spring force (restoring force)
+    spring_linear = -params[0] * x
 
-    return (params[0] +                    # constant driving force
-            params[1] * v +                # linear damping
-            params[2] * v**3 +             # nonlinear damping (van der Pol)
-            params[3] * x +                # linear restoring force
-            params[4] * x**3 +             # nonlinear restoring force (Duffing)
-            params[5] * x * v)             # coupling term
+    # Linear damping (viscous friction)
+    damping_linear = -params[1] * v
+
+    # Cubic nonlinearity (Duffing-type term)
+    spring_cubic = -params[2] * x**3
+
+    # Nonlinear damping (velocity-dependent drag)
+    damping_cubic = -params[3] * v**3
+
+    # External driving force - sinusoidal in position
+    # This represents a spatially-periodic forcing field
+    driving_force = params[4] * np.sin(params[5] * x)
+
+    # Position-velocity coupling term (represents magnetic or electromagnetic effects)
+    coupling = params[6] * x * v
+
+    return spring_linear + damping_linear + spring_cubic + damping_cubic + driving_force + coupling
 ```
 
-优化参数：`[5.253133224630721e-05, 0.0010744538828817538, -0.5249677610791106, -0.19898215255427462, 0.1536071431180415, -0.49986351800832574, 1.0, 1.0, 1.0, 1.0]`
+优化参数：`[0.8190338697666093, 0.0003079317093236495, -0.1956262524206606, 0.49287769782460417, 0.9608314524335568, 0.6455124542013173, -0.5000430401750426, 1.0, 1.0, 1.0]`
 
 论文非严格对照：Mixtral ID/OOD = 7.89e-08/0.0002；GPT-3.5 ID/OOD = 4.65e-07/0.0005。
 
@@ -81,31 +89,34 @@ def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) ->
         A numpy array representing acceleration as the result of applying the mathematical function to the inputs.
     """
     """Improved version of `equation_v1`."""
-    # params[0]: linear damping coefficient (δ)
-    # params[1]: linear spring constant (α)
-    # params[2]: nonlinear cubic coefficient (β)
-    # params[3]: driving force amplitude (F0)
-    # params[4]: driving frequency (ω)
-    # params[5]: phase shift in driving force
-    # params[6]: constant offset
-    # params[7]: velocity-dependent nonlinearity (quadratic)
-    # params[8]: x² term (asymmetric potential)
-    # params[9]: fifth-order nonlinearity
+    # Driving force: F₀*sin(ωt) + F₁*cos(ωt) allows arbitrary phase
+    driving = params[0] * np.sin(params[1] * t) + params[2] * np.cos(params[1] * t)
 
-    # Standard Duffing oscillator terms
-    dv = (-params[0] * v
-          - params[1] * x
-          - params[2] * x**3
-          + params[3] * np.cos(params[4] * t + params[5])
-          + params[6]
-          + params[7] * v**2
-          + params[8] * x**2
-          - params[9] * x**5)
+    # Linear restoring force (spring constant)
+    restoring_linear = -params[3] * x
 
-    return dv
+    # Linear damping
+    damping_linear = -params[4] * v
+
+    # Cubic nonlinearity (Duffing term)
+    nonlinear_cubic = -params[5] * x**3
+
+    # Cubic velocity damping (Rayleigh term)
+    damping_cubic = -params[6] * v**3
+
+    # Cross-coupling term (velocity-dependent spring)
+    cross_term = -params[7] * x * v
+
+    # Quadratic nonlinearity
+    quadratic_term = -params[8] * x**2
+
+    # Constant offset
+    constant = params[9]
+
+    return driving + restoring_linear + damping_linear + nonlinear_cubic + damping_cubic + cross_term + quadratic_term + constant
 ```
 
-优化参数：`[0.029107184142723865, 5.003625066249029, 1.0364455244336572, 0.29865500274055456, 0.9986233072618035, -20.36973549601892, -0.004606205130395063, 0.066289275451266, -2.2163789250709423, 1.0270342891822795]`
+优化参数：`[0.30014202922552957, 1.0000411878957731, -0.0005327205136486302, 4.993161374487764, 0.00047653998451106696, 1.0071321968857214, 0.49198198429378087, 0.9991691037309546, 2.510564894627388, 0.00011093872449028696]`
 
 论文非严格对照：Mixtral ID/OOD = 0.003/0.0291；GPT-3.5 ID/OOD = 2.12e-07/3.81e-05。
 
@@ -127,42 +138,42 @@ def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, par
     Return:
         A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.
     """
-    """Mathematical function for E. coli bacterial growth rate
+    """Improved version with realistic biological growth model.
 
-    Combines:
-    - Logistic growth for population density
-    - Monod kinetics for substrate limitation
-    - Gaussian temperature response (optimal ~37°C)
-    - Gaussian pH response (optimal ~7)
-
-    All factors are multiplicative since they represent independent constraints.
+    Structure:
+    - Logistic growth with carrying capacity
+    - Monod substrate kinetics
+    - Temperature response with optimal temperature
+    - pH response with optimal pH
+    - All factors multiplied together
     """
 
-    # Logistic growth term: limits growth as population approaches carrying capacity
-    # params[0] = intrinsic growth rate, params[1] = carrying capacity
-    logistic = params[0] * b * (1 - b / params[1])
+    # Logistic growth term for population density
+    # params[0] = maximum growth rate
+    # params[1] = carrying capacity
+    logistic_term = params[0] * b / (1 + b/params[1])
 
-    # Monod kinetics: substrate limitation with saturation
-    # params[2] = half-saturation constant for substrate
-    monod = s / (params[2] + s)
+    # Monod kinetics for substrate
+    # params[2] = half-saturation constant
+    substrate_term = s / (params[2] + s)
 
-    # Temperature response (Gaussian, optimal at 37°C)
-    # params[3] = temperature sensitivity (width of optimal range)
+    # Temperature response (optimal ~37°C for E. coli)
+    # params[3] = temperature sensitivity (width of Gaussian)
     temp_opt = 37.0
-    temp_resp = np.exp(-((temp - temp_opt) ** 2) / (2 * params[3] ** 2))
+    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * params[3] ** 2))
 
-    # pH response (Gaussian, optimal at 7)
-    # params[4] = pH sensitivity
+    # pH response (optimal ~7.0 for E. coli)
+    # params[4] = pH sensitivity (width of Gaussian)
     pH_opt = 7.0
-    pH_resp = np.exp(-((pH - pH_opt) ** 2) / (2 * params[4] ** 2))
+    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * params[4] ** 2))
 
-    # Combine all factors multiplicatively
-    growth_rate = logistic * monod * temp_resp * pH_resp
+    # Combined multiplicative model
+    growth_rate = logistic_term * substrate_term * temp_term * pH_term
 
     return growth_rate
 ```
 
-优化参数：`[0.3566516074581543, -5986.802105225296, 1.1342134195080062, 4.85179121934769, 0.8439369988251801, 1.0, 1.0, 1.0, 1.0, 1.0]`
+优化参数：`[0.39190152930027156, 40.70840007140759, 1.1580719133479105, 4.850713951788952, 0.841809388790907, 1.0, 1.0, 1.0, 1.0, 1.0]`
 
 论文非严格对照：Mixtral ID/OOD = 0.0026/0.0037；GPT-3.5 ID/OOD = 0.0214/0.0264。
 
@@ -182,45 +193,43 @@ def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.nda
     Return:
         A numpy array representing stress as the result of applying the mathematical function to the inputs.
     """
-    """Improved version of `equation_v1` with better temperature dependence and smooth transition."""
+    """Improved version of `equation_v2` with better physical modeling."""
 
-    # Temperature-dependent Young's modulus (linear decrease with temperature)
-    # E = E0 * (1 - alpha * (T - T_ref))
+    # Parameters:
+    # params[0]: Young's modulus at reference temperature (GPa)
+    # params[1]: Temperature coefficient for modulus (1/K)
+    # params[2]: Reference temperature (K)
+    # params[3]: Yield stress at reference temperature (MPa)
+    # params[4]: Temperature coefficient for yield stress (1/K)
+    # params[5]: Strain hardening exponent
+    # params[6]: Strength coefficient
+
+    # Temperature-dependent Young's modulus
     E = params[0] * (1 - params[1] * (temp - params[2]))
 
-    # Yield stress (also temperature dependent with similar form)
+    # Temperature-dependent yield stress
     yield_stress = params[3] * (1 - params[4] * (temp - params[2]))
 
-    # Elastic strain threshold (strain at yield point)
+    # Calculate yield strain
     yield_strain = yield_stress / E
 
-    # Plastic hardening parameters
-    n = params[5]  # strain hardening exponent
-    K = params[6]  # hardening coefficient
-
-    # Elastic region: linear stress-strain relationship
+    # Elastic stress (Hooke's law)
     elastic_stress = E * strain
 
-    # Plastic region: power-law hardening with offset
-    # Using the form: σ = σ_y + K(ε - ε_y)^n
-    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n
+    # Plastic stress using Ramberg-Osgood type relationship
+    # This provides a smooth transition between elastic and plastic regions
+    plastic_stress = yield_stress * (1 + params[6] * np.maximum(0, strain - yield_strain))**params[5]
 
-    # Smooth transition between elastic and plastic regions
-    # Use a smooth min function to avoid sharp discontinuity
-    stress = np.where(strain <= yield_strain,
-                     elastic_stress,
-                     plastic_stress)
+    # Combine using smooth approximation of minimum function
+    # Using the harmonic mean approach for smooth transition
+    stress = elastic_stress * plastic_stress / (elastic_stress + plastic_stress + 1e-10)
 
-    # Ensure no negative stress for positive strain
-    stress = np.maximum(0, stress)
-
-    # Handle temperature extremes to prevent division by zero or negative values
-    E = np.maximum(E, params[7])  # minimum modulus
-    yield_stress = np.maximum(yield_stress, params[8])  # minimum yield stress
+    # Ensure physical validity
+    stress = np.maximum(stress, 0)
 
     return stress
 ```
 
-优化参数：`[45.671487421018284, -0.19968404428525638, 1.3512696586656354, 0.002311045036855406, 331.1570912268023, 3.023798154916883, -0.204743607004471, 1.0, 1.0, 1.0]`
+优化参数：`[149.14535311922626, -0.6262291918837776, 1.2544921734883592, 0.0013114752671741939, 1225.7087190370387, -0.0823656066711557, 4439.867550872176, 1.0, 1.0, 1.0]`
 
 论文非严格对照：Mixtral ID/OOD = 0.0162/0.0946；GPT-3.5 ID/OOD = 0.021/0.0516。

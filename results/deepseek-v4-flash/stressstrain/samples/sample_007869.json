@@ -1,0 +1,22 @@
+{
+  "sample_order": 7869,
+  "round": 1968,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Ramberg-Osgood model with temperature-dependent properties\"\"\"\n    \n    # Extract parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1] # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_0 = params[3] # Yield stress at reference temperature (MPa)\n    alpha_s = params[4] # Temperature coefficient for yield stress (1/K)\n    n = params[5]       # Strain hardening exponent (typically 5-10 for aluminum)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_0 * (1 - alpha_s * (temp - T_ref))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.1)  # Minimum modulus\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum yield stress\n    \n    # Ramberg-Osgood model:\n    # ε = σ/E + α(σ/σ_y)^n\n    # where α is a material constant (0.002 for 0.2% offset yield)\n    alpha = 0.002  # Offset constant\n    \n    # For given strain, solve for stress using bisection or approximation\n    # Here we use an explicit inversion approximation\n    # σ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n    \n    # Handle strain sign for compression\n    strain_sign = np.sign(strain)\n    strain_abs = np.abs(strain)",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The Ramberg-Osgood model is a well-established constitutive model for this purpose.\n\nLet me analyze what's needed:\n1. **Elastic region**: Linear relationship (Hooke's law): σ = E·ε\n2. **Plastic region**: Nonlinear hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe Ramberg-Osgood model provides a smooth transition between elastic and plastic regions and is widely used for aluminum alloys.\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Ramberg-Osgood model with temperature-dependent properties\"\"\"\n    \n    # Extract parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1] # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_0 = params[3] # Yield stress at reference temperature (MPa)\n    alpha_s = params[4] # Temperature coefficient for yield stress (1/K)\n    n = params[5]       # Strain hardening exponent (typically 5-10 for aluminum)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_0 * (1 - alpha_s * (temp - T_ref))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.1)  # Minimum modulus\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum yield stress\n    \n    # Ramberg-Osgood model:\n    # ε = σ/E + α(σ/σ_y)^n\n    # where α is a material constant (0.002 for 0.2% offset yield)\n    alpha = 0.002  # Offset constant\n    \n    # For given strain, solve for stress using bisection or approximation\n    # Here we use an explicit inversion approximation\n    # σ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n    \n    # Handle strain sign for compression\n    strain_sign = np.sign(strain)\n    strain_abs = np.abs(strain)\n    \n    # Compute",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 7.0365676009096205,
+  "evaluate_time_seconds": 0.06874752044677734,
+  "usage": {
+    "prompt_tokens": 948,
+    "completion_tokens": 512,
+    "total_tokens": 1460,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 52
+  }
+}

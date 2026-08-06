@@ -1,0 +1,22 @@
+{
+  "sample_order": 8751,
+  "round": 2188,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` using Monod kinetics and Gaussian optima for temperature and pH.\"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max growth rate, params[1] = half-saturation constant)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Temperature effect (Gaussian with optimum at ~37°C, width controlled by params[2])\n    temp_term = np.exp(-((temp - 37.0) ** 2) / (2 * params[2] ** 2))\n    \n    # pH effect (Gaussian with optimum at ~7.0, width controlled by params[3])\n    ph_term = np.exp(-((pH - 7.0) ** 2) / (2 * params[3] ** 2))\n    \n    # Population density inhibition (logistic-like, params[4] controls carrying capacity effect)\n    density_term = 1.0 - b / params[4]\n    density_term = np.clip(density_term, 0, 1)  # Ensure non-negative\n    \n    # Combine all terms\n    return monod_term * temp_term * ph_term * density_term",
+  "raw_response": "Looking at bacterial growth models, the Monod equation is the standard kinetic model relating growth rate to substrate concentration. However, we also need to account for temperature and pH effects, which typically follow Gaussian-like optima curves. \n\nThe most physically meaningful approach would be:\n- **Substrate dependence**: Monod kinetics (s/(Ks + s))\n- **Temperature**: Gaussian optimum around ~37°C for E. coli\n- **pH**: Gaussian optimum around ~7.0 for E. coli\n- **Population density**: Usually has an inhibitory effect at high densities (logistic-like term)\n\nHere's my improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` using Monod kinetics and Gaussian optima for temperature and pH.\"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max growth rate, params[1] = half-saturation constant)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Temperature effect (Gaussian with optimum at ~37°C, width controlled by params[2])\n    temp_term = np.exp(-((temp - 37.0) ** 2) / (2 * params[2] ** 2))\n    \n    # pH effect (Gaussian with optimum at ~7.0, width controlled by params[3])\n    ph_term = np.exp(-((pH - 7.0) ** 2) / (2 * params[3] ** 2))\n    \n    # Population density inhibition (logistic-like, params[4] controls carrying capacity effect)\n    density_term = 1.0 - b / params[4]\n    density_term = np.clip(density_term, 0, 1)  # Ensure non-negative\n    \n    # Combine all terms\n    return monod_term * temp_term * ph_term * density_term\n```\n\nThe key improvements:\n1. **Monod kinetics** for substrate: captures the saturation effect where growth rate increases with substrate but plateaus\n2. **Gaussian optima** for temperature and pH: captures the fact that E. coli has optimal growth at ~37°C and pH ~7, with decreasing growth as conditions deviate\n3. **Density-dependent inhibition**: accounts for crowding effects at high population densities\n",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.133835327811539,
+  "evaluate_time_seconds": 0.07682919502258301,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 512,
+    "total_tokens": 924,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

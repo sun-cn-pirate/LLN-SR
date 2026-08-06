@@ -1,0 +1,22 @@
+{
+  "sample_order": 9784,
+  "round": 2446,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v2` with more realistic biological constraints.\"\"\"\n    \n    # Temperature response - asymmetric Gaussian (E. coli grows better above 37°C than below)\n    # params[0] = temperature sensitivity for below optimal\n    # params[1] = temperature sensitivity for above optimal\n    temp_opt = 37.0\n    temp_shift = temp - temp_opt\n    temp_resp = np.where(temp_shift < 0, \n                        np.exp(-(temp_shift**2) / (2 * params[0]**2)),\n                        np.exp(-(temp_shift**2) / (2 * params[1]**2)))\n    \n    # pH response - slightly asymmetric (E. coli prefers slightly alkaline)\n    # params[2] = pH sensitivity for below optimal\n    # params[3] = pH sensitivity for above optimal\n    pH_opt = 7.0\n    pH_shift = pH - pH_opt",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents E. coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nBased on the existing versions, they already capture the key biological relationships:\n1. **Logistic growth** - population density effects with carrying capacity\n2. **Monod kinetics** - substrate limitation\n3. **Temperature response** - Gaussian with optimum at ~37°C\n4. **pH response** - Gaussian with optimum at ~7\n\nThe v1 and v2 versions are quite similar. Let me improve upon them by considering:\n\n1. **Temperature should have asymmetric response** - E. coli grows better slightly above optimal than below (Arrhenius-type behavior)\n2. **pH should be slightly asymmetric** - E. coli tolerates alkaline better than acidic\n3. **Add interaction effects** - temperature and pH can interact\n4. **More realistic carrying capacity** - should depend on substrate\n\nHere's my improved version:\n\n```python\ndef equation_v3(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v2` with more realistic biological constraints.\"\"\"\n    \n    # Temperature response - asymmetric Gaussian (E. coli grows better above 37°C than below)\n    # params[0] = temperature sensitivity for below optimal\n    # params[1] = temperature sensitivity for above optimal\n    temp_opt = 37.0\n    temp_shift = temp - temp_opt\n    temp_resp = np.where(temp_shift < 0, \n                        np.exp(-(temp_shift**2) / (2 * params[0]**2)),\n                        np.exp(-(temp_shift**2) / (2 * params[1]**2)))\n    \n    # pH response - slightly asymmetric (E. coli prefers slightly alkaline)\n    # params[2] = pH sensitivity for below optimal\n    # params[3] = pH sensitivity for above optimal\n    pH_opt = 7.0\n    pH_shift = pH - pH_opt\n    pH_resp = np.where(pH_shift < 0, \n                      np.exp(-(pH_shift**2) / (2 * params[2]**2)),\n                      np.exp(-(pH_shift**2) /",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.569453441072255,
+  "evaluate_time_seconds": 0.07577228546142578,
+  "usage": {
+    "prompt_tokens": 976,
+    "completion_tokens": 512,
+    "total_tokens": 1488,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 80
+  }
+}

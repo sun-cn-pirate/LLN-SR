@@ -1,0 +1,22 @@
+{
+  "sample_order": 8351,
+  "round": 2088,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E_ref = params[0]  # Young's modulus at reference temperature\n    alpha_E = params[1]  # Temperature coefficient for modulus\n    T_ref = params[2]  # Reference temperature\n    \n    # Temperature-dependent yield stress\n    sigma_y_ref = params[3]  # Yield stress at reference temperature\n    alpha_y = params[4]  # Temperature coefficient for yield stress\n    \n    # Calculate temperature-dependent properties\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y_ref * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-10)\n    sigma_y = np.maximum(sigma_y, 1e-10)\n    \n    # Strain hardening parameters\n    n = params[5]  # Strain hardening exponent (typically 0.1-0.5 for aluminum)\n    K = params[6]  # Strain hardening coefficient\n    \n    # Calculate yield strain (varies with temperature)\n    yield_strain = sigma_y / E\n    \n    # Elastic region: linear relationship\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that exhibits both elastic and plastic behavior, with temperature dependence.\n\nKey physical considerations:\n1. **Elastic region**: Linear relationship (Hooke's Law) where stress = E × strain\n2. **Plastic region**: Nonlinear relationship with strain hardening\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me improve the equation by:\n- Using more physically accurate temperature relationships\n- Better handling of the transition zone\n- More robust parameterization\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E_ref = params[0]  # Young's modulus at reference temperature\n    alpha_E = params[1]  # Temperature coefficient for modulus\n    T_ref = params[2]  # Reference temperature\n    \n    # Temperature-dependent yield stress\n    sigma_y_ref = params[3]  # Yield stress at reference temperature\n    alpha_y = params[4]  # Temperature coefficient for yield stress\n    \n    # Calculate temperature-dependent properties\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y_ref * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-10)\n    sigma_y = np.maximum(sigma_y, 1e-10)\n    \n    # Strain hardening parameters\n    n = params[5]  # Strain hardening exponent (typically 0.1-0.5 for aluminum)\n    K = params[6]  # Strain hardening coefficient\n    \n    # Calculate yield strain (varies with temperature)\n    yield_strain = sigma_y / E\n    \n    # Elastic region: linear relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening (Ramberg-Osgood type)\n    # σ = σ_y * (1 + K * (ε - ε_y)/ε_y)^n\n    plastic_stress = sigma_y * (1 + K * np.maximum",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.47517078416422,
+  "evaluate_time_seconds": 0.0682535171508789,
+  "usage": {
+    "prompt_tokens": 975,
+    "completion_tokens": 512,
+    "total_tokens": 1487,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 79
+  }
+}

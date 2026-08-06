@@ -1,0 +1,22 @@
+{
+  "sample_order": 8930,
+  "round": 2233,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress (also decreases with temperature)\n    # σ_y(T) = σ_y0 * (1 - alpha_y * (T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure positive values for physical constraints\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point (temperature-dependent)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-0.3 for aluminum)\n    K = params[6]  # hardening modulus/coefficient\n    \n    # Elastic region: σ = E * ε\n    elastic_stress = E * strain\n    \n    # Plastic region: Use Ramberg-Osgood type model\n    # σ = σ_y * (ε/ε_y)^n in the plastic region\n    # Or equivalently: σ = σ_y + K * (ε - ε_y)^n\n    \n    # Modified plastic stress with power law\n    plastic_stress = yield_stress * np.power(strain / yield_strain, n)\n    \n    # Smooth transition using a sigmoid function\n    # This creates a smooth elastic-plastic transition\n    smoothness = params[7]  # transition sharpness (large for sharp transition",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship in an aluminum rod considering both elastic and plastic regions, with temperature dependence.\n\nThe key physical relationships are:\n1. **Elastic region**: Linear relationship (Hooke's law) with temperature-dependent Young's modulus\n2. **Plastic region**: Nonlinear hardening behavior with temperature-dependent yield stress\n3. **Temperature effects**: Both Young's modulus and yield stress generally decrease with temperature\n\nLet me design a comprehensive solution:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - alpha_E * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress (also decreases with temperature)\n    # σ_y(T) = σ_y0 * (1 - alpha_y * (T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure positive values for physical constraints\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point (temperature-dependent)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-0.3 for aluminum)\n    K = params[6]  # hardening modulus/coefficient\n    \n    # Elastic region: σ = E * ε\n    elastic_stress = E * strain\n    \n    # Plastic region: Use Ramberg-Osgood type model\n    # σ = σ_y * (ε/ε_y)^n in the plastic region\n    # Or equivalently: σ = σ_y + K * (ε - ε_y)^n\n    \n    # Modified plastic stress with power law\n    plastic_stress = yield_stress * np.power(strain / yield_strain, n)\n    \n    # Smooth transition using a sigmoid function\n    # This creates a smooth elastic-plastic transition\n    smoothness = params[7]  # transition sharpness (large for sharp transition",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.685002502053976,
+  "evaluate_time_seconds": 0.06789326667785645,
+  "usage": {
+    "prompt_tokens": 1010,
+    "completion_tokens": 512,
+    "total_tokens": 1522,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 498
+  }
+}

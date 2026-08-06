@@ -1,0 +1,22 @@
+{
+  "sample_order": 8711,
+  "round": 2178,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀sin(ωt)\n    \n    Where:\n    - params[0] = ω₀² (square of natural frequency)\n    - params[1] = β (nonlinear stiffness coefficient)\n    - params[2] = γ (damping coefficient)\n    - params[3] = F₀ (driving force amplitude)\n    - params[4] = ω (driving frequency)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [ω₀², β, γ, F₀, ω]\n    \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force: -ω₀²·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring force**: Linear (Hooke's law) and possibly nonlinear (Duffing term)\n2. **Damping**: Linear (viscous) and possibly nonlinear\n3. **Driving force**: Periodic forcing function\n\nLet me analyze the existing versions and improve upon them:\n\n**Issues with current versions:**\n- `equation_v0` uses `cos(params[4]*x)` and `sin(params[6]*v)` which mixes spatial and temporal variables in the forcing term incorrectly\n- `equation_v1` has too many parameters (10) and the coupling term `x*v` may not be physically meaningful\n- Both versions use `params` as a fixed array of 10, but we should use only what's needed\n\n**Physical model for damped nonlinear oscillator:**\nThe standard form is:\na = -ω₀²x - βx³ - γv + F₀cos(ωt)\n\nFor discrete observations, we can approximate the temporal forcing using state variables, but we need to be more careful about the physical interpretation.\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀sin(ωt)\n    \n    Where:\n    - params[0] = ω₀² (square of natural frequency)\n    - params[1] = β (nonlinear stiffness coefficient)\n    - params[2] = γ (damping coefficient)\n    - params[3] = F₀ (driving force amplitude)\n    - params[4] = ω (driving frequency)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [ω₀², β, γ, F₀, ω]\n    \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force: -ω₀²·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 7.903412972111255,
+  "evaluate_time_seconds": 0.07042765617370605,
+  "usage": {
+    "prompt_tokens": 802,
+    "completion_tokens": 512,
+    "total_tokens": 1314,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 802
+  }
+}

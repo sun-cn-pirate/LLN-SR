@@ -1,0 +1,22 @@
+{
+  "sample_order": 7863,
+  "round": 1966,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better parameterization.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity for population density\n    T_opt = params[3]       # Optimal temperature (°C)\n    T_width = params[4]     # Temperature tolerance (width of Gaussian)\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH tolerance (width of Gaussian)\n    n = params[7]           # Hill coefficient for sharper transitions\n    \n    # Ensure positive values for physical constraints\n    K_s = np.abs(K_s) + 1e-6\n    K_b = np.abs(K_b) + 1e-6\n    T_width = np.abs(T_width) + 1e-6\n    pH_width = np.abs(pH_width) + 1e-6\n    \n    # Substrate limitation (Monod kinetics with Hill coefficient)\n    substrate_term",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Substrate limitation**: Monod kinetics (substrate concentration limits growth)\n2. **Population density**: Logistic growth inhibition (crowding limits growth)\n3. **Temperature**: Optimal temperature with decline on both sides\n4. **pH**: Optimal pH with decline on both sides\n\nThe most physically meaningful approach combines these multiplicatively since they represent independent biological constraints. Let me analyze the versions:\n\n**equation_v0** has a reasonable structure but the density term `1 - b/(b+K_b)` is unusual - it approaches 0 as b→∞ but doesn't properly model logistic growth.\n\n**equation_v1** uses `1/(1 + b/K_b)` for density which better represents logistic inhibition.\n\n**equation_v2** doesn't exist yet, so I'll create an improved version that:\n- Uses proper Monod kinetics for substrate\n- Applies temperature and pH as multiplicative Gaussian factors\n- Models density with a logistic term\n- Ensures parameters are physically interpretable\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better parameterization.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity for population density\n    T_opt = params[3]       # Optimal temperature (°C)\n    T_width = params[4]     # Temperature tolerance (width of Gaussian)\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH tolerance (width of Gaussian)\n    n = params[7]           # Hill coefficient for sharper transitions\n    \n    # Ensure positive values for physical constraints\n    K_s = np.abs(K_s) + 1e-6\n    K_b = np.abs(K_b) + 1e-6\n    T_width = np.abs(T_width) + 1e-6\n    pH_width = np.abs(pH_width) + 1e-6\n    \n    # Substrate limitation (Monod kinetics with Hill coefficient)\n    substrate_term",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'substrate_term' is not defined",
+  "sample_time_seconds": 5.96034946385771,
+  "evaluate_time_seconds": 0.13298344612121582,
+  "usage": {
+    "prompt_tokens": 1092,
+    "completion_tokens": 512,
+    "total_tokens": 1604,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 580
+  }
+}

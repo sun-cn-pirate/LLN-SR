@@ -1,0 +1,22 @@
+{
+  "sample_order": 5167,
+  "round": 1292,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Physics model: \n    a = -k·x - k₃·x³ - c·v - δ·v³ + F₀·sin(ω·t) + F_const\n    \n    Since we don't have time directly, we'll use position-dependent driving\n    and include both linear and nonlinear terms.\n    \n    Key improvements:\n    1. Better parameter initialization (physical ranges)\n    2. Include nonlinear damping term\n    3. More flexible driving force model\n    4. Handle edge cases\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k, k₃, c, δ, F₀, ω, F_const]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Ensure parameters are finite and reasonable\n    params = np.nan_to_num(params, nan=1.0, posinf=1.0, neginf=1.0)\n    \n    # Linear spring term: -k·x (Hooke's law)\n    spring_linear = -params[0] * x\n    \n    # Cubic spring term: -k₃·x³ (Duffing nonlinearity)\n    spring_cubic = -params[1] * np.sign(x) * np.abs(x)**3\n    \n    # Linear damping: -c·v (viscous damping)\n    damping_linear = -params[2] * v\n    \n    # Cubic damping: -δ·v³ (high-velocity air resistance)\n    damping_cubic = -params[3] * v**3",
+  "raw_response": "Looking at this problem, I need to model acceleration in a damped nonlinear oscillator with driving force. The key physics principles are:\n\n1. **Restoring force**: Linear (-kx) and nonlinear (-αx³ for Duffing oscillator)\n2. **Damping**: Linear viscous (-bv) and potentially nonlinear damping\n3. **Driving force**: Could be constant, periodic (sinusoidal), or both\n\nThe current versions have some issues:\n- Using position as a proxy for time in the periodic drive is physically questionable\n- Missing the nonlinear damping term in the original\n- The periodic drive should use actual time, but we don't have time as an input\n\nLet me create a more physically meaningful version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Physics model: \n    a = -k·x - k₃·x³ - c·v - δ·v³ + F₀·sin(ω·t) + F_const\n    \n    Since we don't have time directly, we'll use position-dependent driving\n    and include both linear and nonlinear terms.\n    \n    Key improvements:\n    1. Better parameter initialization (physical ranges)\n    2. Include nonlinear damping term\n    3. More flexible driving force model\n    4. Handle edge cases\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k, k₃, c, δ, F₀, ω, F_const]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Ensure parameters are finite and reasonable\n    params = np.nan_to_num(params, nan=1.0, posinf=1.0, neginf=1.0)\n    \n    # Linear spring term: -k·x (Hooke's law)\n    spring_linear = -params[0] * x\n    \n    # Cubic spring term: -k₃·x³ (Duffing nonlinearity)\n    spring_cubic = -params[1] * np.sign(x) * np.abs(x)**3\n    \n    # Linear damping: -c·v (viscous damping)\n    damping_linear = -params[2] * v\n    \n    # Cubic damping: -δ·v³ (high-velocity air resistance)\n    damping_cubic = -params[3] * v**3",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.686879707034677,
+  "evaluate_time_seconds": 0.07112479209899902,
+  "usage": {
+    "prompt_tokens": 862,
+    "completion_tokens": 512,
+    "total_tokens": 1374,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 862
+  }
+}

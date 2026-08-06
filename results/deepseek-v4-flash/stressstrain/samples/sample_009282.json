@@ -1,0 +1,22 @@
+{
+  "sample_order": 9282,
+  "round": 2321,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with exponential temperature dependence and better transition.\"\"\"\n    \n    # Unpack parameters\n    E_ref = params[0]           # Young's modulus at reference temperature\n    alpha_E = params[1]         # Temperature coefficient for modulus (exponential)\n    T_ref = params[2]           # Reference temperature\n    sigma_y_ref = params[3]     # Yield stress at reference temperature\n    alpha_sy = params[4]        # Temperature coefficient for yield stress (exponential)\n    K = params[5]               # Hardening coefficient\n    n = params[6]               # Hardening exponent\n    transition_width = params[7] # Width of transition zone\n    \n    # Temperature-dependent properties with exponential decay\n    # This better captures the non-linear temperature dependence observed in metals\n    temp_diff = temp - T_ref\n    E = E_ref * np.exp(-alpha_E * temp_diff)\n    sigma_y = sigma_y_ref * np.exp(-alpha_sy * temp_diff)\n    \n    # Ensure physical validity\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to understand the physical behavior of stress in an aluminum rod under varying strain and temperature conditions.\n\nThe stress-strain relationship for aluminum shows:\n1. **Elastic region**: Linear relationship (Hooke's law): σ = E·ε\n2. **Plastic region**: Non-linear with work hardening: σ = σ_y + K·(ε - ε_y)^n\n3. **Temperature effects**: Both Young's modulus (E) and yield stress (σ_y) decrease with increasing temperature\n\nThe current implementation in `equation_v0` and `equation_v1` uses a sigmoid function for transition, which is physically reasonable. However, I can improve it by:\n\n1. **Better temperature dependence**: Using a more realistic exponential decay model\n2. **Improved transition**: Using a smoother blend that better captures the continuous nature of the elastic-plastic transition\n3. **Physical constraints**: Ensuring the model behaves well at extreme values\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with exponential temperature dependence and better transition.\"\"\"\n    \n    # Unpack parameters\n    E_ref = params[0]           # Young's modulus at reference temperature\n    alpha_E = params[1]         # Temperature coefficient for modulus (exponential)\n    T_ref = params[2]           # Reference temperature\n    sigma_y_ref = params[3]     # Yield stress at reference temperature\n    alpha_sy = params[4]        # Temperature coefficient for yield stress (exponential)\n    K = params[5]               # Hardening coefficient\n    n = params[6]               # Hardening exponent\n    transition_width = params[7] # Width of transition zone\n    \n    # Temperature-dependent properties with exponential decay\n    # This better captures the non-linear temperature dependence observed in metals\n    temp_diff = temp - T_ref\n    E = E_ref * np.exp(-alpha_E * temp_diff)\n    sigma_y = sigma_y_ref * np.exp(-alpha_sy * temp_diff)\n    \n    # Ensure physical validity\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress\n    elastic_stress = E * strain",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 8.66080027865246,
+  "evaluate_time_seconds": 0.07389307022094727,
+  "usage": {
+    "prompt_tokens": 999,
+    "completion_tokens": 512,
+    "total_tokens": 1511,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 103
+  }
+}

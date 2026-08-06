@@ -1,0 +1,22 @@
+{
+  "sample_order": 9734,
+  "round": 2434,
+  "island_id": 6,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Damped nonlinear oscillator with driving force - physically accurate version\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - δx²v + F₀cos(ω·t) + F₁·v²\n    \n    Key improvements:\n    - Uses more physically realistic nonlinear terms\n    - Includes both cubic nonlinearity and velocity-dependent damping\n    - Driving force is modeled as a function of the combined state\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    spring_force = -params[0] * x\n    \n    # Linear viscous damping\n    damping_force = -params[1] * v\n    \n    # Duffing nonlinearity (cubic restoration)\n    nonlinear_spring = -params[2] * np.power(x, 3)\n    \n    # Position-dependent damping (Rayleigh damping model)\n    rayleigh_damping = -params[3] * np.power(x, 2) * v\n    \n    # Velocity-dependent driving force (models energy input)\n    velocity_driving = params[4] * np.power(v, 2)",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. **Linear spring force**: proportional to position (Hooke's law)\n2. **Linear damping**: proportional to velocity\n3. **Nonlinear spring effects**: typically cubic in position (Duffing oscillator)\n4. **Nonlinear damping**: could involve higher powers of velocity or coupling with position\n5. **Driving force**: periodic external force\n\nLet me analyze the existing versions and improve upon them:\n\n**Issues with current versions:**\n- `equation_v0`: Uses `np.zeros_like(x)` for time, which loses the driving force dynamics\n- `equation_v1`: Uses position as a proxy for time in the driving force, which is physically incorrect\n\n**Key insight**: The driving force should depend on time, not position. Since we don't have time as an explicit input, I need to think about what information is available. However, looking at the problem statement, it says we have \"data on position, and velocity\" - so we must work with these.\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Damped nonlinear oscillator with driving force - physically accurate version\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - δx²v + F₀cos(ω·t) + F₁·v²\n    \n    Key improvements:\n    - Uses more physically realistic nonlinear terms\n    - Includes both cubic nonlinearity and velocity-dependent damping\n    - Driving force is modeled as a function of the combined state\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    spring_force = -params[0] * x\n    \n    # Linear viscous damping\n    damping_force = -params[1] * v\n    \n    # Duffing nonlinearity (cubic restoration)\n    nonlinear_spring = -params[2] * np.power(x, 3)\n    \n    # Position-dependent damping (Rayleigh damping model)\n    rayleigh_damping = -params[3] * np.power(x, 2) * v\n    \n    # Velocity-dependent driving force (models energy input)\n    velocity_driving = params[4] * np.power(v, 2)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.873594097793102,
+  "evaluate_time_seconds": 0.07369089126586914,
+  "usage": {
+    "prompt_tokens": 850,
+    "completion_tokens": 512,
+    "total_tokens": 1362,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 850
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6050,
+  "round": 1513,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate limitation\n    - Temperature optimum (Gaussian response)\n    - pH optimum (Gaussian response)\n    \n    Structure:\n    growth = mu_max * [s/(Ks + s)] * [1 - b/K] * exp(-(temp-T_opt)^2/(2*sigma_T^2)) * exp(-(pH-pH_opt)^2/(2*sigma_pH^2))\n    \"\"\"\n    \n    # Ensure non-negative inputs to avoid mathematical errors\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Monod kinetics for substrate: mu_max * s / (Ks + s)\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: half-saturation constant (Ks)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth term: (1 - b/K) where K is carrying capacity\n    # params[2]: carrying capacity (K)\n    logistic_term = np.maximum(1 - b / params[2], 0)  # Ensure non-negative\n    \n    # Temperature response (E. coli optimal ~37°C)\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (sigma_T)\n    temp_response = np.exp(-((temp - params[3]) ** 2) / (2 * params[4] ** 2))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple factors:\n\n1. **Population density (b)** - Growth typically follows logistic dynamics with carrying capacity\n2. **Substrate concentration (s)** - Monod kinetics describe substrate-limited growth\n3. **Temperature (temp)** - Bacteria have optimal temperature ranges\n4. **pH** - Bacteria have optimal pH ranges\n\nThe most biologically realistic model would combine these factors multiplicatively, as each represents a limiting factor. Let me create an improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate limitation\n    - Temperature optimum (Gaussian response)\n    - pH optimum (Gaussian response)\n    \n    Structure:\n    growth = mu_max * [s/(Ks + s)] * [1 - b/K] * exp(-(temp-T_opt)^2/(2*sigma_T^2)) * exp(-(pH-pH_opt)^2/(2*sigma_pH^2))\n    \"\"\"\n    \n    # Ensure non-negative inputs to avoid mathematical errors\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Monod kinetics for substrate: mu_max * s / (Ks + s)\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: half-saturation constant (Ks)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth term: (1 - b/K) where K is carrying capacity\n    # params[2]: carrying capacity (K)\n    logistic_term = np.maximum(1 - b / params[2], 0)  # Ensure non-negative\n    \n    # Temperature response (E. coli optimal ~37°C)\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (sigma_T)\n    temp_response = np.exp(-((temp - params[3]) ** 2) / (2 * params[4] ** 2))\n    \n    # pH response (E. coli optimal ~7.0)\n    # params[5]: optimal pH (pH_opt)\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.640746952034533,
+  "evaluate_time_seconds": 0.0677039623260498,
+  "usage": {
+    "prompt_tokens": 973,
+    "completion_tokens": 512,
+    "total_tokens": 1485,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 461
+  }
+}

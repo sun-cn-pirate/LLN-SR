@@ -1,0 +1,22 @@
+{
+  "sample_order": 6159,
+  "round": 1540,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth model with improved biological realism\"\"\"\n    \n    # Unpack parameters (adding more for flexibility)\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C)\n    T_width = params[3]     # Temperature tolerance width\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH tolerance width\n    K_b = params[6]         # Half-saturation for density inhibition\n    n = params[7]           # Hill coefficient for density effect\n    \n    # Ensure inputs are non-negative (physical constraints)\n    s = np.maximum(s, 1e-10)\n    b = np.maximum(b, 1e-10)\n    \n    # 1. Substrate limitation - Monod kinetics\n    substrate_term = s / (K_s + s)\n    \n    # 2. Temperature effect - use a more flexible asymmetric function\n    # Sharp decrease below T_opt, more gradual above (typical for bacteria)\n    temp_ratio = (temp - T_opt) / T_width\n    temp_term = np.exp(-temp_ratio**2 / 2)\n    # Add asymmetric correction\n    temp_term *= (1 + np.tanh(-0.1 * temp_ratio))\n    \n    # 3. pH effect - Gaussian with slight skew\n    pH_ratio",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on four key factors: population density, substrate concentration, temperature, and pH. \n\nThe physical relationships I need to capture are:\n\n1. **Substrate**: Monod kinetics (Michaelis-Menten type) - growth increases with substrate but saturates\n2. **Temperature**: Optimal growth at ~37°C for E. coli, with decrease at both extremes (Gaussian-like)\n3. **pH**: Optimal around 7.0, with decrease at extreme pH values (Gaussian-like)\n4. **Population density**: Logistic inhibition - growth decreases as population approaches carrying capacity\n\nI'll enhance the equation to be more physically realistic:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth model with improved biological realism\"\"\"\n    \n    # Unpack parameters (adding more for flexibility)\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (°C)\n    T_width = params[3]     # Temperature tolerance width\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH tolerance width\n    K_b = params[6]         # Half-saturation for density inhibition\n    n = params[7]           # Hill coefficient for density effect\n    \n    # Ensure inputs are non-negative (physical constraints)\n    s = np.maximum(s, 1e-10)\n    b = np.maximum(b, 1e-10)\n    \n    # 1. Substrate limitation - Monod kinetics\n    substrate_term = s / (K_s + s)\n    \n    # 2. Temperature effect - use a more flexible asymmetric function\n    # Sharp decrease below T_opt, more gradual above (typical for bacteria)\n    temp_ratio = (temp - T_opt) / T_width\n    temp_term = np.exp(-temp_ratio**2 / 2)\n    # Add asymmetric correction\n    temp_term *= (1 + np.tanh(-0.1 * temp_ratio))\n    \n    # 3. pH effect - Gaussian with slight skew\n    pH_ratio",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'pH_ratio' is not defined",
+  "sample_time_seconds": 5.772747965995222,
+  "evaluate_time_seconds": 0.07012438774108887,
+  "usage": {
+    "prompt_tokens": 890,
+    "completion_tokens": 512,
+    "total_tokens": 1402,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 378
+  }
+}

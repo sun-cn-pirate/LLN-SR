@@ -1,0 +1,22 @@
+{
+  "sample_order": 7396,
+  "round": 1849,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀·cos(ωt)\n    \n    The driving force is modeled by reconstructing the phase from position and velocity\n    using the harmonic oscillator relationship: phase ≈ atan2(v/ω₀, x)\n    \"\"\"\n    \n    # Linear restoring force: -ω₀²x (Hooke's law)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to find the most appropriate mathematical structure. The equation should capture:\n\n1. **Linear restoring force** (Hooke's law): -k·x\n2. **Nonlinear restoring force** (Duffing term): -β·x³\n3. **Linear damping**: -γ·v\n4. **Driving force**: F₀·sin(ωt) or similar periodic forcing\n\nThe key insight is that we don't have direct time information, only position and velocity. However, for a harmonic oscillator, the phase can be reconstructed from x and v.\n\nLooking at the candidate equations:\n\n- **equation_v0** is quite complex with multiple nonlinear terms and spatial/velocity-dependent driving forces, but may be over-parameterized\n- **equation_v1** has a clever approach using arctan2 to reconstruct phase, but includes an unnecessary cubic damping term\n- **equation_v2** should be a refined version\n\nThe most physically meaningful and parsimonious form for a damped Duffing oscillator with driving force would be:\n\n\\[ a = -k_1 x - k_2 x^3 - c v + F_0 \\cos(\\omega t) \\]\n\nSince we don't have time, we can approximate the driving term using the phase reconstruction from equation_v1. However, we should use a simpler phase reconstruction: for a harmonic oscillator with frequency ω₀, the phase is approximately ω₀t = atan2(v/(ω₀x), 1) when v/(ω₀x) is small.\n\nHere's my refined version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀·cos(ωt)\n    \n    The driving force is modeled by reconstructing the phase from position and velocity\n    using the harmonic oscillator relationship: phase ≈ atan2(v/ω₀, x)\n    \"\"\"\n    \n    # Linear restoring force: -ω₀²x (Hooke's law)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'nonlinear' is not defined",
+  "sample_time_seconds": 9.51901792595163,
+  "evaluate_time_seconds": 0.07014179229736328,
+  "usage": {
+    "prompt_tokens": 940,
+    "completion_tokens": 512,
+    "total_tokens": 1452,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 940
+  }
+}

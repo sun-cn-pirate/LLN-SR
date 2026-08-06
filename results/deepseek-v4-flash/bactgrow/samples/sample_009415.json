@@ -1,0 +1,22 @@
+{
+  "sample_order": 9415,
+  "round": 2354,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum specific growth rate\n    Ks = params[1]               # Half-saturation constant for substrate\n    Kb = params[2]               # Density inhibition constant\n    T_opt = params[3]            # Optimal temperature (°C)\n    T_width = params[4]          # Temperature tolerance width\n    pH_opt = params[5]           # Optimal pH\n    pH_width = params[6]         # pH tolerance width\n    \n    # Monod term for substrate limitation\n    eps = 1e-10\n    monod_term = s / (Ks + s + eps)\n    \n    # Temperature effect - Gaussian curve\n    temp_term = np.exp(-0.5 * ((temp - T_opt) / T_width) ** 2)\n    \n    # pH effect - Gaussian curve\n    pH_term = np.exp(-0.5 * ((pH - pH_opt) / pH_width) ** 2)\n    \n    # Density-dependent inhibition (logistic type)\n    density_term = 1.0 / (1.0 + Kb * b)\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * monod_term * temp_term * pH_term * density_term\n    \n    # Ensure non-negative growth (biological constraint)\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for E. Coli bacterial growth rate based on the physical relationships between the inputs.\n\nKey biological considerations:\n1. **Population density (b)**: Growth typically follows logistic growth with density-dependent inhibition\n2. **Substrate concentration (s)**: Follows Monod kinetics (Michaelis-Menten type)\n3. **Temperature (temp)**: Has an optimal temperature with decline on both sides\n4. **pH level**: Also has an optimal pH with decline on both sides\n\nThe most physically meaningful structure combines these multiplicatively since they represent independent constraints:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum specific growth rate\n    Ks = params[1]               # Half-saturation constant for substrate\n    Kb = params[2]               # Density inhibition constant\n    T_opt = params[3]            # Optimal temperature (°C)\n    T_width = params[4]          # Temperature tolerance width\n    pH_opt = params[5]           # Optimal pH\n    pH_width = params[6]         # pH tolerance width\n    \n    # Monod term for substrate limitation\n    eps = 1e-10\n    monod_term = s / (Ks + s + eps)\n    \n    # Temperature effect - Gaussian curve\n    temp_term = np.exp(-0.5 * ((temp - T_opt) / T_width) ** 2)\n    \n    # pH effect - Gaussian curve\n    pH_term = np.exp(-0.5 * ((pH - pH_opt) / pH_width) ** 2)\n    \n    # Density-dependent inhibition (logistic type)\n    density_term = 1.0 / (1.0 + Kb * b)\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * monod_term * temp_term * pH_term * density_term\n    \n    # Ensure non-negative growth (biological constraint)\n    return np.maximum(growth_rate, 0)\n```",
+  "score": -0.020908432794668738,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 7.221087628044188,
+  "evaluate_time_seconds": 0.09837079048156738,
+  "usage": {
+    "prompt_tokens": 745,
+    "completion_tokens": 473,
+    "total_tokens": 1218,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 105
+  }
+}

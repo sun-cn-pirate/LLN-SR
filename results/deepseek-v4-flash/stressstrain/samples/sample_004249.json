@@ -1,0 +1,22 @@
+{
+  "sample_order": 4249,
+  "round": 1063,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's Law with temperature-dependent modulus)\n    - Plastic region: σ = σ_y(T) + K·(ε - ε_y(T))^n (power-law hardening)\n    \n    Temperature dependencies:\n    - E(T) = E₀·(1 - α·(T - T_ref))\n    - σ_y(T) = σ_y0·(1 - β·(T - T_ref))\n    \"\"\"\n    \n    # Extract parameters\n    E0 = params[0]      # Young's modulus at T_ref (GPa)\n    alpha = params[1]   # Temperature coefficient for E (1/°C)\n    T_ref = params[2]   # Reference temperature (°C)\n    sigma_y0 = params[3] # Yield stress at T_ref (MPa)\n    beta = params[4]    # Temperature coefficient for yield stress (1/°C)\n    K = params[5]       # Strength coefficient for plastic region\n    n = params[6]       # Strain hardening exponent\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Prevent negative modulus\n    \n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))",
+  "raw_response": "Looking at this problem, I need to understand the physical relationships:\n\n1. **Stress-strain relationship in metals**: \n   - Elastic region: Linear relationship (Hooke's Law): σ = E·ε\n   - Plastic region: Non-linear, typically power-law hardening: σ = σ_yield + K·(ε - ε_plastic)^n\n\n2. **Temperature effects**:\n   - Young's modulus decreases with temperature\n   - Yield strength decreases with temperature\n   - The material becomes softer at higher temperatures\n\n3. **Key parameters needed**:\n   - E₀: Young's modulus at reference temperature\n   - Temperature coefficient for modulus degradation\n   - Yield stress/strain\n   - Strain hardening coefficient and exponent\n   - Temperature sensitivity of yield\n\nLet me consider a more physically accurate model:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physical model:\n    - Elastic region: σ = E(T)·ε (Hooke's Law with temperature-dependent modulus)\n    - Plastic region: σ = σ_y(T) + K·(ε - ε_y(T))^n (power-law hardening)\n    \n    Temperature dependencies:\n    - E(T) = E₀·(1 - α·(T - T_ref))\n    - σ_y(T) = σ_y0·(1 - β·(T - T_ref))\n    \"\"\"\n    \n    # Extract parameters\n    E0 = params[0]      # Young's modulus at T_ref (GPa)\n    alpha = params[1]   # Temperature coefficient for E (1/°C)\n    T_ref = params[2]   # Reference temperature (°C)\n    sigma_y0 = params[3] # Yield stress at T_ref (MPa)\n    beta = params[4]    # Temperature coefficient for yield stress (1/°C)\n    K = params[5]       # Strength coefficient for plastic region\n    n = params[6]       # Strain hardening exponent\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Prevent negative modulus\n    \n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y,",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.859475359786302,
+  "evaluate_time_seconds": 0.06795501708984375,
+  "usage": {
+    "prompt_tokens": 616,
+    "completion_tokens": 512,
+    "total_tokens": 1128,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 104
+  }
+}

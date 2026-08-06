@@ -1,0 +1,22 @@
+{
+  "sample_order": 7158,
+  "round": 1790,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate considering:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with optimal temperature\n    - Optimal pH model with symmetric decrease at extremes\n    - Logistic growth limitation at high population density\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max growth rate, params[1] = half-saturation constant)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect - cardinal temperature model (params[2] = optimal temp, params[3] = temp sensitivity)\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-params[3] * temp_diff**2)\n    \n    # pH effect - optimal pH model (params[4] = optimal pH, params[5] = pH sensitivity)\n    pH_diff = pH - params[4]\n    pH_term = np.exp(-params[5] * pH_diff**2)\n    \n    # Logistic growth limitation at high population density (params[6] = carrying capacity)\n    logistic_term = 1 - b / params[6]\n    \n    # Base growth rate (params[0] is maximum specific growth rate)\n    growth_rate = params[0] * monod_term * temp_term * pH_term * logistic_term\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate, which typically follows Monod kinetics for substrate limitation and has optimal temperature and pH ranges. Let me think through the physical relationships:\n\n1. **Population density (b)**: Growth rate typically increases with population density but can also show logistic growth limitations\n2. **Substrate concentration (s)**: Follows Monod kinetics - hyperbolic relationship\n3. **Temperature (temp)**: Has an optimal temperature with growth decreasing at both low and high temperatures (cardinal temperature model)\n4. **pH**: Also has an optimal pH with decreased growth at extremes\n\nHere's my improved version:\n\n```python\nimport numpy as np\n\n#Initialize parameters\nMAX_NPARAMS = 10\nPRAMS_INIT = [1.0]*MAX_NPARAMS\n\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate considering:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with optimal temperature\n    - Optimal pH model with symmetric decrease at extremes\n    - Logistic growth limitation at high population density\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = max growth rate, params[1] = half-saturation constant)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect - cardinal temperature model (params[2] = optimal temp, params[3] = temp sensitivity)\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-params[3] * temp_diff**2)\n    \n    # pH effect - optimal pH model (params[4] = optimal pH, params[5] = pH sensitivity)\n    pH_diff = pH - params[4]\n    pH_term = np.exp(-params[5] * pH_diff**2)\n    \n    # Logistic growth limitation at high population density (params[6] = carrying capacity)\n    logistic_term = 1 - b / params[6]\n    \n    # Base growth rate (params[0] is maximum specific growth rate)\n    growth_rate = params[0] * monod_term * temp_term * pH_term * logistic_term\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.596057504881173,
+  "evaluate_time_seconds": 0.07833695411682129,
+  "usage": {
+    "prompt_tokens": 412,
+    "completion_tokens": 496,
+    "total_tokens": 908,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 28
+  }
+}

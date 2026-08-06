@@ -1,0 +1,22 @@
+{
+  "sample_order": 4116,
+  "round": 1029,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining Monod kinetics, logistic growth limitation,\n    and temperature/pH optimality constraints.\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [mu_max, K_s, K_b, T_min, T_opt, T_max, pH_min, pH_opt, pH_max]\n    \n    Returns:\n        growth rate array\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    K_b = params[2]\n    \n    # Temperature function (cardinal temperature model)\n    T_min, T_opt, T_max = params[3], params[4], params[5]",
+  "raw_response": "We need to find a mathematical function that models bacterial growth rate based on population density, substrate concentration, temperature, and pH. \n\nFor bacterial growth, a classic model is the Monod equation, which relates growth rate to substrate concentration:\nμ = μ_max * (S / (K_s + S))\n\nHowever, we also need to account for:\n1. **Population density** – often growth slows at high density (logistic growth)\n2. **Temperature** – typically has an optimal range (Arrhenius-type or cardinal temperature model)\n3. **pH** – also has an optimal range (cardinal pH model)\n\nA common combined model could be:\n\ngrowth_rate = μ_max * (S/(K_s + S)) * (1 - b/K_b) * f(temp) * g(pH)\n\nWhere:\n- μ_max is the maximum growth rate\n- K_s is the half-saturation constant for substrate\n- K_b is the carrying capacity for population density\n- f(temp) and g(pH) are bell-shaped functions with optima\n\nLet me construct a more realistic equation:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining Monod kinetics, logistic growth limitation,\n    and temperature/pH optimality constraints.\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [mu_max, K_s, K_b, T_min, T_opt, T_max, pH_min, pH_opt, pH_max]\n    \n    Returns:\n        growth rate array\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    K_b = params[2]\n    \n    # Temperature function (cardinal temperature model)\n    T_min, T_opt, T_max = params[3], params[4], params[5]\n    temp_factor = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp))),\n        0.0\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.846144097857177,
+  "evaluate_time_seconds": 0.06820797920227051,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

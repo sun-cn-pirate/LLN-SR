@@ -1,0 +1,22 @@
+{
+  "sample_order": 9562,
+  "round": 2391,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force: -ω₀²·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γ·v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (turbulent drag): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force: F₀·sin(Ω·t + φ)\n    # Since we don't have explicit time, we use a phase-space representation\n    # The phase can be estimated from position and velocity using arctan2\n    # This captures the temporal evolution through the state variables\n    \n    # Approximate the phase angle using position and velocity\n    # For a harmonic oscillator, phase ≈ atan2(v/ω₀, x)\n    # Use params[4] as an estimate of ω₀ if not given\n    omega_estimate = np.sqrt(params[0]) if params[0] > 0 else 1.0\n    \n    # Phase angle from state space (this evolves with time)\n    phase = np.arctan2(v, omega_estimate * x + 1e-10)\n    \n    # Driving force with amplitude F₀ and frequency ω_d\n    # params[4] = amplitude, params[5] = frequency scaling, params[6] = phase offset\n    driving_force = params[4] * np.sin(params[5] * phase + params[6])\n    \n    # Total acceleration (assuming unit mass)\n    acceleration = linear_restoring + nonlinear_restoring + linear_damping + \\\n                   quadratic_damping + driving_force\n    \n    return acceleration",
+  "raw_response": "Looking at the physical system described, I'll create a more robust equation that captures the essential dynamics of a damped nonlinear oscillator with driving force.\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force: -ω₀²·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γ·v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (turbulent drag): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force: F₀·sin(Ω·t + φ)\n    # Since we don't have explicit time, we use a phase-space representation\n    # The phase can be estimated from position and velocity using arctan2\n    # This captures the temporal evolution through the state variables\n    \n    # Approximate the phase angle using position and velocity\n    # For a harmonic oscillator, phase ≈ atan2(v/ω₀, x)\n    # Use params[4] as an estimate of ω₀ if not given\n    omega_estimate = np.sqrt(params[0]) if params[0] > 0 else 1.0\n    \n    # Phase angle from state space (this evolves with time)\n    phase = np.arctan2(v, omega_estimate * x + 1e-10)\n    \n    # Driving force with amplitude F₀ and frequency ω_d\n    # params[4] = amplitude, params[5] = frequency scaling, params[6] = phase offset\n    driving_force = params[4] * np.sin(params[5] * phase + params[6])\n    \n    # Total acceleration (assuming unit mass)\n    acceleration = linear_restoring + nonlinear_restoring + linear_damping + \\\n                   quadratic_damping + driving_force\n    \n    return acceleration\n```\n\nThis improved version:\n\n1. **Preserves the core physics**: Linear restoring term (-ω₀²x), cubic nonlinearity (-βx³), and viscous damping (-γv)\n\n2. **Adds",
+  "score": -8.76341614562162e-06,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.817665372043848,
+  "evaluate_time_seconds": 0.7206451892852783,
+  "usage": {
+    "prompt_tokens": 845,
+    "completion_tokens": 512,
+    "total_tokens": 1357,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 461
+  }
+}

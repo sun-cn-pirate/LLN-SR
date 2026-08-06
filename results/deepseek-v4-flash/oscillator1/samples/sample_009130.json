@@ -1,0 +1,22 @@
+{
+  "sample_order": 9130,
+  "round": 2283,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀*sin(ωt + φ)\n    \n    Key components:\n    - Linear restoring force (Hooke's law): -ω₀²x\n    - Cubic nonlinearity (Duffing term): -βx³\n    - Linear damping: -γv\n    - Driving force: F₀*sin(ωt) approximated using oscillator phase\n    \n    The driving force is modeled using the phase of the oscillator,\n    which naturally captures the temporal evolution through position\n    and velocity.\n    \"\"\"\n    \n    # Linear restoring force (spring constant)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Driving force - approximated using phase from position and velocity\n    # The phase angle represents ωt + φ in the driving force\n    # Using arctan2(v, ω₀x) gives us the instantaneous phase\n    omega0 = np.sqrt(params[0])  # natural frequency\n    phase = np.arctan2(v, omega0 * x)",
+  "raw_response": "Looking at this problem, I need to model acceleration in a damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. Linear restoring force: -k·x (Hooke's law)\n2. Nonlinear restoring force (Duffing term): -β·x³\n3. Linear damping: -γ·v\n4. Driving force: F₀·sin(ωt)\n\nSince we only have position and velocity (no explicit time), I need to cleverly represent the driving force using the state variables. \n\nLet me think about the best way to capture the driving force phase. In a harmonic oscillator, the phase can be extracted from position and velocity via arctan2(v, ωx). This gives us a way to model time-dependent forcing.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀*sin(ωt + φ)\n    \n    Key components:\n    - Linear restoring force (Hooke's law): -ω₀²x\n    - Cubic nonlinearity (Duffing term): -βx³\n    - Linear damping: -γv\n    - Driving force: F₀*sin(ωt) approximated using oscillator phase\n    \n    The driving force is modeled using the phase of the oscillator,\n    which naturally captures the temporal evolution through position\n    and velocity.\n    \"\"\"\n    \n    # Linear restoring force (spring constant)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Driving force - approximated using phase from position and velocity\n    # The phase angle represents ωt + φ in the driving force\n    # Using arctan2(v, ω₀x) gives us the instantaneous phase\n    omega0 = np.sqrt(params[0])  # natural frequency\n    phase = np.arctan2(v, omega0 * x)\n    \n    # Driving force with amplitude F₀, frequency multiplier, and phase offset\n    driving_force = params[3] *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.101426313165575,
+  "evaluate_time_seconds": 0.07750511169433594,
+  "usage": {
+    "prompt_tokens": 951,
+    "completion_tokens": 512,
+    "total_tokens": 1463,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 951
+  }
+}

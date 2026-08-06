@@ -1,0 +1,22 @@
+{
+  "sample_order": 6189,
+  "round": 1548,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # params[0]: maximum growth rate (μmax)\n    # params[1]: half-saturation constant for substrate (Ks)\n    # params[2]: optimal temperature\n    # params[3]: temperature sensitivity (width of temperature response)\n    # params[4]: optimal pH\n    # params[5]: pH sensitivity (width of pH response)\n    # params[6]: carrying capacity (K)\n    # params[7]: baseline growth rate\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s/(Ks + s)\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model\n    # More biologically accurate than simple Gaussian\n    T_min = params[2] - 3*params[3]  # minimum growth temperature\n    T_max = params[2] + 3*params[3]  # maximum growth temperature\n    T_opt = params[2]  # optimal temperature\n    \n    # Cardinal temperature model (Ratkowsky-like)\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at the problem, I need to create a mathematical function that models E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level. \n\nThe key biological relationships to consider are:\n1. **Monod kinetics** for substrate limitation: growth increases with substrate but saturates\n2. **Temperature effects**: growth follows a bell-shaped curve with optimal temperature (~37°C for E. coli)\n3. **pH effects**: growth has optimal pH (~7 for E. coli) with decline at extremes\n4. **Population density effects**: growth rate decreases as population approaches carrying capacity\n\nLet me develop an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # params[0]: maximum growth rate (μmax)\n    # params[1]: half-saturation constant for substrate (Ks)\n    # params[2]: optimal temperature\n    # params[3]: temperature sensitivity (width of temperature response)\n    # params[4]: optimal pH\n    # params[5]: pH sensitivity (width of pH response)\n    # params[6]: carrying capacity (K)\n    # params[7]: baseline growth rate\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s/(Ks + s)\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model\n    # More biologically accurate than simple Gaussian\n    T_min = params[2] - 3*params[3]  # minimum growth temperature\n    T_max = params[2] + 3*params[3]  # maximum growth temperature\n    T_opt = params[2]  # optimal temperature\n    \n    # Cardinal temperature model (Ratkowsky-like)\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_max) * (temp[valid_temp] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[valid_temp] - T_opt) - \n                            (T_opt - T_max",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.062804204877466,
+  "evaluate_time_seconds": 0.07710051536560059,
+  "usage": {
+    "prompt_tokens": 916,
+    "completion_tokens": 512,
+    "total_tokens": 1428,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 404
+  }
+}

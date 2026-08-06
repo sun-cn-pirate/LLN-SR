@@ -1,0 +1,22 @@
+{
+  "sample_order": 4400,
+  "round": 1100,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\" Mathematical function for bacterial growth rate\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Gaussian temperature dependence\n    - Gaussian pH dependence\n    \"\"\"\n    \n    # Population density effect (logistic growth)\n    K_capacity = params[0]  # carrying capacity\n    logistic_term = np.maximum(b * (1 - b / K_capacity), 0)\n    \n    # Substrate concentration (Monod kinetics)\n    mu_max = params[1]\n    K_s = params[2]\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all effects\n    growth_rate = mu_max * logistic_term * monod_term * temp_term * ph_term\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level. \n\nThe key physical relationships are:\n1. **Population density** - Growth often follows logistic dynamics (slows as population approaches carrying capacity)\n2. **Substrate concentration** - Monod kinetics (saturating relationship)\n3. **Temperature** - Optimal growth at specific temperature with decline at extremes\n4. **pH level** - Optimal growth at specific pH with decline at extremes\n\nHere's my implementation:\n\n```python\nimport numpy as np\n\n#Initialize parameters\nMAX_NPARAMS = 10\nPRAMS_INIT = [1.0]*MAX_NPARAMS\n\n\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Gaussian temperature dependence\n    - Gaussian pH dependence\n    \"\"\"\n    \n    # Population density effect (logistic growth)\n    K_capacity = params[0]  # carrying capacity\n    logistic_term = np.maximum(b * (1 - b / K_capacity), 0)\n    \n    # Substrate concentration (Monod kinetics)\n    mu_max = params[1]\n    K_s = params[2]\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all effects\n    growth_rate = mu_max * logistic_term * monod_term * temp_term * ph_term\n    \n    return growth_rate\n\n\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical constraints\"\"\"\n    \n    # Population density effect with minimum",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.2814461858943105,
+  "evaluate_time_seconds": 0.0727691650390625,
+  "usage": {
+    "prompt_tokens": 809,
+    "completion_tokens": 512,
+    "total_tokens": 1321,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 425
+  }
+}

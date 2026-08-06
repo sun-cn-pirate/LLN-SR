@@ -1,0 +1,22 @@
+{
+  "sample_order": 8729,
+  "round": 2183,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Standard Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model\n    - Logistic density-dependent inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K, b_max]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Ks is the half-saturation constant\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth only between T_min and T_max, optimal at T_opt\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature term using Ratkowsky equation\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    # Ratkowsky model: sqrt(μ) = b(T - T_min)(1 - exp(c(T - T_max)))\n    temp_term[valid_temp] = ((temp[valid_temp] - T_min) * \n                            (1 - np.exp(0.1 * (temp[valid_temp] - T_max))))**2",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. Let me analyze the physical relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n2. **Temperature (temp)**: Has an optimal temperature with reduced growth at both low and high extremes\n3. **pH level (pH)**: Similarly has an optimal pH with reduced growth away from it\n4. **Population density (b)**: Higher density should inhibit growth (carrying capacity effect)\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Standard Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model\n    - Logistic density-dependent inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K, b_max]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Ks is the half-saturation constant\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth only between T_min and T_max, optimal at T_opt\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature term using Ratkowsky equation\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    # Ratkowsky model: sqrt(μ) = b(T - T_min)(1 - exp(c(T - T_max)))\n    temp_term[valid_temp] = ((temp[valid_temp] - T_min) * \n                            (1 - np.exp(0.1 * (temp[valid_temp] - T_max))))**2\n    \n    # Normalize temperature term\n    temp_norm = ((T_opt - T_min) * (1 - np.exp(0.1 * (T_opt - T_max",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.98193983361125,
+  "evaluate_time_seconds": 0.0724186897277832,
+  "usage": {
+    "prompt_tokens": 915,
+    "completion_tokens": 512,
+    "total_tokens": 1427,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 403
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 5545,
+  "round": 1387,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature effect on modulus (typically decreases with temperature)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic limit / yield point (decreases with temperature)\n    yield_strain = params[2] * (1 - params[3] * temp)\n    \n    # Plastic hardening parameters\n    K = params[4] * (1 - params[5] * temp)\n    n = params[6]\n    \n    # Calculate elastic stress\n    elastic_stress = E * strain\n    \n    # Calculate plastic stress (power law hardening beyond yield)\n    plastic_stress = K * (strain - yield_strain)**n\n    \n    # Combine piecewise\n    stress = np.where(strain <= yield_strain, \n                     elastic_stress, \n                     elastic_stress[yield_strain] + plastic_stress)\n    \n    # Handle case where strain < yield_strain for plastic portion\n    stress = np.where(strain < yield_strain, \n                     E * strain, \n                     E * yield_strain + K * (strain - yield_strain)**n)\n    \n    return stress",
+  "raw_response": "Looking at this problem, I need to model stress in an Aluminum rod considering both elastic and plastic regions, with dependence on strain and temperature.\n\nFor a metal like aluminum:\n- In the elastic region, stress follows Hooke's law: σ = E·ε (where E is Young's modulus)\n- In the plastic region, the relationship becomes non-linear, often described by power-law hardening: σ = K·ε^n\n- Temperature affects the material properties, typically weakening the material at higher temperatures\n\nThe key insight is that we need a piecewise function that captures both elastic and plastic behavior, with temperature dependence affecting the material parameters.\n\nHere's my approach:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Temperature effect on modulus (typically decreases with temperature)\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Elastic limit / yield point (decreases with temperature)\n    yield_strain = params[2] * (1 - params[3] * temp)\n    \n    # Plastic hardening parameters\n    K = params[4] * (1 - params[5] * temp)\n    n = params[6]\n    \n    # Calculate elastic stress\n    elastic_stress = E * strain\n    \n    # Calculate plastic stress (power law hardening beyond yield)\n    plastic_stress = K * (strain - yield_strain)**n\n    \n    # Combine piecewise\n    stress = np.where(strain <= yield_strain, \n                     elastic_stress, \n                     elastic_stress[yield_strain] + plastic_stress)\n    \n    # Handle case where strain < yield_strain for plastic portion\n    stress = np.where(strain < yield_strain, \n                     E * strain, \n                     E * yield_strain + K * (strain - yield_strain)**n)\n    \n    return stress\n```\n\nThis captures:\n1. **Elastic region**: Linear stress-strain relationship with temperature-dependent modulus\n2. **Plastic region**: Power-law hardening beyond the yield point\n3. **Temperature effects**: Both modulus and yield strength decrease with temperature\n4. **Physical realism**: Aluminum exhibits these behaviors in real applications\n\nThe parameters represent:\n- params[0]: Base Young's modulus at reference temperature\n- params[1]: Temperature coefficient for modulus\n- params[2]: Base",
+  "score": null,
+  "valid": false,
+  "error_reason": "IndexError: arrays used as indices must be of integer (or boolean) type",
+  "sample_time_seconds": 5.317034238949418,
+  "evaluate_time_seconds": 0.07203483581542969,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 512,
+    "total_tokens": 823,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

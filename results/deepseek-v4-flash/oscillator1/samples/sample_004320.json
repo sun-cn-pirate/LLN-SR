@@ -1,0 +1,22 @@
+{
+  "sample_order": 4320,
+  "round": 1080,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂v|v| + F₀ + F₁sin(ωt)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Optimizable parameters [k₁, k₂, c₁, c₂, F₀, ω]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant k₁)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term k₂)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction c₁)\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag c₂) - more physical than v³\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Constant driving force F₀\n    drive_constant = params[4] * np.ones_like(x)\n    \n    # Time-dependent driving force F₁sin(ωt) - using position as proxy for time\n    # since we don't have explicit time variable, we can use a periodic function of x\n    drive_periodic = params[5] * np.sin(params[6] * x)",
+  "raw_response": "Looking at the problem, I need to create a mathematical function for a damped nonlinear oscillator with driving force. The physical model should include:\n\n1. Linear restoring force (spring)\n2. Nonlinear restoring force (cubic term for anharmonicity)\n3. Linear damping (viscous friction)\n4. Nonlinear damping (for high velocities)\n5. Driving force\n\nLet me analyze the improvements from v0 to v1:\n- v0 uses cubic velocity damping (v³)\n- v1 uses quadratic drag (v|v|) which is more physically accurate for air resistance at moderate speeds\n\nLet me create an improved version that captures the most general and physically meaningful form:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂v|v| + F₀ + F₁sin(ωt)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Optimizable parameters [k₁, k₂, c₁, c₂, F₀, ω]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant k₁)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term k₂)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction c₁)\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag c₂) - more physical than v³\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Constant driving force F₀\n    drive_constant = params[4] * np.ones_like(x)\n    \n    # Time-dependent driving force F₁sin(ωt) - using position as proxy for time\n    # since we don't have explicit time variable, we can use a periodic function of x\n    drive_periodic = params[5] * np.sin(params[6] * x)\n    \n    # Combine all forces\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + damping_quad",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.953635703772306,
+  "evaluate_time_seconds": 0.06907939910888672,
+  "usage": {
+    "prompt_tokens": 753,
+    "completion_tokens": 512,
+    "total_tokens": 1265,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 753
+  }
+}

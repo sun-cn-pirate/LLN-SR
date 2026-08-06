@@ -1,0 +1,22 @@
+{
+  "sample_order": 8733,
+  "round": 2184,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with cardinal temperature model and better pH dependence.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density with smoother transition\n    # params[1] = carrying capacity\n    # params[2] = transition sharpness\n    logistic = 1 / (1 + np.exp(-(params[1] - b) / params[2]))\n    \n    # Cardinal Temperature Model (CTM) - more realistic for E. coli\n    # params[3] = optimal temperature\n    # params[4] = temperature range width\n    # params[5] = asymmetry factor (positive = sharper decline above optimum)\n    temp_diff = temp - params[3]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[4]**2))\n    # Add asymmetry for more realistic behavior\n    temp_effect = temp_effect * (1 + params[5] * np.sign(temp_diff) * np.abs(temp_diff) / params[4])\n    \n    # pH effect using modified bell curve with sharper edges\n    # params[6] = optimal pH\n    # params[7] = pH range width\n    ph_diff = pH - params[6]\n    ph_effect = np.exp(-(ph_diff**2) / (2 * params[7]**2))\n    ph",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b) - affects growth through logistic/carrying capacity\n- Substrate concentration (s) - affects growth through Monod kinetics\n- Temperature (temp) - has optimal range\n- pH level - has optimal range\n\nThe current versions have good physical models but could be improved. Let me think about what's missing:\n\n1. **Cardinal Temperature Model**: E. coli has specific minimum, optimum, and maximum temperatures. The current Gaussian might not capture this well.\n\n2. **pH effects**: Similar to temperature, E. coli has optimal pH range with sharp decline outside.\n\n3. **Interactive effects**: Temperature and pH might interact with substrate utilization.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with cardinal temperature model and better pH dependence.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density with smoother transition\n    # params[1] = carrying capacity\n    # params[2] = transition sharpness\n    logistic = 1 / (1 + np.exp(-(params[1] - b) / params[2]))\n    \n    # Cardinal Temperature Model (CTM) - more realistic for E. coli\n    # params[3] = optimal temperature\n    # params[4] = temperature range width\n    # params[5] = asymmetry factor (positive = sharper decline above optimum)\n    temp_diff = temp - params[3]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[4]**2))\n    # Add asymmetry for more realistic behavior\n    temp_effect = temp_effect * (1 + params[5] * np.sign(temp_diff) * np.abs(temp_diff) / params[4])\n    \n    # pH effect using modified bell curve with sharper edges\n    # params[6] = optimal pH\n    # params[7] = pH range width\n    ph_diff = pH - params[6]\n    ph_effect = np.exp(-(ph_diff**2) / (2 * params[7]**2))\n    ph",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'ph' is not defined",
+  "sample_time_seconds": 6.4512356533668935,
+  "evaluate_time_seconds": 0.07517409324645996,
+  "usage": {
+    "prompt_tokens": 953,
+    "completion_tokens": 512,
+    "total_tokens": 1465,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 697
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 8899,
+  "round": 2225,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic biological models.\"\"\"\n    \n    # Monod kinetics with substrate inhibition (Haldane model)\n    mu_max = params[0]\n    K_s = params[1]\n    K_i = params[2]  # inhibition constant\n    monod_term = (s * mu_max) / (K_s + s + (s**2 / K_i))\n    \n    # Logistic population growth with carrying capacity\n    K_b = params[3]\n    population_term = np.maximum(0.001, (1 - b / K_b))\n    \n    # Cardinal temperature model (Ratkowsky model)\n    T_min = params[4]  # minimum growth temperature (~5°C for E. coli)\n    T_opt = params[5]  # optimal temperature (~37°C)\n    T_max = params[6]  # maximum growth temperature (~45°C)\n    \n    if T_min < T_opt < T_max:\n        # Ratkowsky square root model\n        temp_term = np.zeros_like(temp)\n        mask = (temp > T_min) & (temp < T_max)\n        temp_term[mask] = ((temp[mask] - T_min) / (T_opt - T_min)) * np.sqrt((T_max - temp[mask]) / (T_max - T_opt))\n        temp_term = temp_term ** 2  # square to get growth rate relationship\n    else:\n        temp_term = np.zeros_like(temp)\n    \n    # Asymmetric pH effect (Rosso model)\n    pH_min = params[7]  #",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on:\n- Population density (b) - logistic growth\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - optimal ~37°C\n- pH level - optimal ~7\n\nThe current equations (v0, v1, v2) are already quite good, but I can enhance them by:\n\n1. Adding a more realistic temperature model (cardinal temperature model)\n2. Including substrate inhibition at high concentrations\n3. Better handling of pH effects (asymmetric response)\n4. Adding interaction terms between variables\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic biological models.\"\"\"\n    \n    # Monod kinetics with substrate inhibition (Haldane model)\n    mu_max = params[0]\n    K_s = params[1]\n    K_i = params[2]  # inhibition constant\n    monod_term = (s * mu_max) / (K_s + s + (s**2 / K_i))\n    \n    # Logistic population growth with carrying capacity\n    K_b = params[3]\n    population_term = np.maximum(0.001, (1 - b / K_b))\n    \n    # Cardinal temperature model (Ratkowsky model)\n    T_min = params[4]  # minimum growth temperature (~5°C for E. coli)\n    T_opt = params[5]  # optimal temperature (~37°C)\n    T_max = params[6]  # maximum growth temperature (~45°C)\n    \n    if T_min < T_opt < T_max:\n        # Ratkowsky square root model\n        temp_term = np.zeros_like(temp)\n        mask = (temp > T_min) & (temp < T_max)\n        temp_term[mask] = ((temp[mask] - T_min) / (T_opt - T_min)) * np.sqrt((T_max - temp[mask]) / (T_max - T_opt))\n        temp_term = temp_term ** 2  # square to get growth rate relationship\n    else:\n        temp_term = np.zeros_like(temp)\n    \n    # Asymmetric pH effect (Rosso model)\n    pH_min = params[7]  #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.631538015324622,
+  "evaluate_time_seconds": 0.06712126731872559,
+  "usage": {
+    "prompt_tokens": 826,
+    "completion_tokens": 512,
+    "total_tokens": 1338,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 314
+  }
+}

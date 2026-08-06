@@ -1,0 +1,22 @@
+{
+  "sample_order": 9326,
+  "round": 2332,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physics-based model with:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield stress\n    - Smooth elastic-plastic transition\n    - Power-law hardening in plastic region\n    \"\"\"\n    \n    # Temperature normalization (reference temperature)\n    T_ref = params[0]  # Reference temperature (e.g., 20°C)\n    dT = temp - T_ref\n    \n    # Temperature-dependent Young's modulus: E(T) = E0 * (1 - α*ΔT)\n    E0 = params[1]      # Modulus at reference temperature\n    alpha_E = params[2]  # Temperature coefficient for modulus\n    E = E0 * (1 - alpha_E * dT)\n    E = np.maximum(E, params[3])  # Ensure minimum modulus\n    \n    # Temperature-dependent yield stress: σy(T) = σy0 * (1 - β*ΔT)\n    sigma_y0 = params[4]  # Yield stress at reference temperature\n    alpha_sigma = params[5]  # Temperature coefficient for yield stress\n    sigma_y = sigma_y0 * (1 - alpha_sigma * dT)\n    sigma_y = np.maximum(sigma_y, params[6])  # Ensure minimum yield stress\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Plastic hardening parameters\n    n = params[7]  # Strain hardening exponent\n    K = params[8]  # Hardening coefficient\n    \n    # Elastic stress: σ_e = E * ε\n    elastic_stress = E * strain\n    \n    # Plastic stress: σ_p = σy + K*(ε - εy)^n\n    plastic",
+  "raw_response": "Looking at the problem, we need to model stress in an aluminum rod with both elastic and plastic regions, considering temperature effects. Let me analyze the physics:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E·ε, where E is temperature-dependent Young's modulus\n2. **Plastic region**: Material yields and strain-hardens, typically following power-law hardening\n3. **Temperature effects**: Both E and yield stress decrease with temperature\n\nThe key challenge is handling the transition between elastic and plastic regions smoothly. Let me create an improved version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Physics-based model with:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield stress\n    - Smooth elastic-plastic transition\n    - Power-law hardening in plastic region\n    \"\"\"\n    \n    # Temperature normalization (reference temperature)\n    T_ref = params[0]  # Reference temperature (e.g., 20°C)\n    dT = temp - T_ref\n    \n    # Temperature-dependent Young's modulus: E(T) = E0 * (1 - α*ΔT)\n    E0 = params[1]      # Modulus at reference temperature\n    alpha_E = params[2]  # Temperature coefficient for modulus\n    E = E0 * (1 - alpha_E * dT)\n    E = np.maximum(E, params[3])  # Ensure minimum modulus\n    \n    # Temperature-dependent yield stress: σy(T) = σy0 * (1 - β*ΔT)\n    sigma_y0 = params[4]  # Yield stress at reference temperature\n    alpha_sigma = params[5]  # Temperature coefficient for yield stress\n    sigma_y = sigma_y0 * (1 - alpha_sigma * dT)\n    sigma_y = np.maximum(sigma_y, params[6])  # Ensure minimum yield stress\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Plastic hardening parameters\n    n = params[7]  # Strain hardening exponent\n    K = params[8]  # Hardening coefficient\n    \n    # Elastic stress: σ_e = E * ε\n    elastic_stress = E * strain\n    \n    # Plastic stress: σ_p = σy + K*(ε - εy)^n\n    plastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'plastic' is not defined",
+  "sample_time_seconds": 5.340879166033119,
+  "evaluate_time_seconds": 0.07102203369140625,
+  "usage": {
+    "prompt_tokens": 934,
+    "completion_tokens": 512,
+    "total_tokens": 1446,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 422
+  }
+}

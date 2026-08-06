@@ -1,0 +1,22 @@
+{
+  "sample_order": 6738,
+  "round": 1685,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with smooth elastic-plastic transition and better temperature scaling.\"\"\"\n    \n    # Temperature-dependent Young's modulus\n    # E = E0 * (1 - beta * T) where beta is small\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress\n    # sigma_y = sigma_y0 * (1 - gamma * T)\n    yield_stress = params[2] * (1 - params[3] * temp)\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Yield strain\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[4]  # strain hardening exponent\n    K = params[5]  # hardening coefficient\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using hyperbolic tangent\n    # Width of transition zone\n    w = params[6]  # transition width parameter",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that describes stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions.\n\nThe key physics to consider:\n1. **Elastic region**: Linear relationship (Hooke's law) where σ = E·ε, with E being Young's modulus\n2. **Plastic region**: Non-linear behavior after yield point, typically with strain hardening\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nThe current implementations have some issues:\n- The transition between elastic and plastic regions is abrupt (using np.where)\n- Temperature dependence might not be properly scaled\n- The smooth transition in v0 might not be physically accurate\n\nLet me create a better version with:\n- A proper smooth transition using a hyperbolic tangent function\n- More physically meaningful temperature dependence\n- Better parameter scaling\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with smooth elastic-plastic transition and better temperature scaling.\"\"\"\n    \n    # Temperature-dependent Young's modulus\n    # E = E0 * (1 - beta * T) where beta is small\n    E = params[0] * (1 - params[1] * temp)\n    \n    # Temperature-dependent yield stress\n    # sigma_y = sigma_y0 * (1 - gamma * T)\n    yield_stress = params[2] * (1 - params[3] * temp)\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Yield strain\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[4]  # strain hardening exponent\n    K = params[5]  # hardening coefficient\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using hyperbolic tangent\n    # Width of transition zone\n    w = params[6]  # transition width parameter\n    \n    # Create smooth transition function\n    transition = 0.5 * (1 + np.tanh((strain - yield_strain) / w",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.830433432944119,
+  "evaluate_time_seconds": 0.0720210075378418,
+  "usage": {
+    "prompt_tokens": 932,
+    "completion_tokens": 512,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 36
+  }
+}

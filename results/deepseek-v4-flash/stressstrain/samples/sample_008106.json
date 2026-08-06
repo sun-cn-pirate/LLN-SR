@@ -1,0 +1,22 @@
+{
+  "sample_order": 8106,
+  "round": 2027,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more accurate temperature dependence and smooth transition.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at room temperature (GPa)\n    alpha = params[1]       # Temperature coefficient for modulus (1/°C) \n    T_ref = params[2]       # Reference temperature (°C)\n    K0 = params[3]          # Strength coefficient at reference temp (MPa)\n    n = params[4]           # Strain hardening exponent\n    sigma_y0 = params[5]    # Yield stress at reference temperature (MPa)\n    beta = params[6]        # Temperature sensitivity for yield stress\n    gamma = params[7]       # Temperature sensitivity for hardening coefficient\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.05 * E0)  # Ensure E doesn't go negative\n    \n    # Temperature-dependent yield stress (decreases with temperature)\n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 0.01 * sigma_y0)\n    \n    # Temperature-dependent hardening coefficient\n    K = K0 * (1 - gamma * (temp - T_ref))\n    K = np.maximum(K, 0.01 * K0)\n    \n    # Calculate yield strain for each temperature\n    strain_yield = sigma_y / E",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod under varying strain and temperature conditions. The key physical relationships are:\n\n1. **Elastic region**: Follows Hooke's law (σ = E·ε) where E is Young's modulus\n2. **Plastic region**: Follows power-law hardening (σ = σ_y + K·(ε - ε_yp)^n)\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with increasing temperature\n\nThe previous versions had some issues:\n- Version 0 used a yield strain that depended on temperature in a complex way\n- Version 1 was better but could be improved with more realistic temperature coupling\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more accurate temperature dependence and smooth transition.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at room temperature (GPa)\n    alpha = params[1]       # Temperature coefficient for modulus (1/°C) \n    T_ref = params[2]       # Reference temperature (°C)\n    K0 = params[3]          # Strength coefficient at reference temp (MPa)\n    n = params[4]           # Strain hardening exponent\n    sigma_y0 = params[5]    # Yield stress at reference temperature (MPa)\n    beta = params[6]        # Temperature sensitivity for yield stress\n    gamma = params[7]       # Temperature sensitivity for hardening coefficient\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.05 * E0)  # Ensure E doesn't go negative\n    \n    # Temperature-dependent yield stress (decreases with temperature)\n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 0.01 * sigma_y0)\n    \n    # Temperature-dependent hardening coefficient\n    K = K0 * (1 - gamma * (temp - T_ref))\n    K = np.maximum(K, 0.01 * K0)\n    \n    # Calculate yield strain for each temperature\n    strain_yield = sigma_y / E\n    \n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.600780592299998,
+  "evaluate_time_seconds": 0.07004714012145996,
+  "usage": {
+    "prompt_tokens": 1072,
+    "completion_tokens": 512,
+    "total_tokens": 1584,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 48
+  }
+}

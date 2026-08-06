@@ -1,0 +1,22 @@
+{
+  "sample_order": 6945,
+  "round": 1737,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Physical model: a = -ω₀²*x - β*x³ - γ*v + F₀*sin(ω*t)\n    \n    Since we only have x and v, we use a phase variable that combines them\n    to approximate the driving force's time dependence.\n    \"\"\"\n    \n    # Linear restoring force (spring): -ω₀²*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing): -β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ*v\n    linear_damping = -params[2] * v\n    \n    # Driving force: F₀*sin(ω*t + φ₀)\n    # We estimate the phase using position and velocity normalized\n    # This is a common trick when time is not directly available\n    # For a harmonic oscillator: x = A*cos(ωt), v = -A*ω*sin(ωt)\n    # So phase ≈ atan2(-v/ω, x) or use a combination\n    \n    # Normalize velocity by natural frequency estimate\n    omega",
+  "raw_response": "Looking at this damped nonlinear oscillator problem, I need to consider the physical relationships:\n\n1. **Linear restoring force**: -k*x (Hooke's law)\n2. **Nonlinear restoring force**: -β*x³ (Duffing nonlinearity)\n3. **Damping**: -γ*v (viscous damping)\n4. **Driving force**: Typically F₀*cos(ω*t) or F₀*sin(ω*t)\n\nThe key challenge is that we don't have explicit time as an input, only position (x) and velocity (v). For a harmonic oscillator, we can express time dependence through the state variables.\n\nFor a simple harmonic oscillator, we know:\n- x(t) = A*cos(ωt + φ)\n- v(t) = -A*ω*sin(ωt + φ)\n\nSo we could express the driving force as a function of x and v, but this gets complicated. A more practical approach is to use a phase-like variable.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Physical model: a = -ω₀²*x - β*x³ - γ*v + F₀*sin(ω*t)\n    \n    Since we only have x and v, we use a phase variable that combines them\n    to approximate the driving force's time dependence.\n    \"\"\"\n    \n    # Linear restoring force (spring): -ω₀²*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing): -β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ*v\n    linear_damping = -params[2] * v\n    \n    # Driving force: F₀*sin(ω*t + φ₀)\n    # We estimate the phase using position and velocity normalized\n    # This is a common trick when time is not directly available\n    # For a harmonic oscillator: x = A*cos(ωt), v = -A*ω*sin(ωt)\n    # So phase ≈ atan2(-v/ω, x) or use a combination\n    \n    # Normalize velocity by natural frequency estimate\n    omega",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'omega' is not defined",
+  "sample_time_seconds": 6.15019207727164,
+  "evaluate_time_seconds": 0.0725710391998291,
+  "usage": {
+    "prompt_tokens": 936,
+    "completion_tokens": 512,
+    "total_tokens": 1448,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 552
+  }
+}

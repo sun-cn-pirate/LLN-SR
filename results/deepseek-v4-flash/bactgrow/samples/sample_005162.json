@@ -1,0 +1,22 @@
+{
+  "sample_order": 5162,
+  "round": 1291,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with complete pH term and interaction effects\"\"\"\n    \n    # Monod kinetics with Hill coefficient for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    n_hill = params[2]  # Hill coefficient for cooperativity\n    monod_term = (s**n_hill) / (K_s**n_hill + s**n_hill)\n    \n    # Population density term (logistic growth with safety)\n    K_b = params[3]  # carrying capacity\n    population_term = np.maximum(0.001, (1 - b / K_b))  # Prevent negative/zero\n    \n    # Temperature effect (asymmetric Gaussian)\n    T_opt = params[4]\n    T_width_low = params[5]\n    T_width_high = params[6]",
+  "raw_response": "Looking at this problem, I need to create a mathematical function for E. Coli bacterial growth rate that depends on population density, substrate concentration, temperature, and pH level.\n\nThe key physical/biological relationships are:\n1. **Substrate concentration**: Follows Monod kinetics (saturation curve)\n2. **Population density**: Logistic growth (limited by carrying capacity)\n3. **Temperature**: Optimal temperature with decline on both sides (Gaussian-like)\n4. **pH**: Optimal pH with decline on both sides (Gaussian-like)\n\nThe v1 version already has good improvements over v0:\n- Added safety for negative population term\n- Asymmetric temperature and pH responses (more realistic for bacteria)\n- Properly used all available parameters\n\nHowever, I can further improve this. Let me think about what's missing:\n\n1. The v1 version doesn't include the pH term in the final calculation! It computes `ph_term` but doesn't multiply it.\n2. Could add interaction effects between temperature and pH\n3. Could make the Monod equation more flexible with a Hill coefficient\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with complete pH term and interaction effects\"\"\"\n    \n    # Monod kinetics with Hill coefficient for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    n_hill = params[2]  # Hill coefficient for cooperativity\n    monod_term = (s**n_hill) / (K_s**n_hill + s**n_hill)\n    \n    # Population density term (logistic growth with safety)\n    K_b = params[3]  # carrying capacity\n    population_term = np.maximum(0.001, (1 - b / K_b))  # Prevent negative/zero\n    \n    # Temperature effect (asymmetric Gaussian)\n    T_opt = params[4]\n    T_width_low = params[5]\n    T_width_high = params[6]\n    \n    temp_term = np.where(\n        temp < T_opt,\n        np.exp(-((temp - T_opt) ** 2) / (2 * T_width_low ** 2)),\n        np.exp(-((temp - T_opt) ** 2) / (2 * T_width_high ** 2))\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.865313360933214,
+  "evaluate_time_seconds": 0.07111954689025879,
+  "usage": {
+    "prompt_tokens": 895,
+    "completion_tokens": 512,
+    "total_tokens": 1407,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 895
+  }
+}

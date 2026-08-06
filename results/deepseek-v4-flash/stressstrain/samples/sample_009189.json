@@ -1,0 +1,22 @@
+{
+  "sample_order": 9189,
+  "round": 2298,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling of aluminum behavior.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref)) where alpha is thermal coefficient\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield stress (also temperature dependent)\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Strain hardening parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-0.5 for aluminum)\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening with offset\n    # Using the form: σ = σ_y * (1 + K * (ε - ε_y)/ε_y)^n\n    plastic_stress = yield_stress * (1 + K * np.maximum(0, strain - yield_strain) / yield_strain)**n\n    \n    # Smooth transition using hyperbolic tangent for better continuity\n    # This provides a more physical transition than sharp cutoff\n    transition_width = params[7]  # controls smoothness of transition\n    transition = 0.5 * (1 + np.tanh((strain - yield_strain) / transition_width))",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's law where σ = E(T) × ε, with E being temperature-dependent Young's modulus\n2. **Plastic region**: After yield stress is reached, strain hardening occurs\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nThe key improvements needed:\n- Better handling of the transition between elastic and plastic regions\n- More physically accurate temperature dependence\n- Proper strain hardening behavior\n\nLet me create an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling of aluminum behavior.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref)) where alpha is thermal coefficient\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield stress (also temperature dependent)\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Strain hardening parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-0.5 for aluminum)\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening with offset\n    # Using the form: σ = σ_y * (1 + K * (ε - ε_y)/ε_y)^n\n    plastic_stress = yield_stress * (1 + K * np.maximum(0, strain - yield_strain) / yield_strain)**n\n    \n    # Smooth transition using hyperbolic tangent for better continuity\n    # This provides a more physical transition than sharp cutoff\n    transition_width = params[7]  # controls smoothness of transition\n    transition = 0.5 * (1 + np.tanh((strain - yield_strain) / transition_width))\n    \n    # Combine elastic and plastic regions\n    stress = elastic_stress * (1 - transition) +",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.910490668844432,
+  "evaluate_time_seconds": 0.07294797897338867,
+  "usage": {
+    "prompt_tokens": 932,
+    "completion_tokens": 512,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 36
+  }
+}

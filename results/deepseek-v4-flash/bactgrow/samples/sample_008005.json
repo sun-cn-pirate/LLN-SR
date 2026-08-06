@@ -1,0 +1,22 @@
+{
+  "sample_order": 8005,
+  "round": 2002,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # Maximum growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics for substrate limitation\n    Ks = params[1]\n    monod = s / (Ks + s)\n    \n    # Temperature response - Gaussian shape around optimal\n    T_opt = params[2]\n    T_width = params[3]\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH response - Gaussian shape around optimal\n    pH_opt = params[4]\n    pH_width = params[5]\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent inhibition (logistic-like)\n    K_density = params[6]\n    density_factor = 1 / (1 + b / K_density)\n    \n    # Combine all factors multiplicatively\n    growth = mu_max * monod * temp_factor * ph_factor * density_factor\n    \n    # Ensure non-negative growth\n    return np.maximum(growth, 0)",
+  "raw_response": "Looking at this problem, I need to understand the physical relationships that govern bacterial growth. Let me think through the key factors:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal range - E. coli grows best around 37°C\n3. **pH**: Also has an optimal range - E. coli prefers neutral pH around 7\n4. **Population density (b)**: High density can inhibit growth due to resource competition\n\nThe most physically meaningful model combines these factors multiplicatively, as they represent independent environmental constraints. Let me create a robust implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    # Maximum growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics for substrate limitation\n    Ks = params[1]\n    monod = s / (Ks + s)\n    \n    # Temperature response - Gaussian shape around optimal\n    T_opt = params[2]\n    T_width = params[3]\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    \n    # pH response - Gaussian shape around optimal\n    pH_opt = params[4]\n    pH_width = params[5]\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    \n    # Density-dependent inhibition (logistic-like)\n    K_density = params[6]\n    density_factor = 1 / (1 + b / K_density)\n    \n    # Combine all factors multiplicatively\n    growth = mu_max * monod * temp_factor * ph_factor * density_factor\n    \n    # Ensure non-negative growth\n    return np.maximum(growth, 0)\n```\n\nThis model captures the essential physics:\n- **Monod term**: Substrate limitation with saturation\n- **Gaussian temperature response**: Optimal at T_opt, decreasing symmetrically\n- **Gaussian pH response**: Optimal at pH_opt, decreasing symmetrically  \n- **Density inhibition**: Growth reduces as population increases\n\nThe multiplicative combination represents that all conditions must be favorable simultaneously. This is the standard approach in microbial growth modeling (like the Ratkowsky or Rosso models combined with Mon",
+  "score": -0.02090842888791198,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.813467684201896,
+  "evaluate_time_seconds": 0.10138559341430664,
+  "usage": {
+    "prompt_tokens": 678,
+    "completion_tokens": 512,
+    "total_tokens": 1190,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 166
+  }
+}

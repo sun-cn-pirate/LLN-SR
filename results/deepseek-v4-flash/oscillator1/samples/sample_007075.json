@@ -1,0 +1,22 @@
+{
+  "sample_order": 7075,
+  "round": 1769,
+  "island_id": 3,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with physically meaningful nonlinear oscillator structure.\n    \n    Physical model: m·a = -k·x - β·v - α·x³ + F₀·cos(ω·t) + F₁\n    where:\n    - params[0] = k (linear spring constant)\n    - params[1] = β (linear damping coefficient)  \n    - params[2] = α (cubic nonlinearity coefficient)\n    - params[3] = F₀ (driving force amplitude)\n    - params[4] = ω (driving frequency)\n    - params[5] = F₁ (constant force offset)\n    - params[6] = γ (nonlinear damping coefficient)\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - hardening/softening spring)\n    spring_cubic = -params[2] * x**3\n    \n    # Linear damping (viscous friction)\n    damping_linear = -params[1] * v\n    \n    # Nonlinear damping (quadratic - represents drag at high velocities)\n    damping_nonlinear = -params[6] * np.abs(v) * v\n    \n    # Constant driving force (DC offset)\n    driving_constant = params[5] * np.ones_like(x)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The key physical components to consider are:\n\n1. **Restoring force** (spring force) - proportional to position\n2. **Damping force** - proportional to velocity \n3. **Driving force** - external force that may be constant or time/position-dependent\n4. **Nonlinear effects** - could include cubic terms (Duffing oscillator) or nonlinear damping\n\nLet me analyze the improvements needed:\n\n**equation_v0** is too simple - only includes linear terms and constant driving.\n\n**equation_v1** adds more complexity but may have issues:\n- The positional driving terms (sin/cos of x) don't have clear physical meaning\n- The velocity-dependent driving is unusual\n- Too many arbitrary terms\n\nLet me create a more physically motivated version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with physically meaningful nonlinear oscillator structure.\n    \n    Physical model: m·a = -k·x - β·v - α·x³ + F₀·cos(ω·t) + F₁\n    where:\n    - params[0] = k (linear spring constant)\n    - params[1] = β (linear damping coefficient)  \n    - params[2] = α (cubic nonlinearity coefficient)\n    - params[3] = F₀ (driving force amplitude)\n    - params[4] = ω (driving frequency)\n    - params[5] = F₁ (constant force offset)\n    - params[6] = γ (nonlinear damping coefficient)\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - hardening/softening spring)\n    spring_cubic = -params[2] * x**3\n    \n    # Linear damping (viscous friction)\n    damping_linear = -params[1] * v\n    \n    # Nonlinear damping (quadratic - represents drag at high velocities)\n    damping_nonlinear = -params[6] * np.abs(v) * v\n    \n    # Constant driving force (DC offset)\n    driving_constant = params[5] * np.ones_like(x)\n    \n    # Position-dependent driving (approximation",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.908429067116231,
+  "evaluate_time_seconds": 0.0712282657623291,
+  "usage": {
+    "prompt_tokens": 758,
+    "completion_tokens": 512,
+    "total_tokens": 1270,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 374
+  }
+}

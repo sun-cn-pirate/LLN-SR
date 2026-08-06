@@ -1,0 +1,22 @@
+{
+  "sample_order": 9455,
+  "round": 2364,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring constant) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term) - F = -βx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous) - F = -cv\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag) - F = -δ|v|v\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Driving force with phase from position-velocity relationship\n    # Using a phase angle that captures the oscillation period\n    phase = np.arctan2(v, np.abs(x) + 1e-6)\n    \n    # Main driving term\n    drive_main = params[4] * np.sin(params[5] * phase + params[6])\n    \n    # Additional driving harmonic\n    drive_harmonic = params[7] * np.sin(2 * params[5] * phase)\n    \n    # Position-dependent amplitude modulation\n    drive_position_mod = params[8] * x * np.cos(params[5] * phase)",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. Let me analyze the physical model:\n\nThe standard form for such a system is:\nm·a = -kx - αx³ - bv + F₀·sin(ωt)\n\nSince we don't have explicit time data, I need to think about how to represent the driving force using only position and velocity.\n\nLooking at the existing equations, equation_v0 seems reasonable but might be too restrictive. Let me think about what improvements could be made:\n\n1. The driving force term using arctan2(v,x) is an approximation\n2. The nonlinear terms might need to be more flexible\n3. The damping could include nonlinear effects\n\nLet me create an improved version that:\n- Keeps the essential physics\n- Provides more flexibility in the driving force representation\n- Includes both linear and nonlinear damping\n- Accounts for potential asymmetries\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring constant) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term) - F = -βx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous) - F = -cv\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag) - F = -δ|v|v\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Driving force with phase from position-velocity relationship\n    # Using a phase angle that captures the oscillation period\n    phase = np.arctan2(v, np.abs(x) + 1e-6)\n    \n    # Main driving term\n    drive_main = params[4] * np.sin(params[5] * phase + params[6])\n    \n    # Additional driving harmonic\n    drive_harmonic = params[7] * np.sin(2 * params[5] * phase)\n    \n    # Position-dependent amplitude modulation\n    drive_position_mod = params[8] * x * np.cos(params[5] * phase)\n    \n    # Cross-term for nonlinear",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.421755341812968,
+  "evaluate_time_seconds": 0.07704782485961914,
+  "usage": {
+    "prompt_tokens": 886,
+    "completion_tokens": 512,
+    "total_tokens": 1398,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 886
+  }
+}

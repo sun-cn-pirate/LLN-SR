@@ -1,0 +1,22 @@
+{
+  "sample_order": 6271,
+  "round": 1568,
+  "island_id": 5,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Comprehensive damped nonlinear oscillator with driving force.\"\"\"\n    \n    # Physical parameters (with natural scaling)\n    omega0 = params[0]    # natural frequency (ω₀)\n    zeta = params[1]      # damping ratio (ζ)\n    beta = params[2]      # cubic stiffness coefficient (β)\n    delta = params[3]     # quadratic damping coefficient (δ)\n    F0 = params[4]        # driving force amplitude\n    omega_d = params[5]   # driving frequency\n    phi = params[6]       # driving phase\n    \n    # Natural frequency squared gives linear stiffness\n    k = omega0**2\n    \n    # Linear damping coefficient\n    c = 2 * zeta * omega0\n    \n    # Restoring forces (stiffness terms)\n    # - Linear: -ω₀²·x\n    # - Nonlinear cubic: -β·x³\n    restoring = -k * x - beta * x**3\n    \n    # Damping forces\n    # - Linear viscous: -2·ζ·ω₀·v\n    # - Quadratic (velocity-squared): -δ·v·|v|\n    damping = -c * v - delta * v * np.abs(v)",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring force**: Linear (-k·x) and nonlinear (-β·x³) terms (Duffing-type)\n2. **Damping**: Linear (-c·v) and possibly nonlinear damping terms\n3. **Driving force**: Periodic forcing term (F0·sin(ωt) or F0·cos(ωt))\n\nThe current implementations (v0 and v1) are reasonable but could be improved:\n\n- v0 uses v³ for nonlinear damping (less physically realistic)\n- v1 uses v·|v| which is better for velocity-squared damping\n- Both use sin for driving force, but the phase might matter\n\nLet me create a more comprehensive version that:\n- Includes both linear and nonlinear stiffness\n- Has physically realistic damping (both linear and quadratic)\n- Accounts for potential phase in driving force\n- Uses more natural parameter scaling\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Comprehensive damped nonlinear oscillator with driving force.\"\"\"\n    \n    # Physical parameters (with natural scaling)\n    omega0 = params[0]    # natural frequency (ω₀)\n    zeta = params[1]      # damping ratio (ζ)\n    beta = params[2]      # cubic stiffness coefficient (β)\n    delta = params[3]     # quadratic damping coefficient (δ)\n    F0 = params[4]        # driving force amplitude\n    omega_d = params[5]   # driving frequency\n    phi = params[6]       # driving phase\n    \n    # Natural frequency squared gives linear stiffness\n    k = omega0**2\n    \n    # Linear damping coefficient\n    c = 2 * zeta * omega0\n    \n    # Restoring forces (stiffness terms)\n    # - Linear: -ω₀²·x\n    # - Nonlinear cubic: -β·x³\n    restoring = -k * x - beta * x**3\n    \n    # Damping forces\n    # - Linear viscous: -2·ζ·ω₀·v\n    # - Quadratic (velocity-squared): -δ·v·|v|\n    damping = -c * v - delta * v * np.abs(v)\n    \n    # Driving force with",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.108195015229285,
+  "evaluate_time_seconds": 0.07093572616577148,
+  "usage": {
+    "prompt_tokens": 888,
+    "completion_tokens": 512,
+    "total_tokens": 1400,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 888
+  }
+}

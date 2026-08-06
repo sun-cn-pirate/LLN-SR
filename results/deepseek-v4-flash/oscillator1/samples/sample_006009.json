@@ -1,0 +1,22 @@
+{
+  "sample_order": 6009,
+  "round": 1503,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physically accurate terms.\"\"\"\n    \n    # Linear restoring force (Hooke's law): -k·x\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term): -α·x³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous): -c·v\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic): -c₂·v·|v|\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Periodic driving force: F₀·sin(ωt)\n    # Approximate using x and v to capture oscillatory behavior\n    # Use a phase-locked approximation: sin(ωt) ≈ sin(ω₁·x + ω₂·v)\n    # This captures the time-varying nature without explicit time\n    drive_periodic = params[4] * np.sin(params[5] * x + params[6] * v)\n    \n    # Constant driving force (DC offset)\n    drive_constant = params[7] * np.ones_like(x)\n    \n    # Combine all physical terms\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + damping_quadratic + \n                   drive_periodic + drive_constant)\n    \n    return acceleration",
+  "raw_response": "Looking at the physical system of a damped nonlinear oscillator with driving force, I need to identify the key components:\n\n1. **Linear restoring force**: -k·x (Hooke's law)\n2. **Nonlinear restoring force**: -α·x³ (Duffing nonlinearity)\n3. **Linear damping**: -c·v (viscous friction)\n4. **Periodic driving force**: F₀·sin(ωt)\n\nThe challenge is that we only have access to position (x) and velocity (v), not time directly. However, for a harmonic oscillator, we can approximate the driving force using the state variables.\n\nHere's my improved implementation:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physically accurate terms.\"\"\"\n    \n    # Linear restoring force (Hooke's law): -k·x\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term): -α·x³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous): -c·v\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic): -c₂·v·|v|\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Periodic driving force: F₀·sin(ωt)\n    # Approximate using x and v to capture oscillatory behavior\n    # Use a phase-locked approximation: sin(ωt) ≈ sin(ω₁·x + ω₂·v)\n    # This captures the time-varying nature without explicit time\n    drive_periodic = params[4] * np.sin(params[5] * x + params[6] * v)\n    \n    # Constant driving force (DC offset)\n    drive_constant = params[7] * np.ones_like(x)\n    \n    # Combine all physical terms\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + damping_quadratic + \n                   drive_periodic + drive_constant)\n    \n    return acceleration\n```\n\nThis improved version includes:\n- **Linear spring force** (params[0]): The fundamental restoring force\n- **Cubic nonlinearity** (params[",
+  "score": -0.00030246439132181215,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.790483354125172,
+  "evaluate_time_seconds": 0.5377135276794434,
+  "usage": {
+    "prompt_tokens": 903,
+    "completion_tokens": 512,
+    "total_tokens": 1415,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 903
+  }
+}

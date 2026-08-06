@@ -1,0 +1,22 @@
+{
+  "sample_order": 8589,
+  "round": 2148,
+  "island_id": 0,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physical terms.\"\"\"\n    \n    # Linear restoring force: -ω₀²x\n    # params[0] = ω₀² (natural frequency squared)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -αx³\n    # params[1] = α (nonlinear stiffness)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping: -γv\n    # params[2] = γ (damping coefficient)\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (van der Pol type): -β(x²-1)v\n    # params[3] = β (nonlinear damping coefficient)\n    damping_nonlinear = -params[3] * (x**2 - 1.0) * v\n    \n    # Driving force: F₀sin(Ωt + φ)\n    # Since we lack explicit time, use a phase proxy from combined x,v state\n    # params[4] = F₀ (driving amplitude)\n    # params[5] = Ω (driving frequency)\n    # params[6] = φ (phase offset)\n    \n    # Estimate phase from position and velocity (Lissajous-like proxy)\n    phase = params",
+  "raw_response": "Looking at the physical system described - a damped nonlinear oscillator with driving force - I need to consider the key physical relationships:\n\n1. **Restoring force**: Linear (-kx) and nonlinear (-αx³) terms\n2. **Damping**: Velocity-dependent resistance (-γv)\n3. **Driving force**: Periodic forcing\n\nLet me analyze the evolution of my attempts:\n\n**v0 issues:**\n- Uses position as proxy for time in driving force\n- Double-counts damping (2γv)\n- Missing important nonlinear damping effects\n\n**v1 improvements:**\n- Added quadratic damping\n- Cleaner parameter naming\n\n**Key insight for v2**: The driving force should ideally depend on time, but since we only have (x,v) pairs, I should:\n- Use a combination of x and v to estimate phase\n- Include more physically realistic terms\n- Ensure the structure captures chaotic/periodic behavior\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physical terms.\"\"\"\n    \n    # Linear restoring force: -ω₀²x\n    # params[0] = ω₀² (natural frequency squared)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -αx³\n    # params[1] = α (nonlinear stiffness)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping: -γv\n    # params[2] = γ (damping coefficient)\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (van der Pol type): -β(x²-1)v\n    # params[3] = β (nonlinear damping coefficient)\n    damping_nonlinear = -params[3] * (x**2 - 1.0) * v\n    \n    # Driving force: F₀sin(Ωt + φ)\n    # Since we lack explicit time, use a phase proxy from combined x,v state\n    # params[4] = F₀ (driving amplitude)\n    # params[5] = Ω (driving frequency)\n    # params[6] = φ (phase offset)\n    \n    # Estimate phase from position and velocity (Lissajous-like proxy)\n    phase = params",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.766824464779347,
+  "evaluate_time_seconds": 0.07320761680603027,
+  "usage": {
+    "prompt_tokens": 845,
+    "completion_tokens": 512,
+    "total_tokens": 1357,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 845
+  }
+}

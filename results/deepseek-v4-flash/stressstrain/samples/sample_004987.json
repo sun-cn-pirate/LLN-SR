@@ -1,0 +1,22 @@
+{
+  "sample_order": 4987,
+  "round": 1247,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Uses a piecewise model with:\n    - Linear elastic region: σ = E(T)·ε\n    - Plastic region with power-law hardening: σ = σ_y(T)·(1 + C·ε_p)^n\n    - Temperature-dependent Young's modulus and yield strength\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1] # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    alpha_y = params[4] # Temperature coefficient for yield strength (1/K)\n    n = params[5]       # Hardening exponent\n    C = params[6]       # Hardening coefficient\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region (strain <= yield strain)\n    elastic_mask = strain <= epsilon_y\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod under both elastic and plastic deformation regions, accounting for temperature effects.\n\nThe key physics to consider:\n1. **Elastic region**: Linear relationship between stress and strain (Hooke's law: σ = E·ε)\n2. **Plastic region**: Non-linear hardening behavior after yield point\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with increasing temperature\n\nThe most physically accurate model would be a piecewise function that:\n- Uses linear elasticity below yield\n- Uses power-law hardening above yield\n- Has temperature-dependent material properties\n\nHere's my implementation:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Uses a piecewise model with:\n    - Linear elastic region: σ = E(T)·ε\n    - Plastic region with power-law hardening: σ = σ_y(T)·(1 + C·ε_p)^n\n    - Temperature-dependent Young's modulus and yield strength\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1] # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    alpha_y = params[4] # Temperature coefficient for yield strength (1/K)\n    n = params[5]       # Hardening exponent\n    C = params[6]       # Hardening coefficient\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region (strain <= yield strain)\n    elastic_mask = strain <= epsilon_y\n    stress[elastic_mask] = E[elastic_mask] * strain[elastic_mask]\n    \n    # Plastic region (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.956530400086194,
+  "evaluate_time_seconds": 0.06994223594665527,
+  "usage": {
+    "prompt_tokens": 970,
+    "completion_tokens": 512,
+    "total_tokens": 1482,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 458
+  }
+}

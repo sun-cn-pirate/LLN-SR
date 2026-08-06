@@ -1,0 +1,22 @@
+{
+  "sample_order": 5251,
+  "round": 1313,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic biological responses\"\"\"\n    \n    # Monod kinetics for substrate (params[0]=max rate, params[1]=half-saturation)\n    # Add Hill coefficient for potential cooperativity\n    monod = params[0] * (s**params[2]) / (params[1]**params[2] + s**params[2])\n    \n    # Logistic growth with carrying capacity (params[3])\n    logistic = np.maximum(0, 1 - b / params[3])\n    \n    # Asymmetric temperature response (optimal temp=params[4], width=params[5])\n    # Using different rates above and below optimum\n    temp_low = (temp < params[4])\n    temp_high = (temp >= params[4])\n    temp_effect = np.zeros_like(temp)\n    temp_effect[temp_low] = np.exp(-((temp[temp_low] - params[4])**2) / (2 * params[5]**2))\n    temp_effect[temp_high] = np.exp(-((temp[temp_high] - params[4])**2) / (2 * params[6]**2))",
+  "raw_response": "Looking at this problem about E. Coli bacterial growth rate, I need to consider the key biological factors that influence bacterial growth:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - as population increases, growth rate decreases due to resource competition\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n3. **Temperature (temp)**: Bacteria have optimal growth temperature with decreased growth at extremes\n4. **pH level**: Similar to temperature, there's an optimal pH range\n\nThe first version (`equation_v0`) already captures these key relationships well with:\n- Monod kinetics for substrate\n- Logistic growth for population\n- Gaussian curves for temperature and pH optima\n\nHowever, I can improve this by considering:\n- More realistic temperature response (asymmetric curve)\n- Interaction effects between temperature and pH\n- More flexible substrate kinetics\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic biological responses\"\"\"\n    \n    # Monod kinetics for substrate (params[0]=max rate, params[1]=half-saturation)\n    # Add Hill coefficient for potential cooperativity\n    monod = params[0] * (s**params[2]) / (params[1]**params[2] + s**params[2])\n    \n    # Logistic growth with carrying capacity (params[3])\n    logistic = np.maximum(0, 1 - b / params[3])\n    \n    # Asymmetric temperature response (optimal temp=params[4], width=params[5])\n    # Using different rates above and below optimum\n    temp_low = (temp < params[4])\n    temp_high = (temp >= params[4])\n    temp_effect = np.zeros_like(temp)\n    temp_effect[temp_low] = np.exp(-((temp[temp_low] - params[4])**2) / (2 * params[5]**2))\n    temp_effect[temp_high] = np.exp(-((temp[temp_high] - params[4])**2) / (2 * params[6]**2))\n    \n    # pH response with optimal pH (params[7]) and width (params[8])\n    ph_effect =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.232020271010697,
+  "evaluate_time_seconds": 0.07130932807922363,
+  "usage": {
+    "prompt_tokens": 691,
+    "completion_tokens": 512,
+    "total_tokens": 1203,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 435
+  }
+}

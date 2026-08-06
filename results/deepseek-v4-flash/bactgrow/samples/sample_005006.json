@@ -1,0 +1,22 @@
+{
+  "sample_order": 5006,
+  "round": 1252,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with asymmetric environmental responses\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect (asymmetric Gaussian)\n    T_opt = params[2]\n    T_width_low = params[3]  # width below optimum\n    T_width_high = params[7]  # width above optimum\n    \n    # pH effect (asymmetric)\n    pH_opt = params[4]\n    pH_width_low = params[5]  # width below optimum  \n    pH_width_high = params[8]  # width above optimum\n    \n    # Density-dependent inhibition\n    K_density = params[6]\n    \n    # Substrate term (Monod)\n    substrate_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect\n    temp_diff = temp - T_opt",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH. \n\nThe standard approach in microbiology combines:\n1. **Monod kinetics** for substrate limitation\n2. **Temperature dependence** (typically Gaussian with optimal temperature)\n3. **pH dependence** (typically Gaussian with optimal pH)\n4. **Density-dependent inhibition** (logistic term)\n\nThe initial equation_v0 already captures these core relationships well. Let me refine it by considering:\n\n- **Temperature**: E. coli has an optimal growth temperature around 37°C, with sharp decline outside this range\n- **pH**: Optimal around 7.0, with significant inhibition outside 6.0-8.0 range\n- **Density effects**: Should be more pronounced at high densities\n- **Substrate**: Monod kinetics is standard, but we might want a sharper threshold effect\n\nI'll improve the model by:\n1. Making the temperature effect asymmetric (sharper decline above optimum)\n2. Making pH effect asymmetric (E. coli is more tolerant of acid than base)\n3. Adding interaction terms between environmental factors\n4. Making the density inhibition term sharper\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with asymmetric environmental responses\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect (asymmetric Gaussian)\n    T_opt = params[2]\n    T_width_low = params[3]  # width below optimum\n    T_width_high = params[7]  # width above optimum\n    \n    # pH effect (asymmetric)\n    pH_opt = params[4]\n    pH_width_low = params[5]  # width below optimum  \n    pH_width_high = params[8]  # width above optimum\n    \n    # Density-dependent inhibition\n    K_density = params[6]\n    \n    # Substrate term (Monod)\n    substrate_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect\n    temp_diff = temp - T_opt\n    temp_term = np.where(temp_diff < 0, \n                         np.exp(-(temp_diff**2) / (2 *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.397774021141231,
+  "evaluate_time_seconds": 0.0749049186706543,
+  "usage": {
+    "prompt_tokens": 752,
+    "completion_tokens": 512,
+    "total_tokens": 1264,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 368
+  }
+}

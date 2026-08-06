@@ -1,0 +1,22 @@
+{
+  "sample_order": 6408,
+  "round": 1602,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\n    \n    Uses:\n    - Temperature-dependent elastic modulus: E(T) = E0*(1 - α*(T-T_ref))\n    - Temperature-dependent yield strength: σy(T) = σy0*(1 - β*(T-T_ref))\n    - Sharp elastic-plastic transition with smooth interpolation\n    - Linear hardening in plastic region for aluminum\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]          # Young's modulus at T_ref (GPa)\n    alpha = params[1]       # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]       # Reference temperature (K)\n    sigma_y0 = params[3]    # Yield strength at T_ref (MPa)\n    K = params[4]           # Hardening modulus (MPa)\n    beta = params[5]        # Temperature softening coefficient for yield (1/K)\n    smoothness = params[6]  # Smoothness parameter for transition (higher = sharper)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    \n    # Ensure properties stay positive\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain at current temperature\n    strain_yield = sigma_y / E",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law σ = E·ε, where E decreases with temperature\n2. **Plastic region**: Yield strength decreases with temperature, and strain hardening occurs\n3. **Temperature effects**: Both modulus and yield strength typically decrease with increasing temperature\n\nThe Ramberg-Osgood model in equation_v1 provides a smooth transition but might not capture the sharp elastic-plastic boundary well. Let me create an improved version that better models the physical behavior:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\n    \n    Uses:\n    - Temperature-dependent elastic modulus: E(T) = E0*(1 - α*(T-T_ref))\n    - Temperature-dependent yield strength: σy(T) = σy0*(1 - β*(T-T_ref))\n    - Sharp elastic-plastic transition with smooth interpolation\n    - Linear hardening in plastic region for aluminum\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]          # Young's modulus at T_ref (GPa)\n    alpha = params[1]       # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]       # Reference temperature (K)\n    sigma_y0 = params[3]    # Yield strength at T_ref (MPa)\n    K = params[4]           # Hardening modulus (MPa)\n    beta = params[5]        # Temperature softening coefficient for yield (1/K)\n    smoothness = params[6]  # Smoothness parameter for transition (higher = sharper)\n    \n    # Temperature-dependent properties\n    E = E0 * (1 - alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - beta * (temp - T_ref))\n    \n    # Ensure properties stay positive\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain at current temperature\n    strain_yield = sigma_y / E\n    \n    # Calculate stress using smooth transition between elastic and plastic regions\n    # Use sigmoid-like function for smooth transition\n    transition = 1 / (1 + np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.703842604998499,
+  "evaluate_time_seconds": 0.06756305694580078,
+  "usage": {
+    "prompt_tokens": 1039,
+    "completion_tokens": 512,
+    "total_tokens": 1551,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 527
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9716,
+  "round": 2429,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with asymmetric responses and substrate inhibition.\"\"\"\n    \n    # Logistic growth term with carrying capacity\n    # params[0] = intrinsic growth rate\n    # params[1] = carrying capacity\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics with substrate inhibition (Haldane model)\n    # params[2] = half-saturation constant\n    # params[3] = inhibition constant\n    monod = s / (params[2] + s + (s**2 / params[3]))\n    \n    # Asymmetric temperature response\n    # Optimal at 37°C, sharper drop above optimal\n    # params[4] = temperature sensitivity below optimal\n    # params[5] = temperature sensitivity above optimal\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    temp_resp = np.where(temp_diff < 0, \n                        np.exp(-(temp_diff**2) / (2 * params[4]**2)),\n                        np.exp(-(temp_diff**2) / (2 * params[5]**2)))",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe first version (`equation_v0`) seems reasonable but has unnecessary clipping of negative growth rates. The second version (`equation_v1`) removes that clipping, which might be too simplistic since bacteria can't have negative growth.\n\nLet me think about what improvements could be made:\n\n1. **Temperature response**: While E. coli optimal temperature is ~37°C, the response shouldn't be purely Gaussian - it should be asymmetric (growth drops faster above optimal than below)\n2. **pH response**: Similar to temperature, the pH response should be asymmetric around the optimal pH of ~7\n3. **Substrate inhibition**: At very high substrate concentrations, growth can be inhibited\n4. **Interaction effects**: Temperature and pH effects might interact with each other\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with asymmetric responses and substrate inhibition.\"\"\"\n    \n    # Logistic growth term with carrying capacity\n    # params[0] = intrinsic growth rate\n    # params[1] = carrying capacity\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics with substrate inhibition (Haldane model)\n    # params[2] = half-saturation constant\n    # params[3] = inhibition constant\n    monod = s / (params[2] + s + (s**2 / params[3]))\n    \n    # Asymmetric temperature response\n    # Optimal at 37°C, sharper drop above optimal\n    # params[4] = temperature sensitivity below optimal\n    # params[5] = temperature sensitivity above optimal\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    temp_resp = np.where(temp_diff < 0, \n                        np.exp(-(temp_diff**2) / (2 * params[4]**2)),\n                        np.exp(-(temp_diff**2) / (2 * params[5]**2)))\n    \n    # Asymmetric pH response\n    # Optimal at 7, sharper drop above optimal\n    # params[6] = pH sensitivity below optimal",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.540846984367818,
+  "evaluate_time_seconds": 0.0712738037109375,
+  "usage": {
+    "prompt_tokens": 1056,
+    "completion_tokens": 512,
+    "total_tokens": 1568,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 32
+  }
+}

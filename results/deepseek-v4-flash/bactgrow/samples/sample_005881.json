@@ -1,0 +1,22 @@
+{
+  "sample_order": 5881,
+  "round": 1471,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version combining Monod kinetics, logistic growth, and optimal temperature/pH effects.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth term for population density\n    logistic_term = np.maximum(0, 1 - b / params[2])\n    \n    # Temperature effect (asymmetric Gaussian to account for different activation/deactivation)\n    temp_opt = params[3]\n    temp_width_low = params[4]\n    temp_width_high = params[5]\n    temp_effect = np.where(temp < temp_opt, \n                          np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width_low ** 2)),\n                          np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width_high ** 2)))\n    \n    # pH effect (symmetric Gaussian)\n    ph_opt = params[6]\n    ph_width = params[7]\n    ph_effect = np.exp(-((pH - ph_opt) ** 2) / (2 * ph_width ** 2))\n    \n    # Maximum growth rate parameter\n    max_rate = params[8]\n    \n    # Combine all effects multiplicatively\n    growth_rate = max_rate * monod_term * logistic_term * temp_effect * ph_effect\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on the physical relationships between the variables.\n\nThe key physical relationships for bacterial growth are:\n\n1. **Population density (b)**: Growth follows logistic growth - slows down as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n3. **Temperature (temp)**: Growth has an optimal temperature with decrease on both sides (typically bell-shaped curve)\n4. **pH level**: Growth has an optimal pH with decrease on both sides (typically bell-shaped curve)\n\nThe most physically meaningful equation would combine these effects. Here's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version combining Monod kinetics, logistic growth, and optimal temperature/pH effects.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth term for population density\n    logistic_term = np.maximum(0, 1 - b / params[2])\n    \n    # Temperature effect (asymmetric Gaussian to account for different activation/deactivation)\n    temp_opt = params[3]\n    temp_width_low = params[4]\n    temp_width_high = params[5]\n    temp_effect = np.where(temp < temp_opt, \n                          np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width_low ** 2)),\n                          np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width_high ** 2)))\n    \n    # pH effect (symmetric Gaussian)\n    ph_opt = params[6]\n    ph_width = params[7]\n    ph_effect = np.exp(-((pH - ph_opt) ** 2) / (2 * ph_width ** 2))\n    \n    # Maximum growth rate parameter\n    max_rate = params[8]\n    \n    # Combine all effects multiplicatively\n    growth_rate = max_rate * monod_term * logistic_term * temp_effect * ph_effect\n    \n    return growth_rate\n```\n\nThis equation captures the key physical relationships:\n\n1. **Monod kinetics**: Growth rate increases",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.644750294741243,
+  "evaluate_time_seconds": 0.07737946510314941,
+  "usage": {
+    "prompt_tokens": 542,
+    "completion_tokens": 512,
+    "total_tokens": 1054,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 286
+  }
+}

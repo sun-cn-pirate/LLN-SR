@@ -1,0 +1,22 @@
+{
+  "sample_order": 7133,
+  "round": 1784,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Model combines:\n    - Monod kinetics for substrate limitation: S/(Ks + S)\n    - Logistic growth: (1 - b/K)\n    - Temperature optimum (Gaussian): exp(-(T-Topt)²/(2σT²))\n    - pH optimum (Gaussian): exp(-(pH-pHopt)²/(2σpH²))\n    \n    Growth rate = μ_max * [S/(Ks+S)] * [1-b/K] * exp(-(T-Topt)²/2σT²) * exp(-(pH-pHopt)²/2σpH²)\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [μ_max, Ks, K, T_opt, σ_T, pH_opt, σ_pH]\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate limitation\n    # When S >> Ks, this approaches 1 (no limitation)\n    # When S << Ks, this approaches S/Ks (linear dependence)\n    substrate_term = s / (Ks + s)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on multiple environmental factors. The key physical relationships are:\n\n1. **Substrate limitation**: Monod kinetics (saturation curve)\n2. **Population density**: Logistic growth (carrying capacity)\n3. **Temperature**: Gaussian optimum (growth increases to optimal temperature, then decreases)\n4. **pH**: Gaussian optimum (similar temperature behavior)\n\nThe complete model should combine all these factors multiplicatively since they independently constrain growth:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Model combines:\n    - Monod kinetics for substrate limitation: S/(Ks + S)\n    - Logistic growth: (1 - b/K)\n    - Temperature optimum (Gaussian): exp(-(T-Topt)²/(2σT²))\n    - pH optimum (Gaussian): exp(-(pH-pHopt)²/(2σpH²))\n    \n    Growth rate = μ_max * [S/(Ks+S)] * [1-b/K] * exp(-(T-Topt)²/2σT²) * exp(-(pH-pHopt)²/2σpH²)\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [μ_max, Ks, K, T_opt, σ_T, pH_opt, σ_pH]\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate limitation\n    # When S >> Ks, this approaches 1 (no limitation)\n    # When S << Ks, this approaches S/Ks (linear dependence)\n    substrate_term = s / (Ks + s)\n    \n    # Logistic growth term for population density\n    # When b << K, this approaches 1 (no limitation)\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.627375080250204,
+  "evaluate_time_seconds": 0.07298803329467773,
+  "usage": {
+    "prompt_tokens": 936,
+    "completion_tokens": 512,
+    "total_tokens": 1448,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 424
+  }
+}

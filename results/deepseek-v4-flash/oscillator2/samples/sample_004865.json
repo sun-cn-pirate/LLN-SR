@@ -1,0 +1,22 @@
+{
+  "sample_order": 4865,
+  "round": 1217,
+  "island_id": 2,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Acceleration in a damped nonlinear oscillator with driving force.\n    \n    Model: a = -ω²·x - β·v - α·x³ - γ·x·v - δ·v²·sign(v) + F₀·sin(ω_d·t + φ) + c\n    \n    Physical interpretation:\n    - params[0]: ω² (linear stiffness coefficient)\n    - params[1]: β (linear damping coefficient)  \n    - params[2]: α (cubic nonlinearity coefficient)\n    - params[3]: γ (position-velocity coupling coefficient)\n    - params[4]: δ (nonlinear damping coefficient)\n    - params[5]: F₀ (driving force amplitude)\n    - params[6]: ω_d (driving frequency)\n    - params[7]: φ (driving phase)\n    - params[8]: c (constant offset)\n    \n    Args:\n        t: Time array\n        x: Position array\n        v: Velocity array\n        params: Array of parameters (length should be at least 9)\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Restoring force (linear + cubic nonlinearity)\n    restoring = -params[0] * x - params[2] * x**3",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring force** - typically includes linear (-kx) and nonlinear (-αx³) terms\n2. **Damping** - velocity-dependent resistance (linear -βv and potentially nonlinear terms)\n3. **Driving force** - external periodic forcing\n\nThe current versions (`equation_v0` and `equation_v1`) are already quite good. Let me analyze what improvements could be made:\n\n**For `equation_v2`, I'll consider:**\n- Using a more flexible nonlinear damping form (v²·sign(v) is reasonable)\n- Adding a cross-term between position and velocity (common in coupled systems)\n- Making the driving force more general (could include cosine component)\n- Adding a time-dependent stiffness modulation (parametric excitation)\n\nHere's my improved version:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Acceleration in a damped nonlinear oscillator with driving force.\n    \n    Model: a = -ω²·x - β·v - α·x³ - γ·x·v - δ·v²·sign(v) + F₀·sin(ω_d·t + φ) + c\n    \n    Physical interpretation:\n    - params[0]: ω² (linear stiffness coefficient)\n    - params[1]: β (linear damping coefficient)  \n    - params[2]: α (cubic nonlinearity coefficient)\n    - params[3]: γ (position-velocity coupling coefficient)\n    - params[4]: δ (nonlinear damping coefficient)\n    - params[5]: F₀ (driving force amplitude)\n    - params[6]: ω_d (driving frequency)\n    - params[7]: φ (driving phase)\n    - params[8]: c (constant offset)\n    \n    Args:\n        t: Time array\n        x: Position array\n        v: Velocity array\n        params: Array of parameters (length should be at least 9)\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Restoring force (linear + cubic nonlinearity)\n    restoring = -params[0] * x - params[2] * x**3\n    \n    # Damping (linear + nonlinear velocity-squared damping)\n    damping = -params[1] * v -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.78590944968164,
+  "evaluate_time_seconds": 0.0787954330444336,
+  "usage": {
+    "prompt_tokens": 961,
+    "completion_tokens": 512,
+    "total_tokens": 1473,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 449
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 4595,
+  "round": 1149,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics for substrate with threshold behavior\n    - Asymmetric temperature response\n    - pH tolerance with sharp boundaries\n    - Logistic density limitation with carrying capacity\n    - Temperature-pH interaction modifier\n    \"\"\"\n    \n    # Monod kinetics with modified saturation (params[0]=μmax, params[1]=Ks)\n    # Add small epsilon to avoid division by zero\n    substrate_term = params[0] * s / (params[1] + s + 1e-10)\n    \n    # Temperature response - asymmetric Gaussian\n    # params[2]=optimal temp, params[3]=width below optimal, params[4]=width above optimal\n    temp_diff = temp - params[2]\n    temp_effect = np.where(temp_diff < 0, \n                          np.exp(-0.5 * (temp_diff / params[3])**2),\n                          np.exp(-0.5 * (temp_diff / params[4])**2))\n    \n    # pH response - bell-shaped with sharp boundaries\n    # params[5]=optimal pH, params[6]=pH sensitivity\n    ph_effect = np.exp(-0.5 * ((pH - params[5]) / params[6])**2)",
+  "raw_response": "Looking at this problem, I need to create a mathematical model for E. Coli bacterial growth rate that captures the key biological relationships:\n\n1. **Substrate dependence**: Monod kinetics (saturation curve)\n2. **Temperature dependence**: Optimal temperature with Gaussian decline\n3. **pH dependence**: Optimal pH with Gaussian decline\n4. **Population density**: Logistic growth limitation\n5. **Environmental interactions**: Temperature-pH coupling\n\nLet me analyze the physical meaning:\n\n- **Monod kinetics**: Growth rate increases with substrate but saturates at high concentrations\n- **Temperature**: Bacteria grow fastest at optimal temperature (~37°C for E. coli)\n- **pH**: E. coli prefers neutral pH (~7.0)\n- **Density**: Growth slows as population approaches carrying capacity\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics for substrate with threshold behavior\n    - Asymmetric temperature response\n    - pH tolerance with sharp boundaries\n    - Logistic density limitation with carrying capacity\n    - Temperature-pH interaction modifier\n    \"\"\"\n    \n    # Monod kinetics with modified saturation (params[0]=μmax, params[1]=Ks)\n    # Add small epsilon to avoid division by zero\n    substrate_term = params[0] * s / (params[1] + s + 1e-10)\n    \n    # Temperature response - asymmetric Gaussian\n    # params[2]=optimal temp, params[3]=width below optimal, params[4]=width above optimal\n    temp_diff = temp - params[2]\n    temp_effect = np.where(temp_diff < 0, \n                          np.exp(-0.5 * (temp_diff / params[3])**2),\n                          np.exp(-0.5 * (temp_diff / params[4])**2))\n    \n    # pH response - bell-shaped with sharp boundaries\n    # params[5]=optimal pH, params[6]=pH sensitivity\n    ph_effect = np.exp(-0.5 * ((pH - params[5]) / params[6])**2)\n    \n    # Density limitation with carrying capacity (params[7]=K)\n    # Use logistic form: 1 - b/K, but bounded\n    density_effect = np.maximum(0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.983219923917204,
+  "evaluate_time_seconds": 0.0689694881439209,
+  "usage": {
+    "prompt_tokens": 671,
+    "completion_tokens": 512,
+    "total_tokens": 1183,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 31
+  }
+}

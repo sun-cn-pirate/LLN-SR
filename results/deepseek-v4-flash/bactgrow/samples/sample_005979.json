@@ -1,0 +1,22 @@
+{
+  "sample_order": 5979,
+  "round": 1495,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved bacterial growth rate model with realistic biological constraints.\n    \n    Args:\n        b: Population density\n        s: Substrate concentration\n        temp: Temperature (typically 20-45°C for E. coli)\n        pH: pH level (typically 5-9 for E. coli)\n        params: [mu_max, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K_density]\n    \"\"\"\n    # Unpack parameters with biological meaning\n    mu_max = params[0]      # Maximum specific growth rate (1/hr)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    T_min = params[2]       # Minimum growth temperature (°C) ~8\n    T_opt = params[3]       # Optimal growth temperature (°C) ~37\n    T_max = params[4]       # Maximum growth temperature (°C) ~45\n    pH_min = params[5]      # Minimum growth pH ~4.5\n    pH_opt = params[6]      # Optimal growth pH ~7\n    pH_max = params[7]      # Maximum growth pH ~9\n    K_density = params[8]   # Carrying capacity (population density)\n    \n    # Monod kinetics for substrate limitation\n    # Handle zero substrate case to avoid division by zero\n    substrate_term = np.where(s > 0, s / (Ks + s), 0)",
+  "raw_response": "Looking at the physical system of E. coli bacterial growth, I need to consider the key factors:\n\n1. **Substrate limitation** - Monod kinetics (standard for bacterial growth)\n2. **Temperature effects** - Bacteria have optimal growth temperature with decline at extremes\n3. **pH effects** - Similar optimal pH range\n4. **Population density** - Logistic growth limitation\n\nThe model should combine these multiplicative effects since they act independently on growth rate.\n\nKey improvements for `equation_v2`:\n- Use more realistic temperature response (cardinal temperature model with minimum and maximum)\n- Better pH response shape\n- Proper handling of edge cases (zero substrate, extreme conditions)\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved bacterial growth rate model with realistic biological constraints.\n    \n    Args:\n        b: Population density\n        s: Substrate concentration\n        temp: Temperature (typically 20-45°C for E. coli)\n        pH: pH level (typically 5-9 for E. coli)\n        params: [mu_max, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K_density]\n    \"\"\"\n    # Unpack parameters with biological meaning\n    mu_max = params[0]      # Maximum specific growth rate (1/hr)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    T_min = params[2]       # Minimum growth temperature (°C) ~8\n    T_opt = params[3]       # Optimal growth temperature (°C) ~37\n    T_max = params[4]       # Maximum growth temperature (°C) ~45\n    pH_min = params[5]      # Minimum growth pH ~4.5\n    pH_opt = params[6]      # Optimal growth pH ~7\n    pH_max = params[7]      # Maximum growth pH ~9\n    K_density = params[8]   # Carrying capacity (population density)\n    \n    # Monod kinetics for substrate limitation\n    # Handle zero substrate case to avoid division by zero\n    substrate_term = np.where(s > 0, s / (Ks + s), 0)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # More realistic than Gaussian",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.319742675870657,
+  "evaluate_time_seconds": 0.07794618606567383,
+  "usage": {
+    "prompt_tokens": 1062,
+    "completion_tokens": 512,
+    "total_tokens": 1574,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 422
+  }
+}

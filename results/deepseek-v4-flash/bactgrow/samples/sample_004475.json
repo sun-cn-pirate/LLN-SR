@@ -1,0 +1,22 @@
+{
+  "sample_order": 4475,
+  "round": 1119,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    - Cardinal temperature model (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    - Asymmetric pH response (params[5]=pHmin, params[6]=pHopt, params[7]=pHmax)\n    - Logistic density limitation (params[8]=carrying capacity)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * S/(Ks + S)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Rosso et al., 1995)\n    # More realistic than Gaussian - has distinct minimum, optimum, maximum\n    T = temp\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Ensure temperature is within valid range\n    T_valid = np.clip(T, Tmin + 0.01, Tmax - 0.01)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. Let me analyze the physical relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal range - too hot or too cold reduces growth\n3. **pH level**: Also has an optimal range - extreme pH values inhibit growth\n4. **Population density (b)**: Growth is limited at high densities (logistic growth)\n\nThe key insight is that these effects should combine multiplicatively since they represent independent biological constraints.\n\nLet me improve the model with better physical representations:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model with:\n    - Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    - Cardinal temperature model (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    - Asymmetric pH response (params[5]=pHmin, params[6]=pHopt, params[7]=pHmax)\n    - Logistic density limitation (params[8]=carrying capacity)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * S/(Ks + S)\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Rosso et al., 1995)\n    # More realistic than Gaussian - has distinct minimum, optimum, maximum\n    T = temp\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Ensure temperature is within valid range\n    T_valid = np.clip(T, Tmin + 0.01, Tmax - 0.01)\n    \n    # Cardinal temperature model: \n    # (T-Tmax)*(T-Tmin)^2 / ((Topt-Tmin)*((Topt-Tmin)*(T-Topt) - (Topt-Tmax)*(Topt+Tmin-2*T)))\n    temp_effect = ((T_valid - Tmax) * (T_valid - Tmin)**2) / \\\n                  ((Topt - Tmin) * ((Topt - Tmin) * (T_valid",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.909854025114328,
+  "evaluate_time_seconds": 0.06699347496032715,
+  "usage": {
+    "prompt_tokens": 1022,
+    "completion_tokens": 512,
+    "total_tokens": 1534,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 510
+  }
+}

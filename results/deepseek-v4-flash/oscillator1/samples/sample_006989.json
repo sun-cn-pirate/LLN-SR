@@ -1,0 +1,22 @@
+{
+  "sample_order": 6989,
+  "round": 1748,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂|v|v + F₀·sin(ωt)\n    \n    This represents a Duffing oscillator with:\n    - Linear and cubic spring terms (k₁, k₂)\n    - Linear and quadratic drag (c₁, c₂)\n    - Sinusoidal driving force with amplitude F₀ and frequency ω\n    \n    The key improvement is using |v|v for the quadratic drag term, which\n    properly captures the direction-dependent nature of nonlinear damping.\n    \n    Args:\n        x: Position observations (numpy array)\n        v: Velocity observations (numpy array)  \n        params: [k₁, k₂, c₁, c₂, F₀, ω, φ] where φ is phase offset\n        \n    Returns:\n        Acceleration values (numpy array)\n    \"\"\"\n    # Linear restoring force (Hooke's law)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping_linear = -params[2] * v\n    \n    # Quadratic damping (drag that depends on velocity magnitude)\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Driving force - sinusoidal with phase offset\n    # Using position as a proxy for time evolution\n    driving = params[4] * np.sin(params[5] * x + params[6])\n    \n    return spring_linear + spring_cubic + damping_linear + damping_quadratic + driving",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to think about the key physical relationships:\n\n1. **Restoring force**: Typically depends on position (Hooke's law plus nonlinear terms)\n2. **Damping**: Depends on velocity\n3. **Driving force**: External periodic forcing\n\nLet me think about what makes physical sense and what's most general:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂|v|v + F₀·sin(ωt)\n    \n    This represents a Duffing oscillator with:\n    - Linear and cubic spring terms (k₁, k₂)\n    - Linear and quadratic drag (c₁, c₂)\n    - Sinusoidal driving force with amplitude F₀ and frequency ω\n    \n    The key improvement is using |v|v for the quadratic drag term, which\n    properly captures the direction-dependent nature of nonlinear damping.\n    \n    Args:\n        x: Position observations (numpy array)\n        v: Velocity observations (numpy array)  \n        params: [k₁, k₂, c₁, c₂, F₀, ω, φ] where φ is phase offset\n        \n    Returns:\n        Acceleration values (numpy array)\n    \"\"\"\n    # Linear restoring force (Hooke's law)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping_linear = -params[2] * v\n    \n    # Quadratic damping (drag that depends on velocity magnitude)\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Driving force - sinusoidal with phase offset\n    # Using position as a proxy for time evolution\n    driving = params[4] * np.sin(params[5] * x + params[6])\n    \n    return spring_linear + spring_cubic + damping_linear + damping_quadratic + driving\n```\n\nThis version captures the essential physics:\n- **Linear spring** (k₁x) - the basic harmonic oscillator restoring force\n- **Cubic nonlinearity** (k₂",
+  "score": -0.00040056707235435336,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.303367939312011,
+  "evaluate_time_seconds": 0.2923004627227783,
+  "usage": {
+    "prompt_tokens": 944,
+    "completion_tokens": 512,
+    "total_tokens": 1456,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 560
+  }
+}

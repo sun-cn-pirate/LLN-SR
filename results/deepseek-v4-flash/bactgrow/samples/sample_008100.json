@@ -1,0 +1,22 @@
+{
+  "sample_order": 8100,
+  "round": 2025,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal ~37°C)\n    - Gaussian pH response (optimal ~7.0)\n    - Logistic population density inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, K, b_max]\n    \"\"\"\n    \n    # Ensure non-negative parameters\n    params = np.maximum(params, 1e-6)\n    \n    # 1. Monod kinetics - substrate limitation\n    # Ks is half-saturation constant (typically 0.01-10 mM)\n    substrate_term = s / (params[1] + s)\n    \n    # 2. Temperature effect - Gaussian with optimal around 37°C\n    # T_width controls temperature tolerance range\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-0.5 * (temp_diff / params[3])**2)\n    \n    # 3. pH effect - Gaussian with optimal around 7.0\n    # pH_width controls pH tolerance range\n    ph_diff = pH - params[4]",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on physical and biological principles. The key factors are:\n\n1. **Population density (b)** - affects growth through carrying capacity (logistic growth)\n2. **Substrate concentration (s)** - follows Monod kinetics (Michaelis-Menten type)\n3. **Temperature (temp)** - E. coli has optimal growth around 37°C with a Gaussian-like response\n4. **pH level** - E. coli grows best near neutral pH (7.0) with tolerance range\n\nThe most biologically accurate model would combine:\n\n- **Monod kinetics** for substrate limitation: `s/(Ks + s)`\n- **Gaussian temperature response** centered at optimal temperature\n- **Gaussian pH response** centered at optimal pH  \n- **Logistic growth inhibition** from population density\n\nHere's my improved implementation:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal ~37°C)\n    - Gaussian pH response (optimal ~7.0)\n    - Logistic population density inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, K, b_max]\n    \"\"\"\n    \n    # Ensure non-negative parameters\n    params = np.maximum(params, 1e-6)\n    \n    # 1. Monod kinetics - substrate limitation\n    # Ks is half-saturation constant (typically 0.01-10 mM)\n    substrate_term = s / (params[1] + s)\n    \n    # 2. Temperature effect - Gaussian with optimal around 37°C\n    # T_width controls temperature tolerance range\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-0.5 * (temp_diff / params[3])**2)\n    \n    # 3. pH effect - Gaussian with optimal around 7.0\n    # pH_width controls pH tolerance range\n    ph_diff = pH - params[4]\n    ph_term = np.exp(-0.5 *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.1029347577132285,
+  "evaluate_time_seconds": 0.0718843936920166,
+  "usage": {
+    "prompt_tokens": 688,
+    "completion_tokens": 512,
+    "total_tokens": 1200,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 176
+  }
+}

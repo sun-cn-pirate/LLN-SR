@@ -1,0 +1,22 @@
+{
+  "sample_order": 4901,
+  "round": 1226,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate.\n    \n    Structure:\n    - Logistic growth with carrying capacity (ensures b > K gives negative growth)\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimum ~37°C)\n    - Gaussian pH response (optimum ~7)\n    - Combined multiplicative effect\n    \"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K = params[1]           # Carrying capacity\n    Ks = params[2]          # Half-saturation constant for substrate\n    temp_opt = params[3]    # Optimal temperature (~37°C)\n    temp_sigma = params[4]  # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH (~7)\n    pH_sigma = params[6]    # pH sensitivity\n    \n    # Logistic growth term with proper carrying capacity effect\n    # When b < K: positive growth, when b = K: zero, when b > K: negative\n    logistic_term = np.maximum(1 - b / K, 0) * np.sign(1 - b / K) if b > K else (1 - b / K)\n    logistic_term = np.clip(logistic_term, -1, 1)  # Bound",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate based on:\n- Population density (b) - logistic growth makes sense\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - Gaussian response with optimal ~37°C\n- pH level - Gaussian response with optimal ~7\n\nThe current implementations have good structure but could be improved. Let me analyze the physics:\n\n1. **Population density effect**: Logistic growth with carrying capacity\n2. **Substrate effect**: Monod kinetics (saturation curve)\n3. **Temperature effect**: Gaussian with optimum around 37°C\n4. **pH effect**: Gaussian with optimum around 7\n\nThe main issue with the current versions is that they don't properly handle the carrying capacity effect - when b = K, growth should be 0, and when b > K, growth should be negative (death phase).\n\nHere's my improved version:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate.\n    \n    Structure:\n    - Logistic growth with carrying capacity (ensures b > K gives negative growth)\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimum ~37°C)\n    - Gaussian pH response (optimum ~7)\n    - Combined multiplicative effect\n    \"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum growth rate\n    K = params[1]           # Carrying capacity\n    Ks = params[2]          # Half-saturation constant for substrate\n    temp_opt = params[3]    # Optimal temperature (~37°C)\n    temp_sigma = params[4]  # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH (~7)\n    pH_sigma = params[6]    # pH sensitivity\n    \n    # Logistic growth term with proper carrying capacity effect\n    # When b < K: positive growth, when b = K: zero, when b > K: negative\n    logistic_term = np.maximum(1 - b / K, 0) * np.sign(1 - b / K) if b > K else (1 - b / K)\n    logistic_term = np.clip(logistic_term, -1, 1)  # Bound",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+  "sample_time_seconds": 7.7867043018341064,
+  "evaluate_time_seconds": 0.06975102424621582,
+  "usage": {
+    "prompt_tokens": 817,
+    "completion_tokens": 512,
+    "total_tokens": 1329,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 305
+  }
+}

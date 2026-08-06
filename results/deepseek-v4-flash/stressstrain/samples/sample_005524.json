@@ -1,0 +1,22 @@
+{
+  "sample_order": 5524,
+  "round": 1381,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Combines elastic and plastic deformation with temperature dependence:\n    - Elastic: σ = E(T)·ε\n    - Plastic: σ = σ_y(T) + K·(ε - ε_y)^n\n    - Temperature affects both E and σ_y\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus\n    # E(T) = E0 * (1 - α·(T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    # σ_y(T) = σ_y0 * (1 - β·(T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Yield strain (strain at yield point)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using logistic function\n    # Width of transition zone\n    transition_width = params[7]  # controls sharpness of elastic-plastic transition\n    \n    # Logistic function for smooth transition\n    transition = 1.0 / (1.0 + np.exp(-(strain - yield_strain) / transition_width))\n    \n    # Combine elastic and plastic regions\n    stress = elastic_stress * (1 - transition) + plastic",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod based on strain and temperature, covering both elastic and plastic deformation regions. \n\nThe physical relationships are:\n1. **Elastic region**: Stress follows Hooke's law (σ = Eε), where E depends on temperature\n2. **Plastic region**: Stress follows work hardening behavior after yield point\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nHere's my implementation:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Combines elastic and plastic deformation with temperature dependence:\n    - Elastic: σ = E(T)·ε\n    - Plastic: σ = σ_y(T) + K·(ε - ε_y)^n\n    - Temperature affects both E and σ_y\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus\n    # E(T) = E0 * (1 - α·(T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    # σ_y(T) = σ_y0 * (1 - β·(T - T_ref))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Yield strain (strain at yield point)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic stress (Hooke's law)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using logistic function\n    # Width of transition zone\n    transition_width = params[7]  # controls sharpness of elastic-plastic transition\n    \n    # Logistic function for smooth transition\n    transition = 1.0 / (1.0 + np.exp(-(strain - yield_strain) / transition_width))\n    \n    # Combine elastic and plastic regions\n    stress = elastic_stress * (1 - transition) + plastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'plastic' is not defined",
+  "sample_time_seconds": 5.42649157717824,
+  "evaluate_time_seconds": 0.0670769214630127,
+  "usage": {
+    "prompt_tokens": 912,
+    "completion_tokens": 512,
+    "total_tokens": 1424,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 16
+  }
+}

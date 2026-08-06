@@ -1,0 +1,22 @@
+{
+  "sample_order": 9828,
+  "round": 2457,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Complete damped nonlinear oscillator with driving force.\n    \n    Physical model: ẍ = -kx - αx³ - bv - γv³ + F₀sin(ωt)\n    Since we don't have time, we use position-dependent driving as approximation.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k, α, b, γ, F₀, ω, φ] - spring constant, cubic stiffness,\n               linear damping, cubic damping, driving amplitude, frequency, phase\n    \"\"\"\n    \n    # Physical parameters\n    k = params[0]      # Linear spring constant (stiffness)\n    alpha = params[1]  # Cubic stiffness coefficient (Duffing term)\n    b = params[2]      # Linear damping coefficient\n    gamma = params[3]  # Cubic damping coefficient\n    \n    # Driving force parameters\n    F0 = params[4]     # Driving force amplitude\n    omega = params[5]  # Driving frequency\n    phi = params[6]    # Phase offset",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Linear spring force**: -kx (Hooke's law)\n2. **Nonlinear spring force**: -αx³ (Duffing nonlinearity)\n3. **Linear damping**: -bv (viscous damping)\n4. **Nonlinear damping**: -γv³ or -γ|v|v (nonlinear drag)\n5. **Driving force**: Periodic forcing term\n\nThe challenge is representing the driving force (which typically depends on time) using only position and velocity. Since we don't have time as an input, I need to think about how to encode the periodic nature.\n\nLooking at the provided versions:\n- v0 uses `np.arctan2(v, x)` to reconstruct phase, which is clever but might not capture the true time dependence\n- v1 uses `np.sin(params[4] * x + params[5])` which encodes forcing as a function of position\n- v2 should improve upon these\n\nThe most physically accurate representation would be one that captures all the force components while being robust to the missing time variable. Let me provide a cleaner implementation:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Complete damped nonlinear oscillator with driving force.\n    \n    Physical model: ẍ = -kx - αx³ - bv - γv³ + F₀sin(ωt)\n    Since we don't have time, we use position-dependent driving as approximation.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k, α, b, γ, F₀, ω, φ] - spring constant, cubic stiffness,\n               linear damping, cubic damping, driving amplitude, frequency, phase\n    \"\"\"\n    \n    # Physical parameters\n    k = params[0]      # Linear spring constant (stiffness)\n    alpha = params[1]  # Cubic stiffness coefficient (Duffing term)\n    b = params[2]      # Linear damping coefficient\n    gamma = params[3]  # Cubic damping coefficient\n    \n    # Driving force parameters\n    F0 = params[4]     # Driving force amplitude\n    omega = params[5]  # Driving frequency\n    phi = params[6]    # Phase offset",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.774069468956441,
+  "evaluate_time_seconds": 0.07772088050842285,
+  "usage": {
+    "prompt_tokens": 800,
+    "completion_tokens": 512,
+    "total_tokens": 1312,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 800
+  }
+}

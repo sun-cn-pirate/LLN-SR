@@ -1,0 +1,22 @@
+{
+  "sample_order": 7747,
+  "round": 1937,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with logistic growth and better parameterization.\"\"\"\n    \n    # Parameters:\n    # params[0]: μ_max (maximum specific growth rate, 1/hour)\n    # params[1]: K_s (half-saturation constant for substrate, g/L)\n    # params[2]: T_opt (optimal temperature, °C) - typically ~37°C for E. coli\n    # params[3]: T_width (temperature sensitivity, °C) - controls how quickly growth drops off\n    # params[4]: pH_opt (optimal pH) - typically ~7.0 for E. coli\n    # params[5]: pH_width (pH sensitivity) - controls how quickly growth drops off\n    # params[6]: K (carrying capacity, cells/mL) - maximum population density\n    \n    # Monod kinetics for substrate limitation\n    # μ_substrate = μ_max * s / (K_s + s)\n    # At low substrate: growth ∝ s, at high substrate: growth → μ_max\n    monod_term = np.clip(s / (params[1] + s), 0, 1)\n    \n    # Temperature effect using Gaussian function\n    # Optimal at T_opt, decreases symmetrically as temperature deviates\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n1. Population density (b) - affects growth through logistic/carrying capacity\n2. Substrate concentration (s) - Monod kinetics for nutrient limitation\n3. Temperature (temp) - optimal temperature with Gaussian response\n4. pH level - optimal pH with Gaussian response\n\nThe most physically meaningful model would combine:\n- **Monod kinetics** for substrate limitation: μ = μ_max * s/(K_s + s)\n- **Gaussian temperature response** with optimal temperature around 37°C for E. coli\n- **Gaussian pH response** with optimal pH around 7.0 for E. coli\n- **Logistic growth term** accounting for population density limitation\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with logistic growth and better parameterization.\"\"\"\n    \n    # Parameters:\n    # params[0]: μ_max (maximum specific growth rate, 1/hour)\n    # params[1]: K_s (half-saturation constant for substrate, g/L)\n    # params[2]: T_opt (optimal temperature, °C) - typically ~37°C for E. coli\n    # params[3]: T_width (temperature sensitivity, °C) - controls how quickly growth drops off\n    # params[4]: pH_opt (optimal pH) - typically ~7.0 for E. coli\n    # params[5]: pH_width (pH sensitivity) - controls how quickly growth drops off\n    # params[6]: K (carrying capacity, cells/mL) - maximum population density\n    \n    # Monod kinetics for substrate limitation\n    # μ_substrate = μ_max * s / (K_s + s)\n    # At low substrate: growth ∝ s, at high substrate: growth → μ_max\n    monod_term = np.clip(s / (params[1] + s), 0, 1)\n    \n    # Temperature effect using Gaussian function\n    # Optimal at T_opt, decreases symmetrically as temperature deviates\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect using Gaussian function\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.700986657291651,
+  "evaluate_time_seconds": 0.07366681098937988,
+  "usage": {
+    "prompt_tokens": 932,
+    "completion_tokens": 512,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 420
+  }
+}

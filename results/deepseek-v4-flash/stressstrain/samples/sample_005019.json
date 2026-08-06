@@ -1,0 +1,22 @@
+{
+  "sample_order": 5019,
+  "round": 1255,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at reference temperature (GPa)\n    alpha = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]    # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]        # Strain hardening exponent\n    beta = params[5]     # Temperature softening coefficient for yield strength (1/K)\n    K = params[6]        # Strength coefficient for plastic region\n    \n    # Temperature-dependent properties\n    dT = temp - T_ref\n    E = E0 * (1 - alpha * dT)\n    sigma_y = sigma_y0 * (1 - beta * dT)\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Handle zero and negative strain carefully\n    strain_abs = np.abs(strain)\n    strain_abs = np.maximum(strain_abs, 1e-10)\n    \n    # Yield strain\n    strain_y = sigma_y / E\n    \n    # For elastic region (strain < yield strain)\n    elastic_mask = strain_abs < strain_y\n    \n    # For plastic region (strain >= yield strain)\n    plastic_mask = ~elastic_mask\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region: Hooke's law\n    stress[elastic_mask] = E[elastic_mask] * strain_abs[elastic_mask]",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic deformation regions with temperature dependence. \n\nThe key physical relationships are:\n1. In the elastic region: stress = E(T) × strain (Hooke's law)\n2. In the plastic region: stress follows a hardening law with temperature-dependent yield strength\n3. Temperature affects both Young's modulus and yield strength\n\nLet me design a mathematical function that captures these behaviors:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at reference temperature (GPa)\n    alpha = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]    # Reference temperature (K)\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa)\n    n = params[4]        # Strain hardening exponent\n    beta = params[5]     # Temperature softening coefficient for yield strength (1/K)\n    K = params[6]        # Strength coefficient for plastic region\n    \n    # Temperature-dependent properties\n    dT = temp - T_ref\n    E = E0 * (1 - alpha * dT)\n    sigma_y = sigma_y0 * (1 - beta * dT)\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Handle zero and negative strain carefully\n    strain_abs = np.abs(strain)\n    strain_abs = np.maximum(strain_abs, 1e-10)\n    \n    # Yield strain\n    strain_y = sigma_y / E\n    \n    # For elastic region (strain < yield strain)\n    elastic_mask = strain_abs < strain_y\n    \n    # For plastic region (strain >= yield strain)\n    plastic_mask = ~elastic_mask\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region: Hooke's law\n    stress[elastic_mask] = E[elastic_mask] * strain_abs[elastic_mask]\n    \n    # Plastic region: yield stress + power-law hardening\n    if np.any(plastic_mask):\n        plastic_strain =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.209827974904329,
+  "evaluate_time_seconds": 0.06932997703552246,
+  "usage": {
+    "prompt_tokens": 1025,
+    "completion_tokens": 512,
+    "total_tokens": 1537,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 897
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 7546,
+  "round": 1887,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological responses.\"\"\"\n    \n    # Core Monod kinetics parameters\n    mu_max = params[0]  # Maximum growth rate\n    K_s = params[1]     # Half-saturation constant for substrate\n    \n    # Temperature parameters (asymmetric response)\n    T_opt = params[2]   # Optimal temperature\n    T_low = params[3]   # Temperature sensitivity below optimum\n    T_high = params[4]  # Temperature sensitivity above optimum\n    \n    # pH parameters (asymmetric response)\n    pH_opt = params[5]  # Optimal pH\n    pH_low = params[6]  # pH sensitivity below optimum\n    pH_high = params[7] # pH sensitivity above optimum\n    \n    # Density inhibition parameters\n    K_density = params[8]  # Carrying capacity\n    n_inhib = params[9]    # Inhibition exponent\n    \n    # Substrate limitation (Monod)\n    substrate_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect\n    temp_term = np.where(temp < T_opt,\n                        np.exp(-((temp - T_opt)**2) / (2 * T_low**2)),\n                        np.exp(-((temp - T_opt)**2) / (2 * T_high**2)))",
+  "raw_response": "Looking at this problem, I need to think about the biological and physical principles governing bacterial growth rate. The key relationships are:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal temperature with decline on both sides (Gaussian-like)\n3. **pH**: Also has an optimal pH with decline on both sides (Gaussian-like)\n4. **Population density (b)**: High density inhibits growth (logistic/carrying capacity effect)\n\nThe current versions already capture these main effects, but I can improve by:\n- Making the temperature and pH effects asymmetric (more realistic)\n- Adding interaction terms between factors\n- Using Arrhenius-like temperature dependence for the rising portion\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological responses.\"\"\"\n    \n    # Core Monod kinetics parameters\n    mu_max = params[0]  # Maximum growth rate\n    K_s = params[1]     # Half-saturation constant for substrate\n    \n    # Temperature parameters (asymmetric response)\n    T_opt = params[2]   # Optimal temperature\n    T_low = params[3]   # Temperature sensitivity below optimum\n    T_high = params[4]  # Temperature sensitivity above optimum\n    \n    # pH parameters (asymmetric response)\n    pH_opt = params[5]  # Optimal pH\n    pH_low = params[6]  # pH sensitivity below optimum\n    pH_high = params[7] # pH sensitivity above optimum\n    \n    # Density inhibition parameters\n    K_density = params[8]  # Carrying capacity\n    n_inhib = params[9]    # Inhibition exponent\n    \n    # Substrate limitation (Monod)\n    substrate_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect\n    temp_term = np.where(temp < T_opt,\n                        np.exp(-((temp - T_opt)**2) / (2 * T_low**2)),\n                        np.exp(-((temp - T_opt)**2) / (2 * T_high**2)))\n    \n    # Asymmetric pH effect\n    pH_term = np.where(pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.763490977697074,
+  "evaluate_time_seconds": 0.0698709487915039,
+  "usage": {
+    "prompt_tokens": 829,
+    "completion_tokens": 512,
+    "total_tokens": 1341,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 61
+  }
+}

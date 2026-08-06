@@ -1,0 +1,22 @@
+{
+  "sample_order": 7769,
+  "round": 1943,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric)\n    - Modified pH response\n    - Logistic density dependence\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (°C)\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_opt, pH_width, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s/(Ks + s)\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth increases from T_min to T_opt, then decreases to T_max\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature response using a modified Ratkowsky equation\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    # Below optimal: (T - T_min)^2 * (T_opt - T_min)^-2\n    below_opt = valid_temp & (temp <= T_opt)\n    temp_term[below_opt] = ((temp[below_opt] - T_min) / (T_opt - T_min))**2",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Substrate concentration (Monod kinetics)**: Growth increases with substrate but saturates\n2. **Temperature**: Growth has an optimal temperature with decline on both sides\n3. **pH**: Similar to temperature, optimal pH with decline away from it\n4. **Population density**: Growth decreases at high densities (carrying capacity)\n\nThe current versions use Gaussian functions for temperature and pH effects, which are reasonable. However, I can improve this by considering:\n\n- **Cardinal temperature model**: More biologically accurate than symmetric Gaussian\n- **pH effects**: Often asymmetric in reality\n- **Density effects**: Should be more gradual\n\nLet me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric)\n    - Modified pH response\n    - Logistic density dependence\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (°C)\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_opt, pH_width, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s/(Ks + s)\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth increases from T_min to T_opt, then decreases to T_max\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature response using a modified Ratkowsky equation\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    \n    # Below optimal: (T - T_min)^2 * (T_opt - T_min)^-2\n    below_opt = valid_temp & (temp <= T_opt)\n    temp_term[below_opt] = ((temp[below_opt] - T_min) / (T_opt - T_min))**2\n    \n    # Above optimal:",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.444806955754757,
+  "evaluate_time_seconds": 0.0734257698059082,
+  "usage": {
+    "prompt_tokens": 905,
+    "completion_tokens": 512,
+    "total_tokens": 1417,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 393
+  }
+}

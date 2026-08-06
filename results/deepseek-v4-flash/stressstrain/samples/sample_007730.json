@@ -1,0 +1,22 @@
+{
+  "sample_order": 7730,
+  "round": 1933,
+  "island_id": 1,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physics and parameter scaling.\"\"\"\n    \n    # Physical parameters (using physically reasonable initial estimates)\n    E0 = params[0] * 70.0           # Young's modulus at reference temp (GPa) - Aluminum ~70 GPa\n    alpha_E = params[1] * 0.001     # Temperature coefficient for E (1/K) - typically ~0.0005/K\n    T_ref = params[2] * 300.0       # Reference temperature (K) - room temperature\n    sigma_y0 = params[3] * 100.0    # Initial yield stress at T_ref (MPa) - Aluminum ~100 MPa\n    alpha_y = params[4] * 0.001     # Temperature coefficient for yield stress (1/K)\n    K = params[5] * 100.0           # Strain hardening coefficient (MPa)\n    n = params[6] * 0.5             # Strain hardening exponent (typically 0.2-0.5)\n    m = params[7] * 100.0           # Transition sharpness parameter\n    \n    # Temperature-dependent properties (exponential degradation with physical bounds)\n    E_T = E0 * np.exp(-alpha_E * np.maximum(temp - T_ref, 0))\n    sigma_y = sigma_y0 * np.exp(-alpha_y * np.maximum(temp - T_ref, 0))\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E_T",
+  "raw_response": "Looking at this problem, I need to understand the physical relationship between stress, strain, and temperature in an aluminum rod across both elastic and plastic regions.\n\nThe key physics here are:\n1. **Elastic region**: Follows Hooke's law (σ = E·ε), where E depends on temperature\n2. **Plastic region**: Follows a hardening law (like power-law hardening), where yield stress depends on temperature\n3. **Transition**: There's a smooth or sharp transition at the yield point\n\nThe current versions have some issues:\n- `equation_v0` uses exponential temperature degradation but might have parameter scaling issues\n- `equation_v1` uses linear degradation but creates a sharp transition that might not be physical\n\nLet me create an improved version that captures the physics more accurately:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physics and parameter scaling.\"\"\"\n    \n    # Physical parameters (using physically reasonable initial estimates)\n    E0 = params[0] * 70.0           # Young's modulus at reference temp (GPa) - Aluminum ~70 GPa\n    alpha_E = params[1] * 0.001     # Temperature coefficient for E (1/K) - typically ~0.0005/K\n    T_ref = params[2] * 300.0       # Reference temperature (K) - room temperature\n    sigma_y0 = params[3] * 100.0    # Initial yield stress at T_ref (MPa) - Aluminum ~100 MPa\n    alpha_y = params[4] * 0.001     # Temperature coefficient for yield stress (1/K)\n    K = params[5] * 100.0           # Strain hardening coefficient (MPa)\n    n = params[6] * 0.5             # Strain hardening exponent (typically 0.2-0.5)\n    m = params[7] * 100.0           # Transition sharpness parameter\n    \n    # Temperature-dependent properties (exponential degradation with physical bounds)\n    E_T = E0 * np.exp(-alpha_E * np.maximum(temp - T_ref, 0))\n    sigma_y = sigma_y0 * np.exp(-alpha_y * np.maximum(temp - T_ref, 0))\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E_T\n    \n    # Elastic stress (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.428514437284321,
+  "evaluate_time_seconds": 0.0680232048034668,
+  "usage": {
+    "prompt_tokens": 1016,
+    "completion_tokens": 512,
+    "total_tokens": 1528,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 888
+  }
+}

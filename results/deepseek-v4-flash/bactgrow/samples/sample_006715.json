@@ -1,0 +1,22 @@
+{
+  "sample_order": 6715,
+  "round": 1679,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced model with more flexible environmental responses.\n    \n    Args:\n        b: Population density\n        s: Substrate concentration\n        temp: Temperature\n        pH: pH level\n        params: [mu_max, Ks, T_opt, T_width, T_skew, pH_opt, pH_width, K_b, n_hill, offset]\n    \"\"\"\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature response width\n    T_skew = params[4]      # Temperature asymmetry parameter\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH response width\n    K_b = params[7]         # Density inhibition constant\n    n_hill = params[8]      # Hill coefficient for density effect\n    offset = params[9]      # Baseline offset\n    \n    # Monod kinetics for substrate (with slight flexibility)\n    substrate_term = s / (s + Ks)\n    \n    # Temperature effect using asymmetric Gaussian (allows for skew)\n    T_diff = temp - T_opt\n    T_term = np.exp(-(T_diff**2) / (2 * T_width**2 * (1 + T_skew * T_diff)))\n    T_term = np.clip(T_term, 0, 1)  # Ensure positive\n    \n    # pH effect with asymmetric response\n    pH_diff = pH - pH_opt",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering:\n1. Population density (b) - logistic growth limitation\n2. Substrate concentration (s) - Monod kinetics\n3. Temperature (temp) - optimal temperature effects\n4. pH level - optimal pH effects\n\nThe physical relationships suggest:\n- Substrate follows Michaelis-Menten/Monod kinetics: s/(Ks + s)\n- Temperature and pH typically show optimal curves (Gaussian-like)\n- Population density causes logistic inhibition\n\nLet me design an improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced model with more flexible environmental responses.\n    \n    Args:\n        b: Population density\n        s: Substrate concentration\n        temp: Temperature\n        pH: pH level\n        params: [mu_max, Ks, T_opt, T_width, T_skew, pH_opt, pH_width, K_b, n_hill, offset]\n    \"\"\"\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature response width\n    T_skew = params[4]      # Temperature asymmetry parameter\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH response width\n    K_b = params[7]         # Density inhibition constant\n    n_hill = params[8]      # Hill coefficient for density effect\n    offset = params[9]      # Baseline offset\n    \n    # Monod kinetics for substrate (with slight flexibility)\n    substrate_term = s / (s + Ks)\n    \n    # Temperature effect using asymmetric Gaussian (allows for skew)\n    T_diff = temp - T_opt\n    T_term = np.exp(-(T_diff**2) / (2 * T_width**2 * (1 + T_skew * T_diff)))\n    T_term = np.clip(T_term, 0, 1)  # Ensure positive\n    \n    # pH effect with asymmetric response\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff**2) / (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.291925150901079,
+  "evaluate_time_seconds": 0.07045102119445801,
+  "usage": {
+    "prompt_tokens": 964,
+    "completion_tokens": 512,
+    "total_tokens": 1476,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 68
+  }
+}

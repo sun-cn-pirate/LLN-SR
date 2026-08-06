@@ -1,0 +1,22 @@
+{
+  "sample_order": 8210,
+  "round": 2053,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Cardinal Temperature Model with asymmetry\n    # params[1] = minimum growth temperature\n    # params[2] = optimal growth temperature  \n    # params[3] = maximum growth temperature\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Cardinal temperature model (Ratkowsky et al.)\n    if T_opt > T_min and T_max > T_opt:\n        temp_effect = np.zeros_like(temp)\n        mask = (temp > T_min) & (temp < T_max)\n        temp_effect[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[mask] - T_opt) - \n                                              (T_opt - T_max) * (T_opt + T_min - 2*temp[mask])))\n        temp_effect = np.clip(temp_effect, 0, None)\n    else:\n        temp_effect = np.exp(-0.5 * ((temp - params[2]) / params[4])**2)\n    \n    # pH effect - asymmetric bell curve\n    # params[5] = optimal pH\n    # params[6] = pH width parameter\n    pH_opt = params[5]\n    pH_width",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH. This is a classic microbial growth kinetics problem.\n\nThe key physical relationships are:\n1. **Substrate limitation**: Monod kinetics (s/(Ks + s))\n2. **Temperature effect**: Optimal temperature around 37°C with decline at both extremes\n3. **pH effect**: Optimal pH around 7.0 with decline at both extremes  \n4. **Population density**: Logistic growth or density-dependent effects\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    monod_term = s / (params[0] + s)\n    \n    # Temperature effect - Cardinal Temperature Model with asymmetry\n    # params[1] = minimum growth temperature\n    # params[2] = optimal growth temperature  \n    # params[3] = maximum growth temperature\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Cardinal temperature model (Ratkowsky et al.)\n    if T_opt > T_min and T_max > T_opt:\n        temp_effect = np.zeros_like(temp)\n        mask = (temp > T_min) & (temp < T_max)\n        temp_effect[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[mask] - T_opt) - \n                                              (T_opt - T_max) * (T_opt + T_min - 2*temp[mask])))\n        temp_effect = np.clip(temp_effect, 0, None)\n    else:\n        temp_effect = np.exp(-0.5 * ((temp - params[2]) / params[4])**2)\n    \n    # pH effect - asymmetric bell curve\n    # params[5] = optimal pH\n    # params[6] = pH width parameter\n    pH_opt = params[5]\n    pH_width",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'pH_width' is not defined",
+  "sample_time_seconds": 4.901244178880006,
+  "evaluate_time_seconds": 0.06920814514160156,
+  "usage": {
+    "prompt_tokens": 974,
+    "completion_tokens": 512,
+    "total_tokens": 1486,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 462
+  }
+}

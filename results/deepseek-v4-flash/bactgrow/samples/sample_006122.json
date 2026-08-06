@@ -1,0 +1,22 @@
+{
+  "sample_order": 6122,
+  "round": 1531,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with inflection (CTMI)\n    - pH inhibition model\n    - Logistic growth with carrying capacity\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]       # Maximum specific growth rate (1/hr)\n    Ks = params[1]           # Half-saturation constant for substrate (mg/L)\n    T_min = params[2]        # Minimum temperature (°C)\n    T_opt = params[3]        # Optimal temperature (°C)\n    T_max = params[4]        # Maximum temperature (°C)\n    pH_min = params[5]       # Minimum pH\n    pH_opt = params[6]       # Optimal pH\n    pH_max = params[7]       # Maximum pH\n    K = params[8]            # Carrying capacity (cells/mL)\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Cardinal Temperature Model with Inflection (CTMI)\n    # Normalized temperature factor\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that represents E. Coli bacterial growth rate with inputs:\n- b: population density\n- s: substrate concentration  \n- temp: temperature\n- pH: pH level\n\nBased on biological knowledge, bacterial growth typically follows:\n1. **Monod kinetics** for substrate limitation: μ = μ_max * s/(Ks + s)\n2. **Temperature dependence** - typically has an optimal temperature with decline on both sides\n3. **pH dependence** - also has an optimal pH range\n4. **Population density effects** - logistic growth or inhibition at high density\n\nThe current functions have issues:\n- `equation_v0` uses a Hill function for population density which might not be appropriate\n- `equation_v1` uses linear population density which is unrealistic\n- Both miss important interaction effects\n\nLet me create a more comprehensive function:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for E. Coli bacterial growth rate\n    \n    Combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with inflection (CTMI)\n    - pH inhibition model\n    - Logistic growth with carrying capacity\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]       # Maximum specific growth rate (1/hr)\n    Ks = params[1]           # Half-saturation constant for substrate (mg/L)\n    T_min = params[2]        # Minimum temperature (°C)\n    T_opt = params[3]        # Optimal temperature (°C)\n    T_max = params[4]        # Maximum temperature (°C)\n    pH_min = params[5]       # Minimum pH\n    pH_opt = params[6]       # Optimal pH\n    pH_max = params[7]       # Maximum pH\n    K = params[8]            # Carrying capacity (cells/mL)\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Cardinal Temperature Model with Inflection (CTMI)\n    # Normalized temperature factor\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = ((temp[mask] - T_max) * (temp[mask] -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.012226565275341,
+  "evaluate_time_seconds": 0.07266426086425781,
+  "usage": {
+    "prompt_tokens": 866,
+    "completion_tokens": 512,
+    "total_tokens": 1378,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 354
+  }
+}

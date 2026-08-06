@@ -1,0 +1,22 @@
+{
+  "sample_order": 7707,
+  "round": 1927,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological responses.\"\"\"\n    \n    # Logistic growth for population density\n    # params[0] = intrinsic growth rate, params[1] = carrying capacity\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate\n    # params[2] = half-saturation constant\n    monod = s / (params[2] + s)\n    \n    # Temperature response - asymmetric Gaussian (Cardinal Temperature Model)\n    # E. coli grows between ~20-45°C, optimal at 37°C\n    T_min, T_opt, T_max = 20.0, 37.0, 45.0\n    temp_resp = np.where(\n        temp < T_opt,\n        ((temp - T_min) / (T_opt - T_min)) ** params[3],\n        ((T_max - temp) / (T_max - T_opt)) ** params[4]\n    )\n    temp_resp = np.clip(temp_resp, 0, 1)\n    \n    # pH response - broader plateau near optimum, sharper decline at extremes\n    # E. coli grows best at pH 6-8, optimal at 7\n    pH_opt = 7.0\n    pH_width = params[5]  # pH sensitivity parameter",
+  "raw_response": "Looking at this E. coli bacterial growth rate problem, I need to consider the biological factors that affect growth:\n\n1. **Population density (b)**: Logistic growth model is appropriate - growth slows as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics describe substrate-limited growth\n3. **Temperature (temp)**: E. coli has optimal growth around 37°C with decline at temperature extremes\n4. **pH level**: E. coli grows best near neutral pH (~7) with decline at acidic/basic conditions\n\nThe key improvement over v1 would be to consider:\n- The possibility of more complex temperature responses (asymmetric, not just Gaussian)\n- The interaction between temperature and pH\n- The possibility that pH affects substrate utilization\n\nHere's my refined version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological responses.\"\"\"\n    \n    # Logistic growth for population density\n    # params[0] = intrinsic growth rate, params[1] = carrying capacity\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate\n    # params[2] = half-saturation constant\n    monod = s / (params[2] + s)\n    \n    # Temperature response - asymmetric Gaussian (Cardinal Temperature Model)\n    # E. coli grows between ~20-45°C, optimal at 37°C\n    T_min, T_opt, T_max = 20.0, 37.0, 45.0\n    temp_resp = np.where(\n        temp < T_opt,\n        ((temp - T_min) / (T_opt - T_min)) ** params[3],\n        ((T_max - temp) / (T_max - T_opt)) ** params[4]\n    )\n    temp_resp = np.clip(temp_resp, 0, 1)\n    \n    # pH response - broader plateau near optimum, sharper decline at extremes\n    # E. coli grows best at pH 6-8, optimal at 7\n    pH_opt = 7.0\n    pH_width = params[5]  # pH sensitivity parameter\n    \n    # Asymmetric pH response (more sensitive to acidic conditions",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.801103490870446,
+  "evaluate_time_seconds": 0.12407398223876953,
+  "usage": {
+    "prompt_tokens": 842,
+    "completion_tokens": 512,
+    "total_tokens": 1354,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 458
+  }
+}

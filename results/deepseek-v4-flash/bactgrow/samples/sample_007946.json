@@ -1,0 +1,22 @@
+{
+  "sample_order": 7946,
+  "round": 1987,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with realistic biological constraints and interactions.\"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity for density effect\n    T_opt = params[3]       # Optimal temperature\n    T_min = params[4]       # Minimum temperature for growth\n    T_max = params[5]       # Maximum temperature for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_tolerance = params[7] # pH tolerance range\n    \n    # Substrate limitation (Monod kinetics) - always positive\n    substrate_term = s / (K_s + s)\n    \n    # Density-dependent inhibition (logistic with positive term)\n    density_term = np.maximum(1 - b / K_b, 0)\n    \n    # Temperature effect - asymmetric using square root function\n    # This better represents enzyme activity: sharp decline at high T, gradual at low T\n    T_range = T_max - T_min\n    temp_normalized = (temp - T_min) / T_range",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on:\n- Population density (b) - should have a limiting effect\n- Substrate concentration (s) - should follow Monod kinetics\n- Temperature (temp) - should have an optimal range\n- pH level - should have an optimal range\n\nThe current implementations use multiplicative combinations of:\n1. Monod kinetics for substrate\n2. Density-dependent inhibition (logistic or exponential)\n3. Gaussian-like temperature response\n4. Gaussian-like pH response\n\nHowever, I notice several potential issues:\n- The density term can go negative in v1 (if b > K_b)\n- Temperature and pH effects might be too symmetric\n- The combination might not capture real bacterial growth dynamics\n\nLet me create an improved version that:\n1. Ensures all terms are positive\n2. Uses more realistic temperature response (asymmetric)\n3. Accounts for interaction effects\n4. Has physically meaningful parameters\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with realistic biological constraints and interactions.\"\"\"\n    \n    # Parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity for density effect\n    T_opt = params[3]       # Optimal temperature\n    T_min = params[4]       # Minimum temperature for growth\n    T_max = params[5]       # Maximum temperature for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_tolerance = params[7] # pH tolerance range\n    \n    # Substrate limitation (Monod kinetics) - always positive\n    substrate_term = s / (K_s + s)\n    \n    # Density-dependent inhibition (logistic with positive term)\n    density_term = np.maximum(1 - b / K_b, 0)\n    \n    # Temperature effect - asymmetric using square root function\n    # This better represents enzyme activity: sharp decline at high T, gradual at low T\n    T_range = T_max - T_min\n    temp_normalized = (temp - T_min) / T_range\n    temp_term = np.maximum(temp_normalized * np.sqrt(np.maximum(1 - temp_normalized, 0)), ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.9024672862142324,
+  "evaluate_time_seconds": 0.13412141799926758,
+  "usage": {
+    "prompt_tokens": 934,
+    "completion_tokens": 512,
+    "total_tokens": 1446,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 294
+  }
+}

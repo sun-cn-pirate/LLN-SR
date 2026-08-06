@@ -1,0 +1,22 @@
+{
+  "sample_order": 9430,
+  "round": 2358,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping\n    a = -ω₀²x - βx³ - γv\n    \n    Where:\n    - ω₀² is the linear spring constant (params[0])\n    - β is the cubic nonlinearity coefficient (params[1])  \n    - γ is the damping coefficient (params[2])\n    \n    This represents the autonomous (undriven) dynamics. Without explicit\n    time information, we cannot properly model the external driving force.\n    \"\"\"\n    \n    # Linear restoring force (spring): -ω₀²x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γv\n    linear_damping = -params[2] * v\n    \n    # Total acceleration (autonomous dynamics)\n    acceleration = linear_restoring + nonlinear_restoring + linear_damping\n    \n    return acceleration",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to think about the physics more carefully. \n\nThe standard Duffing oscillator with damping and driving force has the form:\nm·a = -k·x - β·x³ - γ·v + F₀·sin(ωt)\n\nSince we only have position and velocity (not time), I need to think about how to handle the driving force. The key insight is that in a driven oscillator, the system's state at any instant encodes the phase information needed.\n\nHowever, using position and velocity directly as proxies for time-dependent forcing is problematic because:\n1. The driving force depends on absolute time, not the system state\n2. Using x and v to synthesize a forcing term would create feedback that doesn't match the physics\n\nA more physically sound approach would be to recognize that without explicit time information, we can only model the autonomous (undriven) components. Let me provide a cleaner version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping\n    a = -ω₀²x - βx³ - γv\n    \n    Where:\n    - ω₀² is the linear spring constant (params[0])\n    - β is the cubic nonlinearity coefficient (params[1])  \n    - γ is the damping coefficient (params[2])\n    \n    This represents the autonomous (undriven) dynamics. Without explicit\n    time information, we cannot properly model the external driving force.\n    \"\"\"\n    \n    # Linear restoring force (spring): -ω₀²x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γv\n    linear_damping = -params[2] * v\n    \n    # Total acceleration (autonomous dynamics)\n    acceleration = linear_restoring + nonlinear_restoring + linear_damping\n    \n    return acceleration\n```\n\nThis formulation captures the essential physics:\n- **Linear restoring force** (-ω₀²x): Represents the harmonic oscillator backbone\n- **Cubic nonlinearity** (-βx³): The Duffing term that introduces amplitude-dependent frequency\n- **Linear damping**",
+  "score": -0.00041475152183792117,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.320753236301243,
+  "evaluate_time_seconds": 0.1397721767425537,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 512,
+    "total_tokens": 1412,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 516
+  }
+}

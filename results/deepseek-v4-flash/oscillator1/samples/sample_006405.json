@@ -1,0 +1,22 @@
+{
+  "sample_order": 6405,
+  "round": 1602,
+  "island_id": 6,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Complete damped nonlinear oscillator with driving force.\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - δ|x|v + F₀cos(ωt) + F₁x²v\n    \n    where:\n    - params[0]: -ω₀² (linear stiffness, negative for restoring)\n    - params[1]: -γ (linear damping coefficient)\n    - params[2]: -β (cubic stiffness/Duffing term)\n    - params[3]: -δ (nonlinear damping coefficient)\n    - params[4]: F₀ (driving force amplitude)\n    - params[5]: ω (driving frequency)\n    - params[6]: F₁ (x²v coupling for amplitude-dependent damping)\n    \"\"\"\n    \n    # Time array (implicitly, assuming uniform sampling)\n    t = np.arange(len(x), dtype=np.float64)\n    \n    acceleration = (\n        params[0] * x +                    # Linear restoring force (-ω₀²x)\n        params[1] * v +                    # Linear damping (-γv)\n        params[2] * np.power(x, 3) +       # Duffing nonlinearity (-βx³)\n        params[3] * np.abs(x) * v +        # Nonlinear damping (-δ|x|v)\n        params[4] * np.cos(params[5] * t) + # Periodic driving force\n        params[6] * np.power(x, 2) * v     # Amplitude-dependent damping\n    )\n    \n    return acceleration",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to consider the physical principles:\n\n1. **Restoring force**: Should be proportional to position (Hooke's law), typically negative\n2. **Damping**: Should oppose motion, proportional to velocity (negative)\n3. **Nonlinear effects**: Cubic terms in position (Duffing oscillator) and possibly velocity\n4. **Driving force**: External periodic or constant force\n\nThe key improvement is to ensure:\n- Physical signs are correct (restoring force opposes displacement)\n- Combine redundant linear terms\n- Include proper nonlinear couplings\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Complete damped nonlinear oscillator with driving force.\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - δ|x|v + F₀cos(ωt) + F₁x²v\n    \n    where:\n    - params[0]: -ω₀² (linear stiffness, negative for restoring)\n    - params[1]: -γ (linear damping coefficient)\n    - params[2]: -β (cubic stiffness/Duffing term)\n    - params[3]: -δ (nonlinear damping coefficient)\n    - params[4]: F₀ (driving force amplitude)\n    - params[5]: ω (driving frequency)\n    - params[6]: F₁ (x²v coupling for amplitude-dependent damping)\n    \"\"\"\n    \n    # Time array (implicitly, assuming uniform sampling)\n    t = np.arange(len(x), dtype=np.float64)\n    \n    acceleration = (\n        params[0] * x +                    # Linear restoring force (-ω₀²x)\n        params[1] * v +                    # Linear damping (-γv)\n        params[2] * np.power(x, 3) +       # Duffing nonlinearity (-βx³)\n        params[3] * np.abs(x) * v +        # Nonlinear damping (-δ|x|v)\n        params[4] * np.cos(params[5] * t) + # Periodic driving force\n        params[6] * np.power(x, 2) * v     # Amplitude-dependent damping\n    )\n    \n    return acceleration\n```\n\nThis version:\n- **Combines redundant terms** from v1 (removed duplicate linear x and v terms",
+  "score": -0.00037982642264153114,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.951951985247433,
+  "evaluate_time_seconds": 0.3366091251373291,
+  "usage": {
+    "prompt_tokens": 802,
+    "completion_tokens": 512,
+    "total_tokens": 1314,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 802
+  }
+}

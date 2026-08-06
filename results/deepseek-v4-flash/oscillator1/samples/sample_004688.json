@@ -1,0 +1,22 @@
+{
+  "sample_order": 4688,
+  "round": 1172,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - k₃*x³ - γ*v + F₀*sin(ω*x + φ₀)\n    \n    This represents a Duffing oscillator with linear damping and \n    position-dependent driving force, where the phase of the driving \n    force is approximated by the position (valid for small oscillations).\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k·x\n    linear_restoring",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator system. The key physical components are:\n\n1. **Restoring force** (spring force) - typically linear (-k·x) and possibly nonlinear (-k₁·x³ for Duffing oscillator)\n2. **Damping force** - can be linear (-γ·v) and/or nonlinear\n3. **Driving force** - external periodic force\n\nSince we only have position and velocity as inputs (no explicit time), the driving force needs to be represented through state variables. The most physically meaningful approach would be to use a phase that depends on position and/or velocity to approximate the time evolution.\n\nLet me analyze the current versions:\n\n**equation_v0** has issues:\n- Uses too many arbitrary parameters without clear physical meaning\n- The driving force using sin(params[5]·x + params[6]) is not physically motivated\n- Includes both linear and quadratic damping which may not be needed\n\n**equation_v1** improves on v0 but still has issues:\n- The nonlinear damping term -μ·(x²-1)·v is specific to van der Pol oscillator\n- The driving force with both x and v in the phase is arbitrary\n- Too many parameters (10) compared to what's physically needed\n\nThe most common physically meaningful model for a damped nonlinear oscillator with driving force would be:\n\n**Duffing oscillator with damping:**\nm·a = -k·x - k₃·x³ - γ·v + F₀·cos(ω·t)\n\nBut since we don't have time, we need to approximate the driving force. A physically reasonable approach is to use a phase that depends on position (since in a periodic system, position correlates with time phase):\n\n**My proposed equation:**\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - k₃*x³ - γ*v + F₀*sin(ω*x + φ₀)\n    \n    This represents a Duffing oscillator with linear damping and \n    position-dependent driving force, where the phase of the driving \n    force is approximated by the position (valid for small oscillations).\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k·x\n    linear_restoring",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'linear_restoring' is not defined",
+  "sample_time_seconds": 7.33300116378814,
+  "evaluate_time_seconds": 0.0682213306427002,
+  "usage": {
+    "prompt_tokens": 966,
+    "completion_tokens": 512,
+    "total_tokens": 1478,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 710
+  }
+}

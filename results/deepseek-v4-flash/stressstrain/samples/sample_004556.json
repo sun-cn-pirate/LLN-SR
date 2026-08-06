@@ -1,0 +1,22 @@
+{
+  "sample_order": 4556,
+  "round": 1139,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod with temperature dependence.\n    \n    The model captures:\n    - Temperature-dependent elastic modulus (decreasing with T)\n    - Temperature-dependent yield strength (decreasing with T)\n    - Smooth elastic-plastic transition\n    - Power-law strain hardening in plastic region\n    \"\"\"\n    \n    # Physical constants (in Kelvin)\n    T_ref = 293.15  # Reference temperature (20°C)\n    T_melt = 933.47  # Melting temperature of aluminum\n    \n    # Ensure temperature is positive and below melting point\n    T = np.maximum(temp, 0.1)  # Avoid zero/negative temperatures\n    T = np.minimum(T, T_melt * 0.95)  # Cap at near melting\n    \n    # Temperature-dependent material properties\n    # Young's modulus: E(T) = E0 * [1 - β*(T - T_ref)/T_melt]\n    E0 = params[0]  # Reference Young's modulus at T_ref\n    beta_E = params[1]  # Temperature sensitivity for modulus\n    \n    # More realistic: exponential decay with temperature\n    E = E0 * np.exp(-beta_E * (T - T_ref) / T_melt)\n    \n    # Yield stress: σ_y(T) = σ_y0 * [1 - β_σ*(T - T_ref)/T_melt]\n    sigma_y0 = params[2]  # Reference yield stress\n    beta_sigma = params[3]  # Temperature sensitivity for yield stress",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that accounts for temperature effects in both elastic and plastic regions. Let me analyze the physics:\n\n1. **Elastic region**: Linear relationship (Hooke's law) where stress = E(T) × strain\n2. **Plastic region**: Non-linear hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe current implementation has several issues:\n- The temperature dependence is too simple\n- The plastic region transition is abrupt\n- The parameter handling could be more physically meaningful\n\nLet me create an improved version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod with temperature dependence.\n    \n    The model captures:\n    - Temperature-dependent elastic modulus (decreasing with T)\n    - Temperature-dependent yield strength (decreasing with T)\n    - Smooth elastic-plastic transition\n    - Power-law strain hardening in plastic region\n    \"\"\"\n    \n    # Physical constants (in Kelvin)\n    T_ref = 293.15  # Reference temperature (20°C)\n    T_melt = 933.47  # Melting temperature of aluminum\n    \n    # Ensure temperature is positive and below melting point\n    T = np.maximum(temp, 0.1)  # Avoid zero/negative temperatures\n    T = np.minimum(T, T_melt * 0.95)  # Cap at near melting\n    \n    # Temperature-dependent material properties\n    # Young's modulus: E(T) = E0 * [1 - β*(T - T_ref)/T_melt]\n    E0 = params[0]  # Reference Young's modulus at T_ref\n    beta_E = params[1]  # Temperature sensitivity for modulus\n    \n    # More realistic: exponential decay with temperature\n    E = E0 * np.exp(-beta_E * (T - T_ref) / T_melt)\n    \n    # Yield stress: σ_y(T) = σ_y0 * [1 - β_σ*(T - T_ref)/T_melt]\n    sigma_y0 = params[2]  # Reference yield stress\n    beta_sigma = params[3]  # Temperature sensitivity for yield stress\n    \n    # Yield stress also decreases with temperature (exponential form)\n    sigma_y = sigma_y0 * np.exp(-beta_sigma",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.089639429003,
+  "evaluate_time_seconds": 0.06676316261291504,
+  "usage": {
+    "prompt_tokens": 605,
+    "completion_tokens": 512,
+    "total_tokens": 1117,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 93
+  }
+}

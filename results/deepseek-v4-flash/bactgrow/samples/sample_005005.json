@@ -1,0 +1,22 @@
+{
+  "sample_order": 5005,
+  "round": 1252,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect (Gaussian optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # pH effect (Gaussian optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    \n    # Density-dependent inhibition (logistic growth)\n    K_density = params[6]\n    \n    # Add a minimum growth rate parameter for survival at harsh conditions\n    mu_min = params[7]\n    \n    substrate_term = s / (K_s + s)\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    density_term = np.maximum(0, 1 - b/K_density)  # Ensure non-negative\n    \n    # Combined growth with a baseline survival rate\n    growth = mu_min + (mu_max - mu_min) * substrate_term * temp_term * pH_term * density_term\n    \n    return np.maximum(0, growth)  # Ensure non-negative growth rate",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n\n1. **Population density (b)** - growth is typically inhibited at high densities\n2. **Substrate concentration (s)** - Monod kinetics describes substrate-limited growth\n3. **Temperature (temp)** - enzymes have optimal temperatures, usually Gaussian-like response\n4. **pH level** - similar to temperature, enzymes work best at optimal pH\n\nThe `equation_v0` already captures these key relationships with:\n- Monod kinetics for substrate\n- Gaussian temperature effects\n- Gaussian pH effects  \n- Logistic density inhibition\n\nThis is a physically sound model. Let me verify if there are improvements possible:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect (Gaussian optimum)\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # pH effect (Gaussian optimum)\n    pH_opt = params[4]\n    pH_width = params[5]\n    \n    # Density-dependent inhibition (logistic growth)\n    K_density = params[6]\n    \n    # Add a minimum growth rate parameter for survival at harsh conditions\n    mu_min = params[7]\n    \n    substrate_term = s / (K_s + s)\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    pH_term = np.exp(-((pH - pH_opt)**2) / (2 * pH_width**2))\n    density_term = np.maximum(0, 1 - b/K_density)  # Ensure non-negative\n    \n    # Combined growth with a baseline survival rate\n    growth = mu_min + (mu_max - mu_min) * substrate_term * temp_term * pH_term * density_term\n    \n    return np.maximum(0, growth)  # Ensure non-negative growth rate\n```\n\nThe key improvements in `equation_v2`:\n1. Added `mu_min` parameter to represent baseline survival even in suboptimal conditions\n2. Ensures density term doesn't go negative (clamped at 0)\n3. Ensures final growth rate is non-negative",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.981532590929419,
+  "evaluate_time_seconds": 0.0802454948425293,
+  "usage": {
+    "prompt_tokens": 752,
+    "completion_tokens": 512,
+    "total_tokens": 1264,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 368
+  }
+}

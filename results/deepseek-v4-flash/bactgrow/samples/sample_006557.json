@@ -1,0 +1,22 @@
+{
+  "sample_order": 6557,
+  "round": 1640,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more robust parameter handling.\"\"\"\n    \n    # Unpack parameters with bounds to prevent numerical issues\n    mu_max = np.abs(params[0])  # Maximum growth rate\n    K_s = np.abs(params[1]) + 1e-6  # Half-saturation constant for substrate\n    K_b = np.abs(params[2]) + 1e-6  # Carrying capacity\n    T_opt = params[3]  # Optimal temperature\n    sigma_T = np.abs(params[4]) + 0.1  # Temperature sensitivity\n    pH_opt = params[5]  # Optimal pH\n    sigma_pH = np.abs(params[6]) + 0.1  # pH sensitivity\n    \n    # Population density effect - logistic type (prevents unbounded growth)\n    # At b=0, effect is 1; at b=K_b, effect is 0\n    density_effect = np.maximum(0, 1 - b / K_b)\n    \n    # Substrate effect - Monod kinetics\n    # At s=0, effect is 0; at s>>K_s, effect approaches 1\n    substrate_effect = s / (K_s + s)",
+  "raw_response": "Looking at the problem, I need to create a mathematical model for E. Coli bacterial growth rate that considers population density, substrate concentration, temperature, and pH level. \n\nThe key physical relationships are:\n1. **Population density**: Growth typically follows logistic growth - increases initially but is limited by carrying capacity\n2. **Substrate concentration**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n3. **Temperature**: Has an optimal temperature with decreased growth at both high and low temperatures (Gaussian or similar bell-shaped curve)\n4. **pH**: Similar to temperature - has an optimal pH with decreased growth away from optimum\n\nThe most physically complete model would combine all these factors multiplicatively, since each environmental factor acts as a limiting constraint on growth.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more robust parameter handling.\"\"\"\n    \n    # Unpack parameters with bounds to prevent numerical issues\n    mu_max = np.abs(params[0])  # Maximum growth rate\n    K_s = np.abs(params[1]) + 1e-6  # Half-saturation constant for substrate\n    K_b = np.abs(params[2]) + 1e-6  # Carrying capacity\n    T_opt = params[3]  # Optimal temperature\n    sigma_T = np.abs(params[4]) + 0.1  # Temperature sensitivity\n    pH_opt = params[5]  # Optimal pH\n    sigma_pH = np.abs(params[6]) + 0.1  # pH sensitivity\n    \n    # Population density effect - logistic type (prevents unbounded growth)\n    # At b=0, effect is 1; at b=K_b, effect is 0\n    density_effect = np.maximum(0, 1 - b / K_b)\n    \n    # Substrate effect - Monod kinetics\n    # At s=0, effect is 0; at s>>K_s, effect approaches 1\n    substrate_effect = s / (K_s + s)\n    \n    # Temperature effect - Gaussian around optimum\n    # Peak at T_opt, decreases symmetrically\n    temp_effect = np.exp(-((temp - T_opt)**2) /",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.631176887080073,
+  "evaluate_time_seconds": 0.06825494766235352,
+  "usage": {
+    "prompt_tokens": 1076,
+    "completion_tokens": 512,
+    "total_tokens": 1588,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 564
+  }
+}

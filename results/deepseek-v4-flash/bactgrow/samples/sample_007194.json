@@ -1,0 +1,22 @@
+{
+  "sample_order": 7194,
+  "round": 1799,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. coli bacterial growth rate model combining:\n    - Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    - Cardinal temperature model (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    - pH inhibition model (params[5]=pH_opt, params[6]=pH_min, params[7]=pH_max)\n    - Logistic density limitation (params[8]=carrying capacity)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Growth rate increases with substrate but saturates\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky type)\n    # Growth only occurs between Tmin and Tmax, optimal at Topt\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - params[4]) * (temp[mask] - params[2])**2) / \\\n                           ((params[3] - params[2]) * ((params[3] - params[2]) * (temp[mask] - params[3]) - \n                            (params[3] - params[4]) * (params[3] + params[2] - 2*temp[mask])))\n    \n    # pH effect using cardinal pH model\n    # Growth only occurs between pH_min and pH_max, optimal at pH_opt\n    ph_effect = np.zeros_like(pH)",
+  "raw_response": "Looking at this problem, I need to create a mathematical model for E. coli bacterial growth rate that considers:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level\n\nThe `equation_v0` already provides a comprehensive model with:\n- Monod kinetics for substrate limitation\n- Gaussian temperature response\n- Gaussian pH response  \n- Logistic density limitation\n- Temperature-pH interaction\n\nLet me complete the function with a more refined version that captures the key biological relationships:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. coli bacterial growth rate model combining:\n    - Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    - Cardinal temperature model (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    - pH inhibition model (params[5]=pH_opt, params[6]=pH_min, params[7]=pH_max)\n    - Logistic density limitation (params[8]=carrying capacity)\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Growth rate increases with substrate but saturates\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky type)\n    # Growth only occurs between Tmin and Tmax, optimal at Topt\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > params[2]) & (temp < params[4])\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - params[4]) * (temp[mask] - params[2])**2) / \\\n                           ((params[3] - params[2]) * ((params[3] - params[2]) * (temp[mask] - params[3]) - \n                            (params[3] - params[4]) * (params[3] + params[2] - 2*temp[mask])))\n    \n    # pH effect using cardinal pH model\n    # Growth only occurs between pH_min and pH_max, optimal at pH_opt\n    ph_effect = np.zeros_like(pH)\n    mask_ph = (pH > params[6]) & (pH <",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.891002841293812,
+  "evaluate_time_seconds": 0.07229280471801758,
+  "usage": {
+    "prompt_tokens": 743,
+    "completion_tokens": 512,
+    "total_tokens": 1255,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 103
+  }
+}

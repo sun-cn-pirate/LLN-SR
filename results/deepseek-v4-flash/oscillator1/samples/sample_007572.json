@@ -1,0 +1,22 @@
+{
+  "sample_order": 7572,
+  "round": 1893,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with physically meaningful terms for damped nonlinear oscillator\"\"\"\n    \n    # Linear restoring force (spring constant k) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term α) - F = -αx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - F = -bv\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (velocity-dependent) - F = -γ|v|v\n    # This captures quadratic drag effects\n    damping_nonlinear = -params[3] * v * np.abs(v)\n    \n    # Constant driving force (DC offset)\n    drive_constant = params[4] * np.ones_like(x)\n    \n    # Position-dependent driving force\n    # Since we don't have time, we model the periodic driving as\n    # a function that depends on the state variables\n    # This represents external forcing that varies with the system state\n    drive_state_dependent = params[5] * np.sin(params[6] * x + params[7] * v)\n    \n    # Combine all terms following Newton's second law: ma = ΣF\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + damping_nonlinear +\n                   drive_constant + drive_state_dependent)\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The key physical components are:\n\n1. **Restoring forces**: Linear (spring) and nonlinear (Duffing/other terms)\n2. **Damping forces**: Linear (viscous) and possibly nonlinear (quadratic drag)\n3. **Driving forces**: Constant and/or periodic components\n\nHowever, I notice that the current implementations have some issues:\n- The periodic driving force uses position as a proxy for time, but this doesn't capture true time-dependent driving\n- The equations are too complex with unnecessary terms\n\nHere's my improved version that's more physically accurate:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with physically meaningful terms for damped nonlinear oscillator\"\"\"\n    \n    # Linear restoring force (spring constant k) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term α) - F = -αx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - F = -bv\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (velocity-dependent) - F = -γ|v|v\n    # This captures quadratic drag effects\n    damping_nonlinear = -params[3] * v * np.abs(v)\n    \n    # Constant driving force (DC offset)\n    drive_constant = params[4] * np.ones_like(x)\n    \n    # Position-dependent driving force\n    # Since we don't have time, we model the periodic driving as\n    # a function that depends on the state variables\n    # This represents external forcing that varies with the system state\n    drive_state_dependent = params[5] * np.sin(params[6] * x + params[7] * v)\n    \n    # Combine all terms following Newton's second law: ma = ΣF\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + damping_nonlinear +\n                   drive_constant + drive_state_dependent)\n    \n    return acceleration\n```\n\nThe key improvements in this version:\n\n1. **Physically motivated structure**: Uses standard forms for spring forces (linear + cubic) and damping (linear +",
+  "score": -0.0003024639836318257,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.334152479190379,
+  "evaluate_time_seconds": 0.5386145114898682,
+  "usage": {
+    "prompt_tokens": 799,
+    "completion_tokens": 512,
+    "total_tokens": 1311,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 799
+  }
+}

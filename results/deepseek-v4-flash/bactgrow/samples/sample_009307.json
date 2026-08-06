@@ -1,0 +1,22 @@
+{
+  "sample_order": 9307,
+  "round": 2327,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # mu_max * s / (Ks + s)\n    mu_max = params[0]\n    Ks = params[1]\n    substrate_term = mu_max * s / (Ks + s)\n    \n    # Logistic growth for population density\n    # b * (1 - b/K) where K is carrying capacity\n    K = params[2]  # carrying capacity\n    density_term = b * (1 - b / K)\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky-type)\n    # More physically realistic than Gaussian for bacterial growth\n    T_min = params[3]  # minimum temperature\n    T_max = params[4]  # maximum temperature\n    T_opt = params[5]  # optimal temperature\n    \n    # Normalize temperature to [0, 1] range\n    temp_norm = np.where(temp < T_opt, \n                         (temp - T_min) / (T_opt - T_min),\n                         (T_max - temp) / (T_max - T_opt))\n    \n    # Temperature effect using square root model (Ratkowsky)\n    temp_effect = np.maximum(0, temp_norm) ** 2\n    \n    # pH effect using a bell-shaped curve (Rosso-type model)\n    pH_min = params[6]  # minimum pH for growth\n    pH_max = params[7]  # maximum pH for growth\n    pH_opt = params[8]  # optimal pH",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental factors. The key relationships are:\n\n1. **Population density (b)**: Logistic growth - growth rate decreases as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics - hyperbolic relationship where growth increases with substrate but saturates\n3. **Temperature (temp)**: E. coli has optimal growth around 37°C with decreasing growth at extremes\n4. **pH (pH)**: E. coli prefers neutral pH (~7) with decreasing growth at acidic or basic conditions\n\nHere's my improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # mu_max * s / (Ks + s)\n    mu_max = params[0]\n    Ks = params[1]\n    substrate_term = mu_max * s / (Ks + s)\n    \n    # Logistic growth for population density\n    # b * (1 - b/K) where K is carrying capacity\n    K = params[2]  # carrying capacity\n    density_term = b * (1 - b / K)\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky-type)\n    # More physically realistic than Gaussian for bacterial growth\n    T_min = params[3]  # minimum temperature\n    T_max = params[4]  # maximum temperature\n    T_opt = params[5]  # optimal temperature\n    \n    # Normalize temperature to [0, 1] range\n    temp_norm = np.where(temp < T_opt, \n                         (temp - T_min) / (T_opt - T_min),\n                         (T_max - temp) / (T_max - T_opt))\n    \n    # Temperature effect using square root model (Ratkowsky)\n    temp_effect = np.maximum(0, temp_norm) ** 2\n    \n    # pH effect using a bell-shaped curve (Rosso-type model)\n    pH_min = params[6]  # minimum pH for growth\n    pH_max = params[7]  # maximum pH for growth\n    pH_opt = params[8]  # optimal pH\n    \n    # Normal",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.279279142152518,
+  "evaluate_time_seconds": 0.0715029239654541,
+  "usage": {
+    "prompt_tokens": 835,
+    "completion_tokens": 512,
+    "total_tokens": 1347,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 323
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 8740,
+  "round": 2185,
+  "island_id": 6,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - αx²v - δv³ + F₀cos(ωt + φ)\n    \n    Note: Since we don't have explicit time, we'll use the index as time proxy\n    for the driving force, assuming uniform sampling.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of parameters [ω₀², γ, β, α, δ, F₀, ω, φ]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Unpack parameters with physical meaning\n    omega0_sq = params[0]  # Natural frequency squared (spring constant/mass)\n    gamma = params[1]      # Linear damping coefficient\n    beta = params[2]       # Duffing nonlinearity coefficient (x³ term)\n    alpha = params[3]      # x²v coupling (amplitude-dependent damping)\n    delta = params[4]      # v³ damping term\n    F0 = params[5]         # Driving force amplitude\n    omega = params[6]      # Driving frequency\n    phi = params[7]        # Phase offset\n    \n    # Generate time indices (assuming uniform sampling)\n    t = np.arange(len(x))",
+  "raw_response": "Looking at this problem, I need to understand the physical system: a damped nonlinear oscillator with driving force. The acceleration should depend on position, velocity, and potentially time (through the driving force).\n\nThe key physical components are:\n1. **Restoring force**: Linear (-k·x) and possibly nonlinear (-β·x³)\n2. **Damping force**: Linear (-γ·v) and possibly nonlinear terms\n3. **Driving force**: Periodic forcing term\n\nHowever, I notice a critical issue with the previous versions: they use `np.arange(len(x))` to generate time indices, which assumes uniform sampling. This is problematic because the function doesn't receive time as an input.\n\nLet me create a cleaner version that:\n- Uses physically meaningful parameters\n- Handles the driving force properly\n- Doesn't assume uniform time sampling\n- Is more general and robust\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - αx²v - δv³ + F₀cos(ωt + φ)\n    \n    Note: Since we don't have explicit time, we'll use the index as time proxy\n    for the driving force, assuming uniform sampling.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of parameters [ω₀², γ, β, α, δ, F₀, ω, φ]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Unpack parameters with physical meaning\n    omega0_sq = params[0]  # Natural frequency squared (spring constant/mass)\n    gamma = params[1]      # Linear damping coefficient\n    beta = params[2]       # Duffing nonlinearity coefficient (x³ term)\n    alpha = params[3]      # x²v coupling (amplitude-dependent damping)\n    delta = params[4]      # v³ damping term\n    F0 = params[5]         # Driving force amplitude\n    omega = params[6]      # Driving frequency\n    phi = params[7]        # Phase offset\n    \n    # Generate time indices (assuming uniform sampling)\n    t = np.arange(len(x))\n    \n    # Complete damped nonlinear oscillator equation\n    acceleration =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.194442307576537,
+  "evaluate_time_seconds": 0.0831453800201416,
+  "usage": {
+    "prompt_tokens": 861,
+    "completion_tokens": 512,
+    "total_tokens": 1373,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 861
+  }
+}

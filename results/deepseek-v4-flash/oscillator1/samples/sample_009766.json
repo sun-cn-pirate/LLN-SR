@@ -1,0 +1,22 @@
+{
+  "sample_order": 9766,
+  "round": 2442,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - αx³ - γv + F₀·sin(ωt)\n    where the driving force is expressed through a phase relationship\n    \"\"\"\n    \n    # Linear restoring force (spring constant): -k₁·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Driving force with temporal dependence\n    # Since we don't have explicit time, we use a phase that combines position and velocity\n    # The relationship between x and v can capture the phase of oscillation\n    # For a harmonic oscillator: x = A·sin(ωt), v = A·ω·cos(ωt)\n    # So the phase can be recovered from atan2(v/ω, x) or similar\n    \n    # Use the state to approximate the driving force phase\n    # This represents F₀·sin(ωt + φ₀) where the phase advances with the motion\n    phase = params[3] * x + params[4] * v  # Linear combination for phase estimation",
+  "raw_response": "Looking at this damped nonlinear oscillator problem, I need to think about the fundamental physics. The acceleration should combine:\n\n1. **Linear restoring force** (Hooke's law): -k·x\n2. **Nonlinear restoring force** (Duffing term): -α·x³\n3. **Linear damping**: -γ·v\n4. **Driving force**: F₀·sin(ωt) or F₀·cos(ωt)\n\nSince we only have x and v as inputs (no explicit time), I need to think about how to represent the driving force. The key insight is that for a harmonic oscillator, x and v can represent different phases of the oscillation cycle, but they don't directly encode time.\n\nLet me create a cleaner, more physically motivated version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - αx³ - γv + F₀·sin(ωt)\n    where the driving force is expressed through a phase relationship\n    \"\"\"\n    \n    # Linear restoring force (spring constant): -k₁·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Driving force with temporal dependence\n    # Since we don't have explicit time, we use a phase that combines position and velocity\n    # The relationship between x and v can capture the phase of oscillation\n    # For a harmonic oscillator: x = A·sin(ωt), v = A·ω·cos(ωt)\n    # So the phase can be recovered from atan2(v/ω, x) or similar\n    \n    # Use the state to approximate the driving force phase\n    # This represents F₀·sin(ωt + φ₀) where the phase advances with the motion\n    phase = params[3] * x + params[4] * v  # Linear combination for phase estimation\n    driving_force = params[5] * np.sin(phase",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.8724538423120975,
+  "evaluate_time_seconds": 0.07170534133911133,
+  "usage": {
+    "prompt_tokens": 941,
+    "completion_tokens": 512,
+    "total_tokens": 1453,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 941
+  }
+}

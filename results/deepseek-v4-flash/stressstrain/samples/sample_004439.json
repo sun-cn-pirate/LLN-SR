@@ -1,0 +1,22 @@
+{
+  "sample_order": 4439,
+  "round": 1110,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Elastic region: linear (Hooke's law)\n    - Plastic region: power-law hardening\n    - Temperature-dependent material properties\n    \n    Physical model:\n    σ = E(T)·ε for ε ≤ ε_y(T)\n    σ = σ_y(T) + K·(ε - ε_y(T))^n for ε > ε_y(T)\n    \n    where:\n    E(T) = E₀·(1 - α·(T - T₀))\n    σ_y(T) = σ_y₀·(1 - β·(T - T₀))\n    ε_y(T) = σ_y(T)/E(T)\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    # E₀: Young's modulus at reference temperature (param[0])\n    # α: temperature coefficient for E (param[1])\n    # T₀: reference temperature (param[2])\n    # σ_y₀: yield stress at reference temperature (param[3])\n    # β: temperature coefficient for σ_y (param[4])\n    # n: strain hardening exponent (param[5])\n    # K: hardening coefficient (param[6])\n    \n    # Clamp temperature to prevent non-physical values\n    temp_safe = np.clip(temp, params[2] - 100, params[2] + 300)",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that accounts for both elastic and plastic regions, with temperature dependence. Let me analyze the physical principles:\n\n1. **Elastic region**: Follows Hooke's law (σ = Eε) where E is temperature-dependent\n2. **Plastic region**: Shows strain hardening (typically power-law)\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nThe current implementation has some issues:\n- The `np.where` creates a sharp discontinuity\n- The temperature handling for E and yield_stress happens after they're used\n- The minimum values for E and yield_stress are applied too late\n\nLet me create a more physically accurate version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering:\n    - Elastic region: linear (Hooke's law)\n    - Plastic region: power-law hardening\n    - Temperature-dependent material properties\n    \n    Physical model:\n    σ = E(T)·ε for ε ≤ ε_y(T)\n    σ = σ_y(T) + K·(ε - ε_y(T))^n for ε > ε_y(T)\n    \n    where:\n    E(T) = E₀·(1 - α·(T - T₀))\n    σ_y(T) = σ_y₀·(1 - β·(T - T₀))\n    ε_y(T) = σ_y(T)/E(T)\n    \"\"\"\n    \n    # Temperature-dependent material properties\n    # E₀: Young's modulus at reference temperature (param[0])\n    # α: temperature coefficient for E (param[1])\n    # T₀: reference temperature (param[2])\n    # σ_y₀: yield stress at reference temperature (param[3])\n    # β: temperature coefficient for σ_y (param[4])\n    # n: strain hardening exponent (param[5])\n    # K: hardening coefficient (param[6])\n    \n    # Clamp temperature to prevent non-physical values\n    temp_safe = np.clip(temp, params[2] - 100, params[2] + 300)\n    \n    # Temperature-dependent Young's modulus (linear decrease)\n    E = params[0] * (1 - params[",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.24295277427882,
+  "evaluate_time_seconds": 0.06790804862976074,
+  "usage": {
+    "prompt_tokens": 1013,
+    "completion_tokens": 512,
+    "total_tokens": 1525,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 117
+  }
+}

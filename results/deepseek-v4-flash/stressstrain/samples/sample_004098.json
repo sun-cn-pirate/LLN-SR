@@ -1,0 +1,22 @@
+{
+  "sample_order": 4098,
+  "round": 1025,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering both elastic and plastic regions.\n    \n    Physical model:\n    - Elastic region: σ = E(T) × ε (linear elastic)\n    - Plastic region: σ = σ_y(T) + K(T) × (ε - ε_y)^n (power-law hardening)\n    \n    Temperature dependence:\n    - E(T) = E₀ × (1 - α_E × (T - T_ref))\n    - σ_y(T) = σ_y0 × (1 - α_σ × (T - T_ref))\n    \"\"\"\n    \n    # Temperature reference (room temperature ~ 293K or 20°C)\n    T_ref = params[0]\n    \n    # Ensure temperature is above absolute zero (physical constraint)\n    temp = np.maximum(temp, 0)  # Kelvin scale, but allow for Celsius with appropriate reference\n    \n    # Young's modulus with temperature dependence\n    # E = E₀ × (1 - α_E × (T - T_ref))\n    E0 = params[1]  # Young's modulus at reference temperature\n    alpha_E = params[2]  # Temperature coefficient for modulus\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    \n    # Ensure modulus stays positive\n    E = np.maximum(E, params[3])  # minimum modulus\n    \n    # Yield stress with temperature dependence\n    sigma_y0 = params[4]  # yield stress at reference temperature\n    alpha_sigma = params[5]  # temperature coefficient for yield stress\n    sigma_y = sigma",
+  "raw_response": "Looking at this problem, we need to model the stress-strain relationship for an Aluminum rod that exhibits both elastic and plastic behavior with temperature dependence.\n\nThe key physical relationships are:\n1. **Elastic region**: Linear relationship where stress = E(T) × strain (Hooke's law)\n2. **Plastic region**: Nonlinear hardening behavior after yield point\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nLet me analyze the provided `equation_v0` and suggest improvements:\n\nThe current version has some issues:\n- The temperature dependence could be more realistic\n- The transition between elastic and plastic regions could be smoother\n- The parameter handling at extremes needs improvement\n\nHere's my improved version:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod considering both elastic and plastic regions.\n    \n    Physical model:\n    - Elastic region: σ = E(T) × ε (linear elastic)\n    - Plastic region: σ = σ_y(T) + K(T) × (ε - ε_y)^n (power-law hardening)\n    \n    Temperature dependence:\n    - E(T) = E₀ × (1 - α_E × (T - T_ref))\n    - σ_y(T) = σ_y0 × (1 - α_σ × (T - T_ref))\n    \"\"\"\n    \n    # Temperature reference (room temperature ~ 293K or 20°C)\n    T_ref = params[0]\n    \n    # Ensure temperature is above absolute zero (physical constraint)\n    temp = np.maximum(temp, 0)  # Kelvin scale, but allow for Celsius with appropriate reference\n    \n    # Young's modulus with temperature dependence\n    # E = E₀ × (1 - α_E × (T - T_ref))\n    E0 = params[1]  # Young's modulus at reference temperature\n    alpha_E = params[2]  # Temperature coefficient for modulus\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    \n    # Ensure modulus stays positive\n    E = np.maximum(E, params[3])  # minimum modulus\n    \n    # Yield stress with temperature dependence\n    sigma_y0 = params[4]  # yield stress at reference temperature\n    alpha_sigma = params[5]  # temperature coefficient for yield stress\n    sigma_y = sigma",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'sigma' is not defined",
+  "sample_time_seconds": 4.737359845079482,
+  "evaluate_time_seconds": 0.06904363632202148,
+  "usage": {
+    "prompt_tokens": 605,
+    "completion_tokens": 512,
+    "total_tokens": 1117,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 93
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 7524,
+  "round": 1881,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Models elastic-plastic behavior with temperature dependence:\n    - Elastic: σ = E(T) * ε  \n    - Plastic: σ = σ_y(T) + K(ε - ε_y)^n\n    - E(T) = E0 * (1 - α(T - T_ref))\n    - σ_y(T) = σ_y0 * (1 - β(T - T_ref))\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha = params[1]        # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    \n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    beta = params[4]         # Temperature coefficient for yield stress (1/K)\n    \n    K = params[5]            # Hardening coefficient (MPa)\n    n = params[6]            # Hardening exponent\n    \n    # Ensure positive parameters\n    E0 = max(E0, 1e-6)\n    sigma_y0 = max(sigma_y0, 1e-6)\n    K = max(K, 1e-6)\n    n = max(n, 0.1)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod with both elastic and plastic regions, considering temperature dependence. The physics suggests:\n\n1. **Elastic region**: Linear stress-strain relationship (Hooke's law): σ = E(T)·ε\n2. **Plastic region**: Non-linear behavior with strain hardening: σ = σ_y(T) + K·(ε - ε_y)^n\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nKey improvements for the final version:\n- Smooth transition between elastic and plastic regions (avoid sharp discontinuity)\n- Ensure physical constraints (positive modulus, stress)\n- Proper temperature dependence that matches aluminum behavior\n- Better handling of the yield point\n\nHere's my improved version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod\n    \n    Models elastic-plastic behavior with temperature dependence:\n    - Elastic: σ = E(T) * ε  \n    - Plastic: σ = σ_y(T) + K(ε - ε_y)^n\n    - E(T) = E0 * (1 - α(T - T_ref))\n    - σ_y(T) = σ_y0 * (1 - β(T - T_ref))\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha = params[1]        # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    \n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    beta = params[4]         # Temperature coefficient for yield stress (1/K)\n    \n    K = params[5]            # Hardening coefficient (MPa)\n    n = params[6]            # Hardening exponent\n    \n    # Ensure positive parameters\n    E0 = max(E0, 1e-6)\n    sigma_y0 = max(sigma_y0, 1e-6)\n    K = max(K, 1e-6)\n    n = max(n, 0.1)\n    \n    # Temperature-dependent material properties\n    # Aluminum: E decreases ~0.5% per 100K, yield stress decreases ~10% per 100K\n    E = E0 * (1 - alpha * (temp -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.349445767235011,
+  "evaluate_time_seconds": 0.06534957885742188,
+  "usage": {
+    "prompt_tokens": 1021,
+    "completion_tokens": 512,
+    "total_tokens": 1533,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 125
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 4216,
+  "round": 1054,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating:\n    - Modified Monod kinetics with inhibition at high substrate\n    - Modified logistic growth with Allee effect\n    - Asymmetric temperature response (Cardinal Temperature Model)\n    - Asymmetric pH response\n    \"\"\"\n    \n    # Modified Monod kinetics with substrate inhibition\n    # mu = mu_max * s / (K_s + s + s^2/K_i)\n    monod_term = params[0] * s / (params[1] + s + s**2/params[2])\n    \n    # Logistic growth with Allee effect (minimum density needed for growth)\n    # dN/dt = r*N*(1-N/K)*(N/N0 - 1)\n    allee_threshold = params[3]\n    logistic_term = b * (1 - b/params[4]) * np.maximum(0, (b - allee_threshold)/allee_threshold)\n    \n    # Cardinal Temperature Model (asymmetric)\n    T_min, T_opt, T_max = params[5], params[6], params[7]\n    temp_response = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_response[mask] = ((temp[mask] - T_min) * (T_max - temp[mask])**0.5) / \\\n                         ((T_opt - T_min) * (T_max - T_opt)**0.5)",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that represents E. Coli bacterial growth rate given population density, substrate concentration, temperature, and pH level. \n\nThe existing versions use Monod kinetics, logistic growth, and Gaussian responses to temperature and pH. Let me think about what could be improved:\n\n1. The current temperature response is symmetric around 37°C, but E. coli growth typically shows a sharper decline above optimal temperature\n2. The pH response might need to be asymmetric as well\n3. The interaction between substrate and population density could be more nuanced\n\nLet me create an improved version that captures these biological realities better:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating:\n    - Modified Monod kinetics with inhibition at high substrate\n    - Modified logistic growth with Allee effect\n    - Asymmetric temperature response (Cardinal Temperature Model)\n    - Asymmetric pH response\n    \"\"\"\n    \n    # Modified Monod kinetics with substrate inhibition\n    # mu = mu_max * s / (K_s + s + s^2/K_i)\n    monod_term = params[0] * s / (params[1] + s + s**2/params[2])\n    \n    # Logistic growth with Allee effect (minimum density needed for growth)\n    # dN/dt = r*N*(1-N/K)*(N/N0 - 1)\n    allee_threshold = params[3]\n    logistic_term = b * (1 - b/params[4]) * np.maximum(0, (b - allee_threshold)/allee_threshold)\n    \n    # Cardinal Temperature Model (asymmetric)\n    T_min, T_opt, T_max = params[5], params[6], params[7]\n    temp_response = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_response[mask] = ((temp[mask] - T_min) * (T_max - temp[mask])**0.5) / \\\n                         ((T_opt - T_min) * (T_max - T_opt)**0.5)\n    \n    # Asymmetric pH response (skewed normal)\n    pH_opt, pH_width_low, pH_width_high = params[8], params[9",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.073662298731506,
+  "evaluate_time_seconds": 0.06780457496643066,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 512,
+    "total_tokens": 1412,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 4
+  }
+}

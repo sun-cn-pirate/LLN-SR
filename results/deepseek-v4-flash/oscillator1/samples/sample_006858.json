@@ -1,0 +1,22 @@
+{
+  "sample_order": 6858,
+  "round": 1715,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k·x - β·x³ - γ·v - δ·v·|v| + F₀·sin(ω·t)\n    \n    The driving force is approximated using the phase space trajectory,\n    since for a harmonic oscillator, x and v are related to sin(ωt) and cos(ωt)\n    \"\"\"\n    \n    # Linear restoring force (spring): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (turbulent drag): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)",
+  "raw_response": "Looking at this problem, I need to model a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Linear restoring force** (spring): -k·x\n2. **Nonlinear restoring force** (Duffing): -β·x³  \n3. **Linear damping**: -γ·v\n4. **Driving force**: Some periodic forcing term\n\nThe challenge is that we don't have explicit time as an input. However, for a damped oscillator, the driving force typically has a specific frequency relation to the natural frequency.\n\nLet me think about what makes physical sense:\n\n- The driving force should be periodic (sin or cos)\n- Without explicit time, we need to use the state variables (x, v) to approximate the time evolution\n- For a simple harmonic oscillator, x = A·sin(ωt) and v = A·ω·cos(ωt), so we could reconstruct time from these\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k·x - β·x³ - γ·v - δ·v·|v| + F₀·sin(ω·t)\n    \n    The driving force is approximated using the phase space trajectory,\n    since for a harmonic oscillator, x and v are related to sin(ωt) and cos(ωt)\n    \"\"\"\n    \n    # Linear restoring force (spring): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (turbulent drag): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - using a phase approximation\n    # For harmonic oscillator: x = A·sin(ωt), v = A·ω·cos(ωt)\n    # So we can reconstruct sin(ωt) ≈ x/A and cos(ωt) ≈ v/(A·ω)\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.403607414104044,
+  "evaluate_time_seconds": 0.06975102424621582,
+  "usage": {
+    "prompt_tokens": 869,
+    "completion_tokens": 512,
+    "total_tokens": 1381,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 613
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9327,
+  "round": 2332,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k·x - β·x³ - γ·v + F₀·sin(ωt)\n    where the driving force is reconstructed from phase space variables\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³ \n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γ·v\n    damping = -params[2] * v\n    \n    # Driving force: Using combination of x and v to capture oscillatory nature\n    # For a driven oscillator, the trajectory in phase space traces an ellipse\n    # The driving force can be reconstructed using sin and cos combinations\n    # with appropriate phase relationships\n    driving_force = params[3] * np.sin(params[4] * x + params[5] * v)\n    \n    # Additional term for nonlinear damping (van der Pol type)\n    # This captures amplitude-dependent damping effects\n    nonlinear_damping = -params[6] * v * (x**2 + v**2)\n    \n    # Total acceleration\n    acceleration = linear_restoring + nonlinear_restoring + damping + \\\n                   driving_force + nonlinear_damping\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to derive the acceleration equation for a damped nonlinear oscillator system. Let me think through the physics:\n\n1. **Harmonic oscillator**: The restoring force is proportional to displacement: F = -kx\n2. **Nonlinear term**: Duffing-type cubic nonlinearity: F = -βx³\n3. **Damping**: Linear viscous damping: F = -γv\n4. **Driving force**: External periodic forcing, typically sinusoidal\n\nThe key challenge is representing the driving force using only position and velocity observations. In a driven oscillator, the driving force depends on time, but we only have x and v.\n\nA better approach would be to recognize that for a driven oscillator, the phase space trajectory contains information about the driving. The driving force can be approximated as a function of x and v using trigonometric combinations.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k·x - β·x³ - γ·v + F₀·sin(ωt)\n    where the driving force is reconstructed from phase space variables\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term): -β·x³ \n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γ·v\n    damping = -params[2] * v\n    \n    # Driving force: Using combination of x and v to capture oscillatory nature\n    # For a driven oscillator, the trajectory in phase space traces an ellipse\n    # The driving force can be reconstructed using sin and cos combinations\n    # with appropriate phase relationships\n    driving_force = params[3] * np.sin(params[4] * x + params[5] * v)\n    \n    # Additional term for nonlinear damping (van der Pol type)\n    # This captures amplitude-dependent damping effects\n    nonlinear_damping = -params[6] * v * (x**2 + v**2)\n    \n    # Total acceleration\n    acceleration = linear_restoring + nonlinear_restoring + damping + \\\n                   driving_force + nonlinear_damping\n    \n    return acceleration\n",
+  "score": -0.0002193846713537316,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.186933420132846,
+  "evaluate_time_seconds": 0.556663990020752,
+  "usage": {
+    "prompt_tokens": 867,
+    "completion_tokens": 512,
+    "total_tokens": 1379,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 355
+  }
+}

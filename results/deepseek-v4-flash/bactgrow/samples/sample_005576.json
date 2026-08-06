@@ -1,0 +1,22 @@
+{
+  "sample_order": 5576,
+  "round": 1394,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth rate model with physical constraints\"\"\"\n    \n    # Ensure non-negative parameters for physical meaning\n    params = np.abs(params)\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = maximum specific growth rate (1/hr)\n    # params[1] = half-saturation constant for substrate\n    k_s = params[1] + 1e-6  # avoid division by zero\n    monod_term = params[0] * s / (k_s + s)\n    \n    # Temperature effect: Cardinal Temperature Model with Gaussian decay\n    # params[2] = optimal temperature (°C)\n    # params[3] = temperature range parameter\n    t_opt = params[2]\n    t_range = params[3] + 1e-6\n    temp_effect = np.exp(-((temp - t_opt) ** 2) / (2 * t_range ** 2))\n    \n    # pH effect: Gaussian decay around optimal pH\n    # params[4] = optimal pH\n    # params[5] = pH tolerance\n    ph_opt = params[4]\n    ph_range = params[5] + 1e-6\n    ph_effect = np.exp(-((pH - ph_opt) ** 2) / (2 * ph_range ** 2))\n    \n    # Population density effect: Logistic limitation\n    # params[6] = carrying capacity\n    # params[7] = density effect strength\n    K = params[6] + 1e-6  # carrying capacity\n    density_effect = 1.0 - params[7] * b / (K + b)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on:\n1. Population density (b)\n2. Substrate concentration (s)\n3. Temperature (temp)\n4. pH level (pH)\n\nThe physical relationships are:\n- **Substrate**: Monod kinetics (saturating curve)\n- **Temperature**: Optimal temperature with decline on both sides\n- **pH**: Optimal pH with decline on both sides\n- **Population density**: Logistic limitation (growth decreases as density increases)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth rate model with physical constraints\"\"\"\n    \n    # Ensure non-negative parameters for physical meaning\n    params = np.abs(params)\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = maximum specific growth rate (1/hr)\n    # params[1] = half-saturation constant for substrate\n    k_s = params[1] + 1e-6  # avoid division by zero\n    monod_term = params[0] * s / (k_s + s)\n    \n    # Temperature effect: Cardinal Temperature Model with Gaussian decay\n    # params[2] = optimal temperature (°C)\n    # params[3] = temperature range parameter\n    t_opt = params[2]\n    t_range = params[3] + 1e-6\n    temp_effect = np.exp(-((temp - t_opt) ** 2) / (2 * t_range ** 2))\n    \n    # pH effect: Gaussian decay around optimal pH\n    # params[4] = optimal pH\n    # params[5] = pH tolerance\n    ph_opt = params[4]\n    ph_range = params[5] + 1e-6\n    ph_effect = np.exp(-((pH - ph_opt) ** 2) / (2 * ph_range ** 2))\n    \n    # Population density effect: Logistic limitation\n    # params[6] = carrying capacity\n    # params[7] = density effect strength\n    K = params[6] + 1e-6  # carrying capacity\n    density_effect = 1.0 - params[7] * b / (K + b)\n    \n    # Ensure density effect doesn't become negative\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.830021264031529,
+  "evaluate_time_seconds": 0.07381033897399902,
+  "usage": {
+    "prompt_tokens": 981,
+    "completion_tokens": 512,
+    "total_tokens": 1493,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 85
+  }
+}

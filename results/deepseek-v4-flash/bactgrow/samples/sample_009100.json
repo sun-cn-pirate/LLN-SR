@@ -1,0 +1,22 @@
+{
+  "sample_order": 9100,
+  "round": 2275,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved E. coli growth model with realistic biological constraints and interactions\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks) \n    # params[1] = maximum specific growth rate (umax)\n    monod = params[1] * s / (params[0] + s)\n    \n    # Logistic growth with carrying capacity\n    # params[2] = carrying capacity (K)\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal temperature model with asymmetric response\n    # params[3] = minimum growth temperature (Tmin ~ 10°C)\n    # params[4] = optimal growth temperature (Topt ~ 37°C)  \n    # params[5] = maximum growth temperature (Tmax ~ 45°C)\n    temp_effect = np.zeros_like(temp)\n    mask_valid = (temp > params[3]) & (temp < params[5])\n    \n    # Below optimal temperature - gradual increase\n    below_opt = temp[mask_valid] <= params[4]\n    temp_effect[mask_valid & below_opt] = ((temp[mask_valid & below_opt] - params[3]) / \n                                          (params[4] - params[3]))**2\n    \n    # Above optimal temperature - sharper decline\n    above_opt = temp[mask_valid] > params[4]",
+  "raw_response": "Looking at this E. coli bacterial growth rate modeling problem, I need to consider the key biological relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - hyperbolic relationship where growth increases with substrate but saturates\n2. **Population density (b)**: Logistic growth - growth decreases as population approaches carrying capacity\n3. **Temperature (temp)**: E. coli has an optimal temperature around 37°C with asymmetric response - grows well between 20-45°C but sharply declines outside this range\n4. **pH**: Optimal around 7.0 with tolerance range of 5.5-8.5\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved E. coli growth model with realistic biological constraints and interactions\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks) \n    # params[1] = maximum specific growth rate (umax)\n    monod = params[1] * s / (params[0] + s)\n    \n    # Logistic growth with carrying capacity\n    # params[2] = carrying capacity (K)\n    logistic = np.maximum(0, 1 - b / params[2])\n    \n    # Cardinal temperature model with asymmetric response\n    # params[3] = minimum growth temperature (Tmin ~ 10°C)\n    # params[4] = optimal growth temperature (Topt ~ 37°C)  \n    # params[5] = maximum growth temperature (Tmax ~ 45°C)\n    temp_effect = np.zeros_like(temp)\n    mask_valid = (temp > params[3]) & (temp < params[5])\n    \n    # Below optimal temperature - gradual increase\n    below_opt = temp[mask_valid] <= params[4]\n    temp_effect[mask_valid & below_opt] = ((temp[mask_valid & below_opt] - params[3]) / \n                                          (params[4] - params[3]))**2\n    \n    # Above optimal temperature - sharper decline\n    above_opt = temp[mask_valid] > params[4]\n    temp_effect[mask_valid & above_opt] = ((temp[mask_valid & above_opt] - params[5",
+  "score": null,
+  "valid": false,
+  "error_reason": "ValueError: operands could not be broadcast together with shapes (7500,) (0,) ",
+  "sample_time_seconds": 5.13940966501832,
+  "evaluate_time_seconds": 0.0732583999633789,
+  "usage": {
+    "prompt_tokens": 1033,
+    "completion_tokens": 512,
+    "total_tokens": 1545,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 777
+  }
+}

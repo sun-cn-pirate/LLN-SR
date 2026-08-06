@@ -1,0 +1,22 @@
+{
+  "sample_order": 9755,
+  "round": 2439,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical constraints.\"\"\"\n    \n    # Parameters: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, b_max, T_min, T_max, n]\n    # Monod kinetics for substrate limitation\n    # μmax = maximum specific growth rate\n    # Ks = half-saturation constant (substrate concentration at half μmax)\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model with minimum and maximum temperatures\n    # More physically accurate than simple Gaussian\n    T = temp\n    T_min = params[7]\n    T_max = params[8]\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # Asymmetric temperature response\n    temp_term = np.zeros_like(T)\n    mask_optimal = (T >= T_min) & (T <= T_max)\n    \n    # Below optimal temperature\n    mask_below = mask_optimal & (T <= T_opt)\n    temp_term[mask_below] = np.exp(-((T[mask_below] - T_opt)**2) / (2 * T_width**2))\n    \n    # Above optimal temperature (steeper decline)\n    mask_above = mask_optimal & (T > T_opt)",
+  "raw_response": "Looking at the physical relationships for bacterial growth rate:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal temperature with decline on both sides (asymmetric bell curve)\n3. **pH level**: Has an optimal pH with decline on both sides (Gaussian)\n4. **Population density (b)**: Shows logistic inhibition - growth decreases as density approaches carrying capacity\n\nThe key physical constraints are:\n- Growth rate must be non-negative\n- Growth is zero at zero substrate\n- Growth is maximized at optimal temperature and pH\n- Growth approaches zero as population approaches carrying capacity\n- All terms should multiply since they're independent limiting factors\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical constraints.\"\"\"\n    \n    # Parameters: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, b_max, T_min, T_max, n]\n    # Monod kinetics for substrate limitation\n    # μmax = maximum specific growth rate\n    # Ks = half-saturation constant (substrate concentration at half μmax)\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model with minimum and maximum temperatures\n    # More physically accurate than simple Gaussian\n    T = temp\n    T_min = params[7]\n    T_max = params[8]\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # Asymmetric temperature response\n    temp_term = np.zeros_like(T)\n    mask_optimal = (T >= T_min) & (T <= T_max)\n    \n    # Below optimal temperature\n    mask_below = mask_optimal & (T <= T_opt)\n    temp_term[mask_below] = np.exp(-((T[mask_below] - T_opt)**2) / (2 * T_width**2))\n    \n    # Above optimal temperature (steeper decline)\n    mask_above = mask_optimal & (T > T_opt)\n    temp_term[mask_above] = np.exp(-((T[mask_above] - T_opt)**2) / (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.946699575055391,
+  "evaluate_time_seconds": 0.06944489479064941,
+  "usage": {
+    "prompt_tokens": 924,
+    "completion_tokens": 512,
+    "total_tokens": 1436,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 924
+  }
+}

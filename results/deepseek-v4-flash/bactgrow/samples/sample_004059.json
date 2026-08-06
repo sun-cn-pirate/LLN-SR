@@ -1,0 +1,22 @@
+{
+  "sample_order": 4059,
+  "round": 1015,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` using Monod kinetics with temperature and pH modifiers.\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[4]\n    pH_width = params[5]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    return mu_max * monod_term * temp_term * ph_term",
+  "raw_response": "We need to find a mathematical structure that represents bacterial growth rate. For E. coli, the Monod equation is commonly used to model growth as a function of substrate concentration:\n\nμ = μ_max * (s / (K_s + s))\n\nwhere μ_max is the maximum growth rate and K_s is the half-saturation constant.\n\nAdditionally, temperature and pH affect growth in a bell-shaped manner. A common approach is to multiply the Monod term by temperature and pH factors.\n\nA reasonable structure would be:\n\ngrowth = μ_max * (s / (K_s + s)) * f(temp) * g(pH)\n\nwhere f(temp) is a Gaussian-like temperature response and g(pH) is a similar pH response.\n\nWe can implement this as:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` using Monod kinetics with temperature and pH modifiers.\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[2]\n    T_width = params[3]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[4]\n    pH_width = params[5]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    return mu_max * monod_term * temp_term * ph_term\n```\n\nThis incorporates:\n- Monod kinetics for substrate limitation\n- Gaussian temperature optimum\n- Gaussian pH optimum  \n- No dependence on population density (b) directly, as growth rate per cell is independent of density in simple models, but we could add a logistic term if we wanted to include density dependence.\n\nIf we want to include density dependence (logistic), we could add:\n\ngrowth = mu_max * (s/(K_s+s)) * f(temp) * g(pH) * (1 - b/K_b)\n\nBut the prompt says \"growth rate\" which could mean per capita growth rate, so the simple version above is appropriate.",
+  "score": -0.020907984693398825,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.10499265184626,
+  "evaluate_time_seconds": 0.09645366668701172,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 505,
+    "total_tokens": 833,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

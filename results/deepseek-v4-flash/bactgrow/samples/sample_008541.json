@@ -1,0 +1,22 @@
+{
+  "sample_order": 8541,
+  "round": 2136,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. coli growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model\n    - Logistic density dependence\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature in °C\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Asymmetric response with minimum, optimum, and maximum temperatures\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature response using cardinal temperature model\n    if T_min < T_opt < T_max:\n        temp_term = np.zeros_like(temp)\n        valid_temp = (temp >= T_min) & (temp <= T_max)\n        \n        # Below optimal temperature\n        below_opt = (temp < T_opt) & valid_temp\n        temp_term[below_opt] = ((temp[below_opt] - T_min) / (T_opt - T_min)) ** 2\n        \n        # Above optimal temperature  \n        above_opt = (temp >= T_opt) & valid_temp",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe key biological relationships to consider are:\n1. **Monod kinetics**: Growth rate increases with substrate concentration but saturates\n2. **Temperature optimum**: E. coli grows best around 37°C, with decreased growth at extremes\n3. **pH optimum**: E. coli prefers neutral pH (~7)\n4. **Density dependence**: Growth decreases as population gets too dense (carrying capacity)\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. coli growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model\n    - Logistic density dependence\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature in °C\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_min, pH_opt, pH_max, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Asymmetric response with minimum, optimum, and maximum temperatures\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature response using cardinal temperature model\n    if T_min < T_opt < T_max:\n        temp_term = np.zeros_like(temp)\n        valid_temp = (temp >= T_min) & (temp <= T_max)\n        \n        # Below optimal temperature\n        below_opt = (temp < T_opt) & valid_temp\n        temp_term[below_opt] = ((temp[below_opt] - T_min) / (T_opt - T_min)) ** 2\n        \n        # Above optimal temperature  \n        above_opt = (temp >= T_opt) & valid_temp\n        temp_term[above_opt] = ((temp[above_opt] -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.584703868255019,
+  "evaluate_time_seconds": 0.07343554496765137,
+  "usage": {
+    "prompt_tokens": 1017,
+    "completion_tokens": 512,
+    "total_tokens": 1529,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 377
+  }
+}

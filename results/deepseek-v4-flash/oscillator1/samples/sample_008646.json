@@ -1,0 +1,22 @@
+{
+  "sample_order": 8646,
+  "round": 2162,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀sin(ωt + φ)\n    \n    Since we don't have time explicitly, we use the oscillator's phase\n    derived from position and velocity to approximate the driving force.\n    \n    Components:\n    - Linear restoring: -k·x (harmonic oscillator)\n    - Nonlinear (Duffing): -α·x³\n    - Linear damping: -γ·v\n    - Driving force: F₀·sin(ω·phase + φ₀) where phase = arctan2(v, ω₀x)\n    \"\"\"\n    \n    # Linear restoring force (spring constant k = params[0])\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Driving force - using oscillator phase from state variables\n    # Phase: φ = arctan2(v, ω₀·x) gives instantaneous phase\n    # This naturally captures the oscillatory nature without explicit time\n    omega_0 = np.sqrt(params[0])  # natural frequency\n    phase = np.arctan2(v, omega_0 * x + 1e-10)  # avoid division by zero",
+  "raw_response": "Looking at this problem, I need to find the mathematical structure for acceleration in a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Linear restoring force** (spring): -ω₀²x\n2. **Nonlinear restoring force** (Duffing): -βx³\n3. **Linear damping**: -γv\n4. **Driving force**: Usually F₀sin(ωt)\n\nThe challenge is that we only have position (x) and velocity (v) as inputs, not time (t). However, we can reconstruct the driving force using the state variables since the oscillator's phase can be derived from x and v.\n\nHere's my solution:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀sin(ωt + φ)\n    \n    Since we don't have time explicitly, we use the oscillator's phase\n    derived from position and velocity to approximate the driving force.\n    \n    Components:\n    - Linear restoring: -k·x (harmonic oscillator)\n    - Nonlinear (Duffing): -α·x³\n    - Linear damping: -γ·v\n    - Driving force: F₀·sin(ω·phase + φ₀) where phase = arctan2(v, ω₀x)\n    \"\"\"\n    \n    # Linear restoring force (spring constant k = params[0])\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Driving force - using oscillator phase from state variables\n    # Phase: φ = arctan2(v, ω₀·x) gives instantaneous phase\n    # This naturally captures the oscillatory nature without explicit time\n    omega_0 = np.sqrt(params[0])  # natural frequency\n    phase = np.arctan2(v, omega_0 * x + 1e-10)  # avoid division by zero\n    \n    # Driving force: F₀·sin(ω_d·phase + φ₀)\n    # params",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.500998348928988,
+  "evaluate_time_seconds": 0.0742197036743164,
+  "usage": {
+    "prompt_tokens": 949,
+    "completion_tokens": 512,
+    "total_tokens": 1461,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 949
+  }
+}

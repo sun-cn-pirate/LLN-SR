@@ -1,0 +1,22 @@
+{
+  "sample_order": 4128,
+  "round": 1032,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved E. coli growth rate model with:\n    - Modified logistic growth with Allee effect\n    - Monod kinetics with potential substrate inhibition\n    - Asymmetric temperature response (Skewed Gaussian)\n    - Asymmetric pH response (Skewed Gaussian)\n    \"\"\"\n    \n    # Logistic growth with Allee effect (growth increases at low density until threshold)\n    # params[0] = intrinsic growth rate (r)\n    # params[1] = carrying capacity (K)\n    # params[2] = Allee threshold parameter\n    allee_factor = (b / (params[2] + b))  # Reduces growth at very low density\n    logistic = params[0] * b * (1 - b / params[1]) * allee_factor\n    \n    # Monod kinetics with substrate inhibition\n    # params[3] = half-saturation constant (Ks)\n    # params[4] = inhibition constant (Ki)\n    monod = s / (params[3] + s + (s**2 / params[4]))\n    \n    # Asymmetric temperature response (skewed Gaussian)\n    # params[5] = temperature width parameter\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    # Asymmetric: sharper drop below optimal, gentler above\n    temp_asym = np.where(temp_diff < 0, 1.5, 1.0)  # Asymmetry factor",
+  "raw_response": "Looking at the problem, I need to model E. coli bacterial growth rate considering:\n1. Population density (logistic growth with carrying capacity)\n2. Substrate concentration (Monod kinetics)\n3. Temperature (optimal ~37°C for E. coli)\n4. pH level (optimal ~7 for E. coli)\n\nThe `equation_v0` function already captures these relationships well with multiplicative terms. Let me analyze potential improvements:\n\n**Key observations for v1:**\n- The temperature and pH responses might benefit from asymmetry (E. coli grows better slightly above optimal than below)\n- The logistic term could be modified to include Allee effects (growth decreases at very low densities)\n- The Monod kinetics could be modified to account for substrate inhibition at very high concentrations\n\nHere's an improved version:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved E. coli growth rate model with:\n    - Modified logistic growth with Allee effect\n    - Monod kinetics with potential substrate inhibition\n    - Asymmetric temperature response (Skewed Gaussian)\n    - Asymmetric pH response (Skewed Gaussian)\n    \"\"\"\n    \n    # Logistic growth with Allee effect (growth increases at low density until threshold)\n    # params[0] = intrinsic growth rate (r)\n    # params[1] = carrying capacity (K)\n    # params[2] = Allee threshold parameter\n    allee_factor = (b / (params[2] + b))  # Reduces growth at very low density\n    logistic = params[0] * b * (1 - b / params[1]) * allee_factor\n    \n    # Monod kinetics with substrate inhibition\n    # params[3] = half-saturation constant (Ks)\n    # params[4] = inhibition constant (Ki)\n    monod = s / (params[3] + s + (s**2 / params[4]))\n    \n    # Asymmetric temperature response (skewed Gaussian)\n    # params[5] = temperature width parameter\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    # Asymmetric: sharper drop below optimal, gentler above\n    temp_asym = np.where(temp_diff < 0, 1.5, 1.0)  # Asymmetry factor",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.87315676221624,
+  "evaluate_time_seconds": 0.06967544555664062,
+  "usage": {
+    "prompt_tokens": 642,
+    "completion_tokens": 512,
+    "total_tokens": 1154,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 642
+  }
+}

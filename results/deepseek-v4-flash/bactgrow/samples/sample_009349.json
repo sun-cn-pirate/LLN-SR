@@ -1,0 +1,22 @@
+{
+  "sample_order": 9349,
+  "round": 2338,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Gaussian temperature response\n    - Gaussian pH response\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    temp_opt = params[3]    # Optimal temperature\n    temp_sigma = params[4]  # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    pH_sigma = params[6]    # pH sensitivity\n    \n    # Logistic growth term\n    logistic_term = b * (1 - b / K)\n    \n    # Monod kinetics for substrate\n    monod_term = s / (Ks + s)\n    \n    # Temperature response (Gaussian)\n    temp_effect = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH response (Gaussian)\n    pH_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * logistic_term * monod_term * temp_effect * pH_effect\n    \n    return growth_rate",
+  "raw_response": "Looking at the problem, I need to discover a mathematical function that models E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nLet me analyze the biological relationships:\n1. **Population density (b)**: Logistic growth - growth decreases as population approaches carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics - substrate limitation follows Michaelis-Menten type relationship\n3. **Temperature (temp)**: E. coli optimal growth at ~37°C, with symmetric decline on either side\n4. **pH**: E. coli optimal growth at ~7.0, with symmetric decline\n\nThe most fundamental biological model would be a multiplicative combination of these effects:\n\n```python\ndef equation_v0(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Gaussian temperature response\n    - Gaussian pH response\n    \"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    K = params[2]           # Carrying capacity\n    temp_opt = params[3]    # Optimal temperature\n    temp_sigma = params[4]  # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    pH_sigma = params[6]    # pH sensitivity\n    \n    # Logistic growth term\n    logistic_term = b * (1 - b / K)\n    \n    # Monod kinetics for substrate\n    monod_term = s / (Ks + s)\n    \n    # Temperature response (Gaussian)\n    temp_effect = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH response (Gaussian)\n    pH_effect = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = mu_max * logistic_term * monod_term * temp_effect * pH_effect\n    \n    return growth_rate\n```\n\nThis model captures:\n- **Logistic growth**: b(1-b/K) ensures growth",
+  "score": -0.020907777573113726,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.645613087806851,
+  "evaluate_time_seconds": 0.11539697647094727,
+  "usage": {
+    "prompt_tokens": 975,
+    "completion_tokens": 512,
+    "total_tokens": 1487,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 463
+  }
+}

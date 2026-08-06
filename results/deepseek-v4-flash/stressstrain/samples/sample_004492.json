@@ -1,0 +1,22 @@
+{
+  "sample_order": 4492,
+  "round": 1123,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic temperature dependence and smooth elastic-plastic transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (exponential decay with temperature)\n    # E = E0 * exp(-alpha * (T - T_ref))\n    E = params[0] * np.exp(-params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress (similar exponential form)\n    yield_stress = params[3] * np.exp(-params[4] * (temp - params[2]))\n    \n    # Ensure minimum values to prevent numerical issues\n    E = np.maximum(E, params[7])\n    yield_stress = np.maximum(yield_stress, params[8])\n    \n    # Elastic strain threshold (strain at yield point)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening with offset\n    # Using: σ = σ_y + K(ε - ε_y)^n\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using a sigmoid-like function\n    # This prevents the sharp discontinuity at the yield point\n    transition_width = params[9] if len(params) > 9 else 0.01",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship of an Aluminum rod that exhibits both elastic and plastic behavior, with temperature dependence.\n\nKey physical considerations:\n1. **Elastic region**: Linear relationship (Hooke's law) where stress = E × strain\n2. **Plastic region**: Non-linear hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nThe current implementations have some issues:\n- The temperature model in `equation_v0` and `equation_v1` has a linear decrease which may not be realistic\n- The transition between elastic and plastic regions is abrupt\n- The hardening model may need refinement\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic temperature dependence and smooth elastic-plastic transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (exponential decay with temperature)\n    # E = E0 * exp(-alpha * (T - T_ref))\n    E = params[0] * np.exp(-params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress (similar exponential form)\n    yield_stress = params[3] * np.exp(-params[4] * (temp - params[2]))\n    \n    # Ensure minimum values to prevent numerical issues\n    E = np.maximum(E, params[7])\n    yield_stress = np.maximum(yield_stress, params[8])\n    \n    # Elastic strain threshold (strain at yield point)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region: linear stress-strain relationship\n    elastic_stress = E * strain\n    \n    # Plastic region: power-law hardening with offset\n    # Using: σ = σ_y + K(ε - ε_y)^n\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using a sigmoid-like function\n    # This prevents the sharp discontinuity at the yield point\n    transition_width = params[9] if len(params) > 9 else 0.01\n    transition = 1 / (1 + np.exp(-(strain -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.056849375367165,
+  "evaluate_time_seconds": 0.06745123863220215,
+  "usage": {
+    "prompt_tokens": 1010,
+    "completion_tokens": 512,
+    "total_tokens": 1522,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 882
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6796,
+  "round": 1699,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version for damped nonlinear oscillator with driving force.\n    \n    Physical model: a = -k·x - β·x³ - c·v - δ·v³ + F₀·sin(ω·φ(x,v))\n    \n    where φ(x,v) is the reconstructed phase from position and velocity.\n    \"\"\"\n    \n    # Physical parameters in order: [k, β, c, δ, F₀, ω]\n    k = params[0]      # Linear spring constant\n    beta = params[1]   # Cubic nonlinearity coefficient  \n    c = params[2]      # Linear damping coefficient\n    delta = params[3]  # Cubic damping coefficient\n    F0 = params[4]     # Driving force amplitude\n    omega = params[5]  # Driving frequency\n    \n    # Restoring forces (spring)\n    spring_linear = -k * x\n    spring_cubic = -beta * x**3\n    \n    # Damping forces\n    damping_linear = -c * v",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to think about what physical relationships make sense. The system has:\n- Position (x) and velocity (v) as inputs\n- Need to output acceleration\n\nThe key physical components are:\n1. **Linear spring force**: -k·x\n2. **Nonlinear spring force** (Duffing term): -β·x³\n3. **Linear damping**: -c·v\n4. **Nonlinear damping**: -δ·v³ (velocity-dependent)\n5. **Driving force**: F₀·sin(ω·t) - but we don't have time directly\n\nFor the driving force without time, I can use the fact that in a harmonic oscillator, the phase can be reconstructed from position and velocity. The most natural way is:\n\nphase = arctan2(v, x) or phase = arctan(v/(ω·x))\n\nBut actually, looking at this more carefully, the most physically meaningful approach would be to use a combination that captures both the phase and the amplitude of the oscillation. \n\nLet me create an improved version that:\n1. Uses physically meaningful parameter ordering\n2. Properly handles the nonlinear damping\n3. Constructs the driving force phase more accurately\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version for damped nonlinear oscillator with driving force.\n    \n    Physical model: a = -k·x - β·x³ - c·v - δ·v³ + F₀·sin(ω·φ(x,v))\n    \n    where φ(x,v) is the reconstructed phase from position and velocity.\n    \"\"\"\n    \n    # Physical parameters in order: [k, β, c, δ, F₀, ω]\n    k = params[0]      # Linear spring constant\n    beta = params[1]   # Cubic nonlinearity coefficient  \n    c = params[2]      # Linear damping coefficient\n    delta = params[3]  # Cubic damping coefficient\n    F0 = params[4]     # Driving force amplitude\n    omega = params[5]  # Driving frequency\n    \n    # Restoring forces (spring)\n    spring_linear = -k * x\n    spring_cubic = -beta * x**3\n    \n    # Damping forces\n    damping_linear = -c * v\n    damping_cubic = -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.059772849082947,
+  "evaluate_time_seconds": 0.07755136489868164,
+  "usage": {
+    "prompt_tokens": 859,
+    "completion_tokens": 512,
+    "total_tokens": 1371,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 859
+  }
+}

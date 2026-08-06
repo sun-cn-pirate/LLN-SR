@@ -17,10 +17,10 @@ conda env create -f environment-api.yml
 在仓库根目录执行：
 
 ```bash
-conda run -n llmsr-deepseek python run_deepseek_experiment.py
+conda run -n llmsr-deepseek python run_deepseek_experiment.py --max-rounds 2500
 ```
 
-命令会并行启动 `oscillator1`、`oscillator2`、`bactgrow` 和 `stressstrain`。每项运行 1000 轮、每轮 4 个候选；单项内部最多并行 4 个 API 请求，四项总并发最多为 16。
+命令会并行启动 `oscillator1`、`oscillator2`、`bactgrow` 和 `stressstrain`。每项运行 2500 轮、每轮 4 个候选；单项内部最多并行 4 个 API 请求，四项总并发最多为 16。已有较小轮数的检查点会原位扩展，不重新开始搜索。
 
 搜索状态每轮原子保存，每 25 轮保留一个里程碑检查点。进程中断后重新执行同一命令会从 `results/deepseek-v4-flash/<benchmark>/checkpoints/latest.pkl` 恢复，并复用中断前已经完成的待处理 API 响应。
 
@@ -42,7 +42,7 @@ conda run -n llmsr-deepseek python summarize_results.py \
 
 ## 结果结构
 
-- `samples/`：初始程序与全部 4000 个正式候选，包含代码、合法性、误差、耗时、token 和 island 来源；
+- `samples/`：初始程序与全部 10000 个正式候选，包含代码、合法性、误差、耗时、token 和 island 来源；
 - `checkpoints/`：可恢复状态、随机状态和每 25 轮里程碑；
 - `summary.json` 与 `trajectory.csv`：单项评估及收敛轨迹；
 - `summary.csv`：四项合并指标；

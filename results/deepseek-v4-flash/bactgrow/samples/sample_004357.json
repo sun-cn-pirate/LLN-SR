@@ -1,0 +1,22 @@
+{
+  "sample_order": 4357,
+  "round": 1090,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better parameter initialization and physical constraints.\"\"\"\n    \n    # Unpack parameters with sensible defaults for E. coli\n    # params[0] = maximum specific growth rate (mu_max)\n    # params[1] = carrying capacity (K)\n    # params[2] = half-saturation constant (Ks)\n    # params[3] = temperature sensitivity\n    # params[4] = pH sensitivity\n    \n    mu_max = params[0]\n    K = params[1]  \n    Ks = params[2]\n    temp_sigma = params[3]\n    pH_sigma = params[4]\n    \n    # Logistic growth term (population density)\n    logistic_term = mu_max * b * (1 - b / K)\n    \n    # Monod kinetics for substrate\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian, optimal ~37°C)\n    temp_opt = 37.0\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH effect (Gaussian, optimal ~7)\n    pH_opt = 7.0",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b) - likely logistic growth\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - optimal around 37°C, gaussian response\n- pH level - optimal around 7, gaussian response\n\nThe previous versions have some issues:\n1. `equation_v0` multiplies by `b` linearly, which doesn't capture logistic growth\n2. `equation_v1` has good structure but the parameters might need better initialization\n\nLet me think about the physical meaning:\n- Logistic growth: `r * b * (1 - b/K)` where r is growth rate, K is carrying capacity\n- Monod: `s/(Ks + s)` for substrate limitation\n- Temperature: Gaussian around 37°C\n- pH: Gaussian around 7\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better parameter initialization and physical constraints.\"\"\"\n    \n    # Unpack parameters with sensible defaults for E. coli\n    # params[0] = maximum specific growth rate (mu_max)\n    # params[1] = carrying capacity (K)\n    # params[2] = half-saturation constant (Ks)\n    # params[3] = temperature sensitivity\n    # params[4] = pH sensitivity\n    \n    mu_max = params[0]\n    K = params[1]  \n    Ks = params[2]\n    temp_sigma = params[3]\n    pH_sigma = params[4]\n    \n    # Logistic growth term (population density)\n    logistic_term = mu_max * b * (1 - b / K)\n    \n    # Monod kinetics for substrate\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect (Gaussian, optimal ~37°C)\n    temp_opt = 37.0\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_sigma ** 2))\n    \n    # pH effect (Gaussian, optimal ~7)\n    pH_opt = 7.0\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_sigma ** ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.601199921686202,
+  "evaluate_time_seconds": 0.0700981616973877,
+  "usage": {
+    "prompt_tokens": 834,
+    "completion_tokens": 512,
+    "total_tokens": 1346,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 66
+  }
+}

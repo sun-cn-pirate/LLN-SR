@@ -1,0 +1,22 @@
+{
+  "sample_order": 7244,
+  "round": 1811,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Stress-strain relationship for aluminum rod with elastic-plastic transition.\n    \n    Uses a modified Ramberg-Osgood model with temperature dependence:\n    - Young's modulus: E(T) = E0 * (1 - α_E * (T - T_ref))\n    - Yield stress: σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref))\n    - Stress: σ = E(T) * ε for ε ≤ ε_y\n             σ = σ_y(T) * (ε/ε_y)^n for ε > ε_y\n    \n    Uses smooth transition with hyperbolic tangent to ensure continuity of slope.\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure physical positivity\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Hardening exponent\n    n = params[5]  # typically 0.1-0.5 for aluminum\n    \n    # Transition sharpness parameter\n    sharpness = params[6]\n    \n    # Elastic stress\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that includes both elastic and plastic regions, with temperature dependence. Let me analyze the key physical principles:\n\n1. **Elastic region**: Follows Hooke's law (σ = Eε) where E is temperature-dependent\n2. **Plastic region**: Shows strain hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe previous versions have some issues:\n- The sigmoid transition doesn't guarantee a smooth derivative at the yield point\n- The plastic stress formula should ensure continuity of both stress and slope\n- The temperature dependence should be more physically realistic\n\nLet me create a better version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Stress-strain relationship for aluminum rod with elastic-plastic transition.\n    \n    Uses a modified Ramberg-Osgood model with temperature dependence:\n    - Young's modulus: E(T) = E0 * (1 - α_E * (T - T_ref))\n    - Yield stress: σ_y(T) = σ_y0 * (1 - α_σ * (T - T_ref))\n    - Stress: σ = E(T) * ε for ε ≤ ε_y\n             σ = σ_y(T) * (ε/ε_y)^n for ε > ε_y\n    \n    Uses smooth transition with hyperbolic tangent to ensure continuity of slope.\n    \"\"\"\n    \n    # Temperature-dependent Young's modulus\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure physical positivity\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Hardening exponent\n    n = params[5]  # typically 0.1-0.5 for aluminum\n    \n    # Transition sharpness parameter\n    sharpness = params[6]\n    \n    # Elastic stress\n    elastic_stress = E * strain\n    \n    # Plastic stress (ensures continuity with elastic at yield point)\n    # σ_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.0585239408537745,
+  "evaluate_time_seconds": 0.07212948799133301,
+  "usage": {
+    "prompt_tokens": 999,
+    "completion_tokens": 512,
+    "total_tokens": 1511,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 487
+  }
+}

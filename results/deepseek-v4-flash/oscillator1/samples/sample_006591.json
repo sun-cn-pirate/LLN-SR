@@ -1,0 +1,22 @@
+{
+  "sample_order": 6591,
+  "round": 1648,
+  "island_id": 1,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂|v|v + F₀ + F₁·sin(kx) + F₂·cos(kx)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k₁, k₂, c₁, c₂, F₀, F₁, k, F₂]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Initialize acceleration with restoring forces\n    # Linear spring force (Hooke's law)\n    a = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term for hardening/softening spring)\n    a += -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    a += -params[2] * v\n    \n    # Quadratic damping (aerodynamic drag, |v|v makes it always opposing motion)\n    a += -params[3] * np.abs(v) * v\n    \n    # Constant driving force (DC offset)\n    a += params[4]\n    \n    # Position-dependent periodic driving forces\n    # These represent spatially varying external forces\n    a += params[5] * np.sin(params[6] * x) + params[7] * np.cos(params[6] * x)\n    \n    return a",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. Let me think through the physics:\n\n1. **Linear restoring force**: Hooke's law gives F = -kx\n2. **Nonlinear restoring force**: Duffing oscillator adds cubic term -βx³ \n3. **Linear damping**: Viscous friction gives F = -γv\n4. **Nonlinear damping**: Air resistance often scales with v²\n5. **Driving force**: Can be periodic in time or position\n\nThe key insight is that the driving force should depend on position (since we only have x and v as inputs, not time). Common physical systems include:\n- Parametric excitation: F ∝ sin(kx)\n- Constant driving: F = F₀\n\nHere's my refined version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁x - k₂x³ - c₁v - c₂|v|v + F₀ + F₁·sin(kx) + F₂·cos(kx)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k₁, k₂, c₁, c₂, F₀, F₁, k, F₂]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Initialize acceleration with restoring forces\n    # Linear spring force (Hooke's law)\n    a = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term for hardening/softening spring)\n    a += -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    a += -params[2] * v\n    \n    # Quadratic damping (aerodynamic drag, |v|v makes it always opposing motion)\n    a += -params[3] * np.abs(v) * v\n    \n    # Constant driving force (DC offset)\n    a += params[4]\n    \n    # Position-dependent periodic driving forces\n    # These represent spatially varying external forces\n    a += params[5] * np.sin(params[6] * x) + params[7] * np.cos(params[6] * x)\n    \n    return a\n```\n\nThis version captures:\n- **Linear and nonlinear",
+  "score": -0.0004002993785763255,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.454715156927705,
+  "evaluate_time_seconds": 0.3741629123687744,
+  "usage": {
+    "prompt_tokens": 879,
+    "completion_tokens": 512,
+    "total_tokens": 1391,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 495
+  }
+}

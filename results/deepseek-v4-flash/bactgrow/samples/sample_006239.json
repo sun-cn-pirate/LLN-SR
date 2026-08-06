@@ -1,0 +1,22 @@
+{
+  "sample_order": 6239,
+  "round": 1560,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type)\n    - Optimal pH model (Gaussian)\n    - Logistic density dependence with Allee effect consideration\n    - Environmental interaction terms\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type) \n    # params[2]=Tmin, params[3]=Tmax, params[4]=optimal T\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # Temperature effect using square-root model with optimal peak\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    if np.any(valid_temp):\n        temp_effect[valid_temp] = ((temp[valid_temp] - T_min) * (T_max - temp[valid_temp]) / \n                                   ((T_opt - T_min) * (T_max - T_opt)))**2\n    \n    # pH effect (Gaussian with optimal pH)\n    # params[5]=optimal pH, params[6]=pH tolerance\n    ph_effect = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering multiple environmental and biological factors. Let me analyze the physical relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n2. **Temperature (temp)**: Has an optimal range - too cold or too hot reduces growth (Gaussian-like response)\n3. **pH level**: Also has an optimal range - too acidic or too basic reduces growth (Gaussian-like response)\n4. **Population density (b)**: High density limits growth due to resource competition (logistic term)\n\nLet me create an improved version that better captures these biological interactions:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type)\n    - Optimal pH model (Gaussian)\n    - Logistic density dependence with Allee effect consideration\n    - Environmental interaction terms\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    substrate_term = params[0] * s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type) \n    # params[2]=Tmin, params[3]=Tmax, params[4]=optimal T\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # Temperature effect using square-root model with optimal peak\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    if np.any(valid_temp):\n        temp_effect[valid_temp] = ((temp[valid_temp] - T_min) * (T_max - temp[valid_temp]) / \n                                   ((T_opt - T_min) * (T_max - T_opt)))**2\n    \n    # pH effect (Gaussian with optimal pH)\n    # params[5]=optimal pH, params[6]=pH tolerance\n    ph_effect = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Density dependence (logistic",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.156688505318016,
+  "evaluate_time_seconds": 0.07065558433532715,
+  "usage": {
+    "prompt_tokens": 1022,
+    "completion_tokens": 512,
+    "total_tokens": 1534,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 510
+  }
+}

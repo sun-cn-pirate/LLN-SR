@@ -1,0 +1,22 @@
+{
+  "sample_order": 6088,
+  "round": 1522,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic E. coli growth kinetics.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum growth rate (1/h)\n    K_s = params[1]              # Half-saturation constant for substrate (mg/L)\n    K_b = params[2]              # Carrying capacity for population density\n    T_opt = params[3]            # Optimal temperature (°C) - E. coli ~37°C\n    T_sigma = params[4]          # Temperature sensitivity parameter\n    pH_opt = params[5]           # Optimal pH - E. coli ~7.0\n    pH_sigma = params[6]         # pH sensitivity parameter\n    n = params[7]                # Hill coefficient for population inhibition\n    \n    # Ensure positive values for stability\n    b_safe = np.maximum(b, 1e-10)\n    s_safe = np.maximum(s, 1e-10)\n    \n    # 1. Population density effect (logistic with Hill coefficient)\n    # Growth decreases as population approaches carrying capacity\n    density_effect = 1 - (b_safe / K_b)**n\n    density_effect = np.maximum(density_effect, 0)  # Avoid negative values\n    \n    # 2. Substrate effect (Monod kinetics)\n    substrate_effect = s_safe / (K_s + s_safe)",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)  \n- Temperature (temp)\n- pH level\n\nThe key physical relationships are:\n1. **Population density**: Growth typically follows logistic growth - inhibited at high density\n2. **Substrate**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature**: Usually has an optimal temperature with decline on both sides (Gaussian/Arrhenius)\n4. **pH**: Also has an optimal pH with decline on both sides (bell-shaped)\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic E. coli growth kinetics.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum growth rate (1/h)\n    K_s = params[1]              # Half-saturation constant for substrate (mg/L)\n    K_b = params[2]              # Carrying capacity for population density\n    T_opt = params[3]            # Optimal temperature (°C) - E. coli ~37°C\n    T_sigma = params[4]          # Temperature sensitivity parameter\n    pH_opt = params[5]           # Optimal pH - E. coli ~7.0\n    pH_sigma = params[6]         # pH sensitivity parameter\n    n = params[7]                # Hill coefficient for population inhibition\n    \n    # Ensure positive values for stability\n    b_safe = np.maximum(b, 1e-10)\n    s_safe = np.maximum(s, 1e-10)\n    \n    # 1. Population density effect (logistic with Hill coefficient)\n    # Growth decreases as population approaches carrying capacity\n    density_effect = 1 - (b_safe / K_b)**n\n    density_effect = np.maximum(density_effect, 0)  # Avoid negative values\n    \n    # 2. Substrate effect (Monod kinetics)\n    substrate_effect = s_safe / (K_s + s_safe)\n    \n    # 3. Temperature effect (asymmetric Gaussian-like curve)\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.904777983669192,
+  "evaluate_time_seconds": 0.06925201416015625,
+  "usage": {
+    "prompt_tokens": 929,
+    "completion_tokens": 512,
+    "total_tokens": 1441,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 417
+  }
+}

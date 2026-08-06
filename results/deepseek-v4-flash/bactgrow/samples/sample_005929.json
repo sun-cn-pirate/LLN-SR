@@ -1,0 +1,22 @@
+{
+  "sample_order": 5929,
+  "round": 1483,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Gaussian temperature and pH optima\n    \n    params:\n    [0]: Maximum growth rate (μ_max)\n    [1]: Half-saturation constant for substrate (K_s)\n    [2]: Optimal temperature\n    [3]: Temperature sensitivity (width)\n    [4]: Optimal pH\n    [5]: pH sensitivity (width)\n    [6]: Carrying capacity (K)\n    \"\"\"\n    \n    # Monod substrate limitation term\n    monod_term = s / (params[1] + s)\n    \n    # Logistic population limitation term (ensures non-negative)\n    logistic_term = np.maximum(0, 1 - b/params[6])\n    \n    # Temperature effect (Gaussian around optimal)\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect (Gaussian around optimal)\n    pH_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = params[0] * monod_term * logistic_term * temp_effect * pH_effect\n    \n    return growth_rate",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on physical relationships. The key biological factors affecting bacterial growth are:\n\n1. **Population density (b)** - Logistic growth limitation\n2. **Substrate concentration (s)** - Monod kinetics for nutrient limitation\n3. **Temperature (temp)** - Optimal growth temperature with Gaussian response\n4. **pH level** - Optimal pH with Gaussian response\n\nLet me think through the physical relationships:\n\n- **Monod kinetics**: Growth rate increases with substrate but saturates: μ = μ_max * s/(K_s + s)\n- **Logistic growth**: Population limited by carrying capacity: dN/dt = rN(1-N/K)\n- **Temperature**: Optimal temperature with decline on both sides (cardinal temperature model)\n- **pH**: Similar optimal response curve\n\nThe most physically meaningful model would combine these multiplicatively:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Gaussian temperature and pH optima\n    \n    params:\n    [0]: Maximum growth rate (μ_max)\n    [1]: Half-saturation constant for substrate (K_s)\n    [2]: Optimal temperature\n    [3]: Temperature sensitivity (width)\n    [4]: Optimal pH\n    [5]: pH sensitivity (width)\n    [6]: Carrying capacity (K)\n    \"\"\"\n    \n    # Monod substrate limitation term\n    monod_term = s / (params[1] + s)\n    \n    # Logistic population limitation term (ensures non-negative)\n    logistic_term = np.maximum(0, 1 - b/params[6])\n    \n    # Temperature effect (Gaussian around optimal)\n    temp_effect = np.exp(-((temp - params[2])**2) / (2 * params[3]**2))\n    \n    # pH effect (Gaussian around optimal)\n    pH_effect = np.exp(-((pH - params[4])**2) / (2 * params[5]**2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = params[0] * monod_term * logistic_term * temp_effect * pH_effect\n    \n    return growth_rate\n```\n\nThis model captures",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.908608385827392,
+  "evaluate_time_seconds": 0.0754694938659668,
+  "usage": {
+    "prompt_tokens": 802,
+    "completion_tokens": 512,
+    "total_tokens": 1314,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 34
+  }
+}

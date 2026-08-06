@@ -1,0 +1,22 @@
+{
+  "sample_order": 7558,
+  "round": 1890,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physical model: \n    a = -ω₀²x - βx³ - γv - δv³ + F₀·sin(ω·φ(x,v))\n    \n    Where the driving force phase is approximated using a combination of\n    position and velocity to capture the oscillatory nature of the forcing.\n    \n    The key improvements over v1:\n    - Uses cubic velocity damping (more physical for nonlinear systems)\n    - Better phase approximation for driving force using both x and v\n    - Includes bias term for offset\n    - Uses arctan for more natural phase wrapping\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [ω₀², β, γ, δ, F₀, ω, φ, a₀]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force: -ω₀²x (spring constant)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γv\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (cubic velocity): -δv³\n    # This captures velocity-dependent drag more physically\n    nonlinear_damping = -params[3] * v**3",
+  "raw_response": "Looking at the physical system described - a damped nonlinear oscillator with driving force - I need to think about the key physical relationships:\n\n1. **Linear restoring force**: proportional to position (Hooke's law): F = -kx\n2. **Nonlinear restoring force**: cubic term (Duffing oscillator): F = -βx³\n3. **Linear damping**: proportional to velocity: F = -γv\n4. **Driving force**: periodic forcing, typically F₀·sin(ωt)\n\nThe challenge is that we don't have explicit time dependence, so we need to approximate the driving force using state variables. \n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physical model: \n    a = -ω₀²x - βx³ - γv - δv³ + F₀·sin(ω·φ(x,v))\n    \n    Where the driving force phase is approximated using a combination of\n    position and velocity to capture the oscillatory nature of the forcing.\n    \n    The key improvements over v1:\n    - Uses cubic velocity damping (more physical for nonlinear systems)\n    - Better phase approximation for driving force using both x and v\n    - Includes bias term for offset\n    - Uses arctan for more natural phase wrapping\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [ω₀², β, γ, δ, F₀, ω, φ, a₀]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force: -ω₀²x (spring constant)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γv\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (cubic velocity): -δv³\n    # This captures velocity-dependent drag more physically\n    nonlinear_damping = -params[3] * v**3\n    \n    # Driving force: F₀·sin(ω·phase(x,v) + φ₀)\n    # Phase is approximated",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.761298204772174,
+  "evaluate_time_seconds": 0.0710287094116211,
+  "usage": {
+    "prompt_tokens": 942,
+    "completion_tokens": 512,
+    "total_tokens": 1454,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 942
+  }
+}

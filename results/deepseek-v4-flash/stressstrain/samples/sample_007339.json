@@ -1,0 +1,22 @@
+{
+  "sample_order": 7339,
+  "round": 1835,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for stress in Aluminium rod with smooth elastic-plastic transition.\n    \n    Physics-based model:\n    - Elastic region: σ = E(T)·ε  (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K·(ε - ε_y)^n  (power-law hardening)\n    - Temperature affects both E and σ_y linearly\n    \n    Uses hyperbolic tangent for smooth transition between regions.\n    \"\"\"\n    \n    # Temperature-dependent parameters (linear decrease with temperature)\n    # E(T) = E0 * (1 - alpha_E * (T - T_ref))\n    # σ_y(T) = σ_y0 * (1 - alpha_y * (T - T_ref))\n    \n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure physical validity\n    E = np.maximum(E, 1e-6)  # minimum modulus\n    yield_stress = np.maximum(yield_stress, 1e-6)  # minimum yield stress\n    \n    # Elastic strain threshold (strain at yield point)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with offset)\n    # Only active when strain > yield_strain\n    plastic_excess = np.maximum(0, strain - yield_strain)\n    plastic_stress = yield_stress + K * plastic",
+  "raw_response": "Looking at the problem, I need to model the stress-strain relationship for an Aluminum rod that exhibits both elastic and plastic behavior with temperature dependence. \n\nThe key physical relationships are:\n1. **Elastic region**: Linear relationship (Hooke's law) where σ = E·ε\n2. **Plastic region**: Non-linear hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe existing versions have a discontinuity at the yield point. I'll create an improved version with smooth transitions and more physically accurate temperature dependence.\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for stress in Aluminium rod with smooth elastic-plastic transition.\n    \n    Physics-based model:\n    - Elastic region: σ = E(T)·ε  (Hooke's law)\n    - Plastic region: σ = σ_y(T) + K·(ε - ε_y)^n  (power-law hardening)\n    - Temperature affects both E and σ_y linearly\n    \n    Uses hyperbolic tangent for smooth transition between regions.\n    \"\"\"\n    \n    # Temperature-dependent parameters (linear decrease with temperature)\n    # E(T) = E0 * (1 - alpha_E * (T - T_ref))\n    # σ_y(T) = σ_y0 * (1 - alpha_y * (T - T_ref))\n    \n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure physical validity\n    E = np.maximum(E, 1e-6)  # minimum modulus\n    yield_stress = np.maximum(yield_stress, 1e-6)  # minimum yield stress\n    \n    # Elastic strain threshold (strain at yield point)\n    yield_strain = yield_stress / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic stress (linear)\n    elastic_stress = E * strain\n    \n    # Plastic stress (power-law hardening with offset)\n    # Only active when strain > yield_strain\n    plastic_excess = np.maximum(0, strain - yield_strain)\n    plastic_stress = yield_stress + K * plastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'plastic' is not defined",
+  "sample_time_seconds": 5.621852362994105,
+  "evaluate_time_seconds": 0.06720733642578125,
+  "usage": {
+    "prompt_tokens": 1013,
+    "completion_tokens": 512,
+    "total_tokens": 1525,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 117
+  }
+}

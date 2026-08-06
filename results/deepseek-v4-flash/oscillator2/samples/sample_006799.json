@@ -1,0 +1,22 @@
+{
+  "sample_order": 6799,
+  "round": 1700,
+  "island_id": 1,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physics model:\n    a = -ω₀²x - αx³ - γv - βv|v| + F₀cos(ωt + φ)\n    \n    where:\n    -ω₀²x: linear restoring force (spring)\n    -αx³: cubic nonlinearity (Duffing term)\n    -γv: linear damping\n    -βv|v|: quadratic damping (air resistance)\n    F₀cos(ωt + φ): periodic driving force\n    \n    Args:\n        t: Time array\n        x: Position array  \n        v: Velocity array\n        params: [ω₀², α, γ, β, F₀, ω, φ]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring force)\n    linear_force = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - hardening/softening spring)\n    nonlinear_force = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (air resistance at higher velocities)\n    quad_damping = -params[3] * v * np.abs(v)",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The key physics principles are:\n\n1. **Restoring force**: Linear (-kx) and nonlinear (-αx³) terms\n2. **Damping**: Linear (-γv) and possibly nonlinear (-βv|v|) terms  \n3. **Driving force**: Periodic external forcing (F₀cos(ωt + φ))\n\nThe current implementations have several issues:\n- Too many parameters (up to 10) for what should be a simpler equation\n- Some terms like x⁵ and x*v coupling are unlikely in a standard damped nonlinear oscillator\n- The equation should be more focused on the core physics\n\nLet me design a cleaner version that captures the essential physics:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physics model:\n    a = -ω₀²x - αx³ - γv - βv|v| + F₀cos(ωt + φ)\n    \n    where:\n    -ω₀²x: linear restoring force (spring)\n    -αx³: cubic nonlinearity (Duffing term)\n    -γv: linear damping\n    -βv|v|: quadratic damping (air resistance)\n    F₀cos(ωt + φ): periodic driving force\n    \n    Args:\n        t: Time array\n        x: Position array  \n        v: Velocity array\n        params: [ω₀², α, γ, β, F₀, ω, φ]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring force)\n    linear_force = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - hardening/softening spring)\n    nonlinear_force = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (air resistance at higher velocities)\n    quad_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force (periodic external forcing)\n    driving_force = params[4] * np.cos(params[5",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.0768657168373466,
+  "evaluate_time_seconds": 0.0716097354888916,
+  "usage": {
+    "prompt_tokens": 933,
+    "completion_tokens": 512,
+    "total_tokens": 1445,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 933
+  }
+}

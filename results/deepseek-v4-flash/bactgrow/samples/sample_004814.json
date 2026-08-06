@@ -1,0 +1,22 @@
+{
+  "sample_order": 4814,
+  "round": 1204,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with Haldane kinetics and asymmetric temperature/pH responses.\"\"\"\n    \n    # Ensure non-negative values\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Haldane kinetics for substrate (includes inhibition at high concentrations)\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: half-saturation constant (Ks)\n    # params[2]: substrate inhibition constant (Ki)\n    substrate_term = s / (params[1] + s + (s**2 / params[2]))\n    \n    # Logistic growth with carrying capacity\n    # params[3]: carrying capacity (K)\n    density_term = np.maximum(1 - b / params[3], 0)\n    \n    # Asymmetric temperature effect (Cardinal Temperature Model)\n    # params[4]: minimum temperature\n    # params[5]: optimal temperature\n    # params[6]: maximum temperature\n    temp_term = np.where(\n        (temp > params[4]) & (temp < params[6]),\n        ((temp - params[4]) / (params[5] - params[4])) * \n        ((params[6] - temp) / (params[6] - params[5])) ** ((params[6] - params[5]) / (params[5] - params[4])),\n        0\n    )",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe previous versions use:\n- Monod kinetics for substrate limitation\n- Logistic growth for population density\n- Gaussian distributions for temperature and pH optima\n\nLet me think about what could be improved:\n\n1. **Substrate inhibition**: At high substrate concentrations, growth can be inhibited (Haldane kinetics)\n2. **Temperature effects**: Bacteria often have asymmetric temperature response (can't grow below minimum or above maximum temperature)\n3. **pH effects**: Similar to temperature, there are minimum and maximum pH limits\n4. **Combined effects**: The interaction between temperature and pH might not be purely multiplicative\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with Haldane kinetics and asymmetric temperature/pH responses.\"\"\"\n    \n    # Ensure non-negative values\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Haldane kinetics for substrate (includes inhibition at high concentrations)\n    # params[0]: maximum specific growth rate (mu_max)\n    # params[1]: half-saturation constant (Ks)\n    # params[2]: substrate inhibition constant (Ki)\n    substrate_term = s / (params[1] + s + (s**2 / params[2]))\n    \n    # Logistic growth with carrying capacity\n    # params[3]: carrying capacity (K)\n    density_term = np.maximum(1 - b / params[3], 0)\n    \n    # Asymmetric temperature effect (Cardinal Temperature Model)\n    # params[4]: minimum temperature\n    # params[5]: optimal temperature\n    # params[6]: maximum temperature\n    temp_term = np.where(\n        (temp > params[4]) & (temp < params[6]),\n        ((temp - params[4]) / (params[5] - params[4])) * \n        ((params[6] - temp) / (params[6] - params[5])) ** ((params[6] - params[5]) / (params[5] - params[4])),\n        0\n    )\n    \n    # Asymmetric pH effect (similar cardinal model)\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.889447877649218,
+  "evaluate_time_seconds": 0.07136893272399902,
+  "usage": {
+    "prompt_tokens": 857,
+    "completion_tokens": 512,
+    "total_tokens": 1369,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 345
+  }
+}

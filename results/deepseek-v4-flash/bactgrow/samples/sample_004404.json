@@ -1,0 +1,22 @@
+{
+  "sample_order": 4404,
+  "round": 1101,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with logistic density dependence and temperature-pH interaction.\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth / carrying capacity effect\n    K_capacity = params[2]   # carrying capacity (max population)\n    density_term = np.maximum(1 - b / K_capacity, 0)  # prevents negative growth\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Interaction term (temperature × pH coupling)\n    interaction_strength = params[7]\n    interaction_term = 1 + interaction_strength * np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2)) * \\\n                       np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    return mu_max * monod_term * density_term * temp_term * ph_term * interaction_term",
+  "raw_response": "You’re asking me to add a third refined version. Given the biological context, I’d suggest incorporating:\n\n1. **Population density effect** (logistic growth / carrying capacity) – bacteria growth typically slows as population approaches a maximum (carrying capacity).\n2. **Combined temperature and pH** – often there’s an interaction, not just independent factors.\n\nHere’s a more physically complete version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with logistic density dependence and temperature-pH interaction.\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth / carrying capacity effect\n    K_capacity = params[2]   # carrying capacity (max population)\n    density_term = np.maximum(1 - b / K_capacity, 0)  # prevents negative growth\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Interaction term (temperature × pH coupling)\n    interaction_strength = params[7]\n    interaction_term = 1 + interaction_strength * np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2)) * \\\n                       np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    return mu_max * monod_term * density_term * temp_term * ph_term * interaction_term\n```\n\n**Key improvements over v1:**\n- **Density dependence** – captures the logistic growth pattern seen in real bacterial cultures\n- **Interaction term** – allows for synergistic effects between temperature and pH (e.g., optimal temperature might shift with pH)\n- **Protection against negative growth** when population exceeds",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.947963197249919,
+  "evaluate_time_seconds": 0.07484579086303711,
+  "usage": {
+    "prompt_tokens": 708,
+    "completion_tokens": 512,
+    "total_tokens": 1220,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 324
+  }
+}

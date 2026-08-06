@@ -1,0 +1,22 @@
+{
+  "sample_order": 6920,
+  "round": 1730,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and periodic driving\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀cos(ωt)\n    \n    Since we don't have explicit time, we use the oscillator's state\n    to approximate the phase of the driving force.\n    \"\"\"\n    \n    # Restoring forces\n    linear_restoring = -params[0] * x          # -ω₀²x (spring force)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force - approximate using phase from state variables\n    # The phase of the oscillator can be estimated from position and velocity\n    # phase ≈ arctan(v/ωx) or we can use a combination\n    phase = np.arctan2(v, x)  # Natural oscillator phase",
+  "raw_response": "Looking at this problem, I need to discover the mathematical structure for acceleration in a damped nonlinear oscillator system. Let me think through the physics:\n\nThe general form for a damped nonlinear oscillator with driving force is:\nm*a = F_restoring + F_damping + F_driving\n\nWhere:\n- F_restoring includes linear (-k*x) and nonlinear (-β*x³) terms\n- F_damping includes linear (-γ*v) and possibly nonlinear damping terms\n- F_driving is typically periodic in time: F₀*cos(ω*t + φ)\n\nSince we only have position and velocity as inputs (no explicit time), I need to think about how to represent the driving force. The driving force depends on time, but time can be inferred from the oscillator's phase.\n\nLet me create a more robust version that captures the key physical relationships:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and periodic driving\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀cos(ωt)\n    \n    Since we don't have explicit time, we use the oscillator's state\n    to approximate the phase of the driving force.\n    \"\"\"\n    \n    # Restoring forces\n    linear_restoring = -params[0] * x          # -ω₀²x (spring force)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force - approximate using phase from state variables\n    # The phase of the oscillator can be estimated from position and velocity\n    # phase ≈ arctan(v/ωx) or we can use a combination\n    phase = np.arctan2(v, x)  # Natural oscillator phase\n    \n    # Driving force with phase dependence\n    # This approximates F₀*cos(ωt + φ) using the state variables\n    driving_force =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.879293006379157,
+  "evaluate_time_seconds": 0.07197451591491699,
+  "usage": {
+    "prompt_tokens": 933,
+    "completion_tokens": 512,
+    "total_tokens": 1445,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 37
+  }
+}

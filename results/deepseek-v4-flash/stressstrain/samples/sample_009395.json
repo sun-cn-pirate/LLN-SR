@@ -1,0 +1,22 @@
+{
+  "sample_order": 9395,
+  "round": 2349,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better handling of transition region.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at reference temperature (GPa)\n    alpha = params[1]       # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    K = params[3]           # Strength coefficient for plastic region (MPa)\n    n = params[4]           # Strain hardening exponent\n    yield_stress_ref = params[5]  # Yield stress at reference temperature (MPa)\n    beta = params[6]        # Temperature sensitivity for yield stress\n    smoothness = params[7]  # Smoothness parameter for transition\n    \n    # Ensure positive parameters\n    E0 = max(E0, 0.1)\n    alpha = max(alpha, 0.0)\n    K = max(K, 0.0)\n    n = max(n, 0.1)\n    yield_stress_ref = max(yield_stress_ref, 0.1)\n    beta = max(beta, 0.0)\n    smoothness = max(smoothness, 0.1)\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Ensure E stays positive",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. \n\nThe key physical relationships are:\n1. In the elastic region: σ = E(T)·ε (Hooke's law)\n2. In the plastic region: σ = σ_y(T) + K·(ε - ε_y)^n (Ramberg-Osgood type relation)\n3. Young's modulus decreases with temperature: E(T) = E₀(1 - α(T - T₀))\n4. Yield stress decreases with temperature: σ_y(T) = σ_y₀(1 - β(T - T₀))\n\nHere's my improved equation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better handling of transition region.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at reference temperature (GPa)\n    alpha = params[1]       # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    K = params[3]           # Strength coefficient for plastic region (MPa)\n    n = params[4]           # Strain hardening exponent\n    yield_stress_ref = params[5]  # Yield stress at reference temperature (MPa)\n    beta = params[6]        # Temperature sensitivity for yield stress\n    smoothness = params[7]  # Smoothness parameter for transition\n    \n    # Ensure positive parameters\n    E0 = max(E0, 0.1)\n    alpha = max(alpha, 0.0)\n    K = max(K, 0.0)\n    n = max(n, 0.1)\n    yield_stress_ref = max(yield_stress_ref, 0.1)\n    beta = max(beta, 0.0)\n    smoothness = max(smoothness, 0.1)\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Ensure E stays positive\n    \n    # Temperature-dependent yield stress (decreases with increasing temperature)\n    sigma_y = yield_stress_ref * (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.856588018126786,
+  "evaluate_time_seconds": 0.07088375091552734,
+  "usage": {
+    "prompt_tokens": 1072,
+    "completion_tokens": 512,
+    "total_tokens": 1584,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 48
+  }
+}

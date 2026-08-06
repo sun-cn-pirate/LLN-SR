@@ -1,0 +1,22 @@
+{
+  "sample_order": 8126,
+  "round": 2032,
+  "island_id": 6,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - δv³ + F₀ + F₁·sin(x) + F₂·x²·v\n    \n    where:\n    - params[0]: -ω₀² (linear stiffness, negative for restoring force)\n    - params[1]: -γ (linear damping, negative to oppose motion)\n    - params[2]: -β (cubic stiffness/Duffing term)\n    - params[3]: -δ (cubic damping)\n    - params[4]: F₀ (constant driving force)\n    - params[5]: F₁ (amplitude of sinusoidal position-dependent force)\n    - params[6]: F₂ (amplitude-dependent damping coefficient)\n    \"\"\"",
+  "raw_response": "Looking at the physical system of a damped nonlinear oscillator with driving force, I need to think about what terms are physically meaningful:\n\n1. **Linear restoring force**: -ω₀²x (Hooke's law)\n2. **Linear damping**: -γv (friction proportional to velocity)\n3. **Nonlinear stiffness**: -βx³ (Duffing term for nonlinear spring)\n4. **Nonlinear damping**: -δv³ (velocity-dependent friction)\n5. **Driving force**: Could be constant, periodic, or position/velocity dependent\n\nThe key insight is that duplicate terms like params[0]*x and params[5]*x in v0 are redundant. Let me create a cleaner version that captures the essential physics:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω₀²x - γv - βx³ - δv³ + F₀ + F₁·sin(x) + F₂·x²·v\n    \n    where:\n    - params[0]: -ω₀² (linear stiffness, negative for restoring force)\n    - params[1]: -γ (linear damping, negative to oppose motion)\n    - params[2]: -β (cubic stiffness/Duffing term)\n    - params[3]: -δ (cubic damping)\n    - params[4]: F₀ (constant driving force)\n    - params[5]: F₁ (amplitude of sinusoidal position-dependent force)\n    - params[6]: F₂ (amplitude-dependent damping coefficient)\n    \"\"\"\n    \n    # Core oscillator physics with damping and nonlinearity\n    acceleration = (\n        params[0] * x +                    # Linear restoring force (Hooke's law)\n        params[1] * v +                    # Linear damping (friction)\n        params[2] * np.power(x, 3) +       # Cubic nonlinear stiffness (Duffing term)\n        params[3] * np.power(v, 3) +       # Nonlinear (cubic) damping\n        params[4] * np.ones_like(x) +      # Constant driving force\n        params[5] * np.sin(x) +            # Position-dependent periodic force\n        params[6] * np.power(x, 2)",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.2153754266910255,
+  "evaluate_time_seconds": 0.07347965240478516,
+  "usage": {
+    "prompt_tokens": 865,
+    "completion_tokens": 512,
+    "total_tokens": 1377,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 865
+  }
+}

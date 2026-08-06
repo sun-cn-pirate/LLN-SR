@@ -1,0 +1,22 @@
+{
+  "sample_order": 4437,
+  "round": 1110,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved bacterial growth rate model with more realistic biological constraints\"\"\"\n    \n    # Unpack parameters with physical bounds\n    r_max = np.clip(params[0], 0.1, 5.0)      # Maximum specific growth rate (1/hour), typical range for E. coli\n    K = np.clip(params[1], 1e6, 1e12)          # Carrying capacity (cells/mL)\n    K_s = np.clip(params[2], 1e-4, 1e-2)       # Half-saturation constant for substrate (g/L)\n    T_opt = np.clip(params[3], 30, 42)         # Optimal temperature (°C), E. coli grows best ~37°C\n    sigma_T = np.clip(params[4], 2, 15)        # Temperature sensitivity (°C)\n    pH_opt = np.clip(params[5], 6.0, 8.0)      # Optimal pH, E. coli prefers ~7.0\n    sigma_pH = np.clip(params[6], 0.3, 2.0)    # pH sensitivity\n    \n    # Logistic growth with Allee effect (at very low densities, growth is slower)\n    allee_factor = np.clip(b / (b + params[7]), 0, 1) if len(params) > 7 else 1.0\n    logistic = np.clip((1 - b / K), 0, None) * allee_factor\n    \n    # Monod kinetics with substrate inhibition at high concentrations\n    monod = s / (K_s + s + (s**2 / params[8]) if len(params) > 8 else 0)\n    \n    # Temperature effect - asymmetric Gaussian (sharper decline above optimal)\n    temp_effect = np",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b) - logistic growth\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - optimal temperature response\n- pH level - optimal pH response\n\nThe equation_v0 already provides a good biological model, but let me improve it by adding more realistic biological constraints:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved bacterial growth rate model with more realistic biological constraints\"\"\"\n    \n    # Unpack parameters with physical bounds\n    r_max = np.clip(params[0], 0.1, 5.0)      # Maximum specific growth rate (1/hour), typical range for E. coli\n    K = np.clip(params[1], 1e6, 1e12)          # Carrying capacity (cells/mL)\n    K_s = np.clip(params[2], 1e-4, 1e-2)       # Half-saturation constant for substrate (g/L)\n    T_opt = np.clip(params[3], 30, 42)         # Optimal temperature (°C), E. coli grows best ~37°C\n    sigma_T = np.clip(params[4], 2, 15)        # Temperature sensitivity (°C)\n    pH_opt = np.clip(params[5], 6.0, 8.0)      # Optimal pH, E. coli prefers ~7.0\n    sigma_pH = np.clip(params[6], 0.3, 2.0)    # pH sensitivity\n    \n    # Logistic growth with Allee effect (at very low densities, growth is slower)\n    allee_factor = np.clip(b / (b + params[7]), 0, 1) if len(params) > 7 else 1.0\n    logistic = np.clip((1 - b / K), 0, None) * allee_factor\n    \n    # Monod kinetics with substrate inhibition at high concentrations\n    monod = s / (K_s + s + (s**2 / params[8]) if len(params) > 8 else 0)\n    \n    # Temperature effect - asymmetric Gaussian (sharper decline above optimal)\n    temp_effect = np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.975304742343724,
+  "evaluate_time_seconds": 0.06969451904296875,
+  "usage": {
+    "prompt_tokens": 712,
+    "completion_tokens": 512,
+    "total_tokens": 1224,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 456
+  }
+}

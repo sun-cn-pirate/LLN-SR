@@ -1,0 +1,22 @@
+{
+  "sample_order": 5716,
+  "round": 1429,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type)\n    - pH inhibition model\n    - Logistic growth constraint\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = Ks, half-saturation constant)\n    # This represents nutrient limitation - growth increases with substrate but saturates\n    monod_term = s / (params[0] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[1] = Tmin, params[2] = Tmax, params[3] = Topt\n    # Growth is zero below Tmin, above Tmax, and peaks at Topt\n    Tmin, Tmax, Topt = params[1], params[2], params[3]\n    \n    # Temperature effect using a modified Gaussian that goes to zero at Tmin and Tmax\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    # Asymmetric temperature response using two Gaussians\n    temp_effect[mask] = np.exp(\n        -((temp[mask] - Topt) / (Topt - Tmin))**2 * np.maximum(0, temp[mask] < Topt) * 2 +\n        -((temp[mask] - Topt) / (Tmax - Topt))**2 * np.maximum(0, temp[mask] >= Topt) * 2\n    )\n    # Ensure zero outside the cardinal range\n    temp_",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. Population density (b) - affects growth through logistic constraints\n2. Substrate concentration (s) - Monod kinetics for nutrient limitation\n3. Temperature (temp) - typically has an optimal range\n4. pH level - also has an optimal range\n\nThe key insight is that bacterial growth follows:\n- Monod kinetics for substrate: μ = μmax * s/(Ks + s)\n- Temperature and pH typically follow bell-shaped curves with optima\n- Population density creates logistic constraints\n\nLet me analyze the existing versions and improve upon them:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type)\n    - pH inhibition model\n    - Logistic growth constraint\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = Ks, half-saturation constant)\n    # This represents nutrient limitation - growth increases with substrate but saturates\n    monod_term = s / (params[0] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[1] = Tmin, params[2] = Tmax, params[3] = Topt\n    # Growth is zero below Tmin, above Tmax, and peaks at Topt\n    Tmin, Tmax, Topt = params[1], params[2], params[3]\n    \n    # Temperature effect using a modified Gaussian that goes to zero at Tmin and Tmax\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    # Asymmetric temperature response using two Gaussians\n    temp_effect[mask] = np.exp(\n        -((temp[mask] - Topt) / (Topt - Tmin))**2 * np.maximum(0, temp[mask] < Topt) * 2 +\n        -((temp[mask] - Topt) / (Tmax - Topt))**2 * np.maximum(0, temp[mask] >= Topt) * 2\n    )\n    # Ensure zero outside the cardinal range\n    temp_",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'temp_' is not defined",
+  "sample_time_seconds": 5.624218763317913,
+  "evaluate_time_seconds": 0.06956076622009277,
+  "usage": {
+    "prompt_tokens": 983,
+    "completion_tokens": 512,
+    "total_tokens": 1495,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 471
+  }
+}

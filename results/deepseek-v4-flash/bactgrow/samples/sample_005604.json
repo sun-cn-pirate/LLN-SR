@@ -1,0 +1,22 @@
+{
+  "sample_order": 5604,
+  "round": 1401,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved mathematical function for bacterial growth rate with realistic biological constraints\"\"\"\n    \n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    temp_opt = params[2]    # Optimal temperature\n    temp_width_low = params[3]  # Temperature sensitivity below optimum\n    temp_width_high = params[4] # Temperature sensitivity above optimum\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH sensitivity width\n    K = params[7]           # Carrying capacity for population\n    \n    # Monod term for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Asymmetric temperature effect (Cardinal Temperature Model)\n    temp_low = temp_opt - temp_width_low\n    temp_high = temp_opt + temp_width_high\n    temp_term = np.where(temp <= temp_opt,\n                        ((temp - temp_low) / (temp_opt - temp_low)) ** 2,\n                        ((temp_high - temp) / (temp_high - temp_opt)) ** 2)\n    temp_term = np.clip(temp_term, 0, 1)",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe physical relationships suggest:\n1. **Monod kinetics** for substrate limitation (growth increases with substrate but saturates)\n2. **Gaussian temperature response** (optimal growth at specific temperature, decreases away from it)\n3. **Gaussian pH response** (optimal growth at specific pH, decreases away from it)\n4. **Logistic growth** for population density (growth decreases as population approaches carrying capacity)\n\nThe `equation_v0` and `equation_v1` are essentially the same. Let me improve this by considering:\n- More realistic temperature response (asymmetric, with sharp decline at high temps)\n- Better density dependence (standard logistic form)\n- Cross-terms between environmental factors\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved mathematical function for bacterial growth rate with realistic biological constraints\"\"\"\n    \n    mu_max = params[0]      # Maximum specific growth rate\n    Ks = params[1]          # Half-saturation constant for substrate\n    temp_opt = params[2]    # Optimal temperature\n    temp_width_low = params[3]  # Temperature sensitivity below optimum\n    temp_width_high = params[4] # Temperature sensitivity above optimum\n    pH_opt = params[5]      # Optimal pH\n    pH_width = params[6]    # pH sensitivity width\n    K = params[7]           # Carrying capacity for population\n    \n    # Monod term for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Asymmetric temperature effect (Cardinal Temperature Model)\n    temp_low = temp_opt - temp_width_low\n    temp_high = temp_opt + temp_width_high\n    temp_term = np.where(temp <= temp_opt,\n                        ((temp - temp_low) / (temp_opt - temp_low)) ** 2,\n                        ((temp_high - temp) / (temp_high - temp_opt)) ** 2)\n    temp_term = np.clip(temp_term, 0, 1)\n    \n    # pH effect (Gaussian around optimal",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.959326446056366,
+  "evaluate_time_seconds": 0.07473325729370117,
+  "usage": {
+    "prompt_tokens": 878,
+    "completion_tokens": 512,
+    "total_tokens": 1390,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 110
+  }
+}

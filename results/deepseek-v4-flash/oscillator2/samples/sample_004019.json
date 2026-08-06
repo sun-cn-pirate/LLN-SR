@@ -1,0 +1,22 @@
+{
+  "sample_order": 4019,
+  "round": 1005,
+  "island_id": 7,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` with more physical nonlinear terms.\"\"\"\n    \n    # params[0]: linear stiffness coefficient (ω²)\n    # params[1]: linear damping coefficient (β)\n    # params[2]: cubic stiffness coefficient (x³ term) - Duffing nonlinearity\n    # params[3]: driving force amplitude\n    # params[4]: driving force frequency\n    # params[5]: driving force phase\n    # params[6]: van der Pol damping coefficient (velocity-dependent)\n    # params[7]: quadratic velocity coupling (v² term)\n    # params[8]: constant offset (external force)\n    # params[9]: higher-order coupling (x²v term - nonlinear damping)\n    \n    # Restoring force: linear + cubic (Duffing oscillator)\n    restoring = -params[0] * x - params[2] * x**3\n    \n    # Damping: linear + van der Pol type (nonlinear)\n    # Van der Pol: -β(1 - x²)v gives self-sustained oscillations\n    damping = -params[1] * v + params[6] * (1 - x**2) * v\n    \n    # Additional nonlinear damping (quadratic velocity)\n    nonlinear_damping = -params[7] * v * np.abs(v)",
+  "raw_response": "Looking at this problem, I need to understand the physical system:\n\n1. **Damped nonlinear oscillator** with driving force\n2. The acceleration should follow Newton's second law: `ma = F_total`\n3. The forces typically include:\n   - Restoring force (spring-like): depends on position\n   - Damping force: depends on velocity\n   - Driving force: depends on time\n   - Nonlinear terms for more complex behavior\n\nThe current implementation (`equation_v0`) has a good structure but can be improved:\n\n**Key improvements needed:**\n1. **Proper units/dimensions** - All terms must have consistent acceleration units\n2. **Physical constraints** - Stiffness should be positive, damping positive\n3. **More physically meaningful nonlinear terms** - The current v² term with sign function might not be ideal\n4. **Better parameter initialization** - Should start with physically reasonable values\n\nHere's my improved version:\n\n```python\ndef equation_v1(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` with more physical nonlinear terms.\"\"\"\n    \n    # params[0]: linear stiffness coefficient (ω²)\n    # params[1]: linear damping coefficient (β)\n    # params[2]: cubic stiffness coefficient (x³ term) - Duffing nonlinearity\n    # params[3]: driving force amplitude\n    # params[4]: driving force frequency\n    # params[5]: driving force phase\n    # params[6]: van der Pol damping coefficient (velocity-dependent)\n    # params[7]: quadratic velocity coupling (v² term)\n    # params[8]: constant offset (external force)\n    # params[9]: higher-order coupling (x²v term - nonlinear damping)\n    \n    # Restoring force: linear + cubic (Duffing oscillator)\n    restoring = -params[0] * x - params[2] * x**3\n    \n    # Damping: linear + van der Pol type (nonlinear)\n    # Van der Pol: -β(1 - x²)v gives self-sustained oscillations\n    damping = -params[1] * v + params[6] * (1 - x**2) * v\n    \n    # Additional nonlinear damping (quadratic velocity)\n    nonlinear_damping = -params[7] * v * np.abs(v)\n    \n    # Nonlinear coupling term (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.58035350497812,
+  "evaluate_time_seconds": 0.07424163818359375,
+  "usage": {
+    "prompt_tokens": 565,
+    "completion_tokens": 512,
+    "total_tokens": 1077,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 565
+  }
+}

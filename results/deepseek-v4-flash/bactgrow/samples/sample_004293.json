@@ -1,0 +1,22 @@
+{
+  "sample_order": 4293,
+  "round": 1074,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic E. Coli growth modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    ks = params[0] + 0.1  # ensure positive\n    monod = s / (ks + s)\n    \n    # Logistic growth for population density with carrying capacity\n    # params[1] = carrying capacity\n    K = params[1] + 0.01  # ensure positive\n    logistic = np.maximum(0, (1 - b / K))\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky model)\n    # params[2] = minimum temperature, params[3] = optimal temperature, params[4] = maximum temperature\n    Tmin = params[2]\n    Topt = params[3]  \n    Tmax = params[4]\n    \n    # Square root model for temperature\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - Tmin) * (1 - np.exp(0.1 * (temp[mask] - Tmax))))**2\n    \n    # pH effect - asymmetric bell curve (E. Coli optimal ~7.0)\n    # params[5] = optimal pH, params[6] = pH sensitivity\n    pH_opt = params[5]\n    pH_sens = params[6] + 0.1",
+  "raw_response": "Looking at this problem, I need to model E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH. Let me analyze the physical relationships:\n\n1. **Substrate concentration**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature**: E. Coli has optimal growth around 37°C, with reduced growth at extreme temperatures\n3. **pH**: E. Coli prefers neutral pH (~7.0), with reduced growth at extremes\n4. **Population density**: There's typically a carrying capacity effect\n\nLet me create an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic E. Coli growth modeling.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate\n    ks = params[0] + 0.1  # ensure positive\n    monod = s / (ks + s)\n    \n    # Logistic growth for population density with carrying capacity\n    # params[1] = carrying capacity\n    K = params[1] + 0.01  # ensure positive\n    logistic = np.maximum(0, (1 - b / K))\n    \n    # Temperature effect using cardinal temperature model (Ratkowsky model)\n    # params[2] = minimum temperature, params[3] = optimal temperature, params[4] = maximum temperature\n    Tmin = params[2]\n    Topt = params[3]  \n    Tmax = params[4]\n    \n    # Square root model for temperature\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > Tmin) & (temp < Tmax)\n    if np.any(mask):\n        temp_effect[mask] = ((temp[mask] - Tmin) * (1 - np.exp(0.1 * (temp[mask] - Tmax))))**2\n    \n    # pH effect - asymmetric bell curve (E. Coli optimal ~7.0)\n    # params[5] = optimal pH, params[6] = pH sensitivity\n    pH_opt = params[5]\n    pH_sens = params[6] + 0.1\n    ph_effect = np.exp(-((pH",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.9221554659307,
+  "evaluate_time_seconds": 0.06690096855163574,
+  "usage": {
+    "prompt_tokens": 891,
+    "completion_tokens": 512,
+    "total_tokens": 1403,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 379
+  }
+}

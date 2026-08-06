@@ -1,0 +1,22 @@
+{
+  "sample_order": 5654,
+  "round": 1414,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints.\n    \n    The model combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (CTM) for temperature effects\n    - Cardinal pH model (CPM) for pH effects  \n    - Logistic growth for population density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    ks = np.abs(params[0]) + 0.1  # Ensure positive\n    monod = s / (ks + s)\n    \n    # Cardinal Temperature Model (asymmetric bell curve)\n    # params[1] = optimal temperature (Topt), params[2] = min temp (Tmin), params[3] = max temp (Tmax)\n    t_opt = params[1] + 30  # Typical optimal ~37°C\n    t_min = params[2] + 10  # ~10°C minimum\n    t_max = params[3] + 45  # ~45°C maximum\n    \n    # Ensure temperature bounds are physically reasonable\n    t_min = np.minimum(t_min, t_opt - 15)\n    t_max = np.maximum(t_max, t_opt + 15)\n    \n    # Cardinal temperature model\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > t_min) & (temp < t_max)\n    \n    if np.any(valid_temp):\n        t_vals = temp[valid_temp]",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nThe growth rate should follow Monod kinetics for substrate limitation and include optimal temperature and pH effects. Let me analyze the existing versions and improve upon them.\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints.\n    \n    The model combines:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (CTM) for temperature effects\n    - Cardinal pH model (CPM) for pH effects  \n    - Logistic growth for population density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    ks = np.abs(params[0]) + 0.1  # Ensure positive\n    monod = s / (ks + s)\n    \n    # Cardinal Temperature Model (asymmetric bell curve)\n    # params[1] = optimal temperature (Topt), params[2] = min temp (Tmin), params[3] = max temp (Tmax)\n    t_opt = params[1] + 30  # Typical optimal ~37°C\n    t_min = params[2] + 10  # ~10°C minimum\n    t_max = params[3] + 45  # ~45°C maximum\n    \n    # Ensure temperature bounds are physically reasonable\n    t_min = np.minimum(t_min, t_opt - 15)\n    t_max = np.maximum(t_max, t_opt + 15)\n    \n    # Cardinal temperature model\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > t_min) & (temp < t_max)\n    \n    if np.any(valid_temp):\n        t_vals = temp[valid_temp]\n        # Asymmetric bell curve based on cardinal model\n        temp_effect[valid_temp] = ((t_vals - t_max) * (t_vals - t_min)**2) / \\\n                                  ((t_opt - t_min) * ((t_opt - t_min) * (t_vals - t_opt) - \\\n                                   (t_opt - t",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.782107344362885,
+  "evaluate_time_seconds": 0.07164573669433594,
+  "usage": {
+    "prompt_tokens": 864,
+    "completion_tokens": 512,
+    "total_tokens": 1376,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 352
+  }
+}

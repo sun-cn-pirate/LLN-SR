@@ -1,0 +1,22 @@
+{
+  "sample_order": 9311,
+  "round": 2328,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more accurate temperature dependence.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at 0K (GPa) - typically ~70 GPa for Al\n    alpha = params[1]    # Temperature coefficient for modulus (1/K)\n    sigma_y0 = params[2] # Yield strength at 0K (MPa) - typically ~30-100 MPa for Al\n    n = params[3]        # Strain hardening exponent (typically 0.1-0.3 for Al)\n    K = params[4]        # Strength coefficient for plastic region (MPa)\n    T_melt = params[5]   # Melting temperature of Al (~933 K)\n    \n    # Temperature in Kelvin (assuming input is in Kelvin)\n    T = temp\n    \n    # Temperature-dependent Young's modulus (linear approximation)\n    # E decreases with temperature, typically E(T) = E0 * (1 - alpha*T)\n    E = E0 * (1 - alpha * T)\n    \n    # Temperature-dependent yield strength (exponential decay)\n    # Yield strength decreases with temperature, often modeled as:\n    # sigma_y(T) = sigma_y0 * (1 - T/T_melt)^0.5\n    T_ratio = np.minimum(T / T_melt, 1.0)  # Ensure we don't divide by zero\n    sigma_y = sigma_y0 * (1 - T_ratio) ** 0.5\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature dependent)\n    strain_y = sigma_y / E",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. Let me analyze the physical relationships:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where E is temperature-dependent\n2. **Plastic region**: Shows work hardening, typically modeled with power-law relationships\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with temperature\n\nLet me create a more physically accurate model:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more accurate temperature dependence.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]       # Young's modulus at 0K (GPa) - typically ~70 GPa for Al\n    alpha = params[1]    # Temperature coefficient for modulus (1/K)\n    sigma_y0 = params[2] # Yield strength at 0K (MPa) - typically ~30-100 MPa for Al\n    n = params[3]        # Strain hardening exponent (typically 0.1-0.3 for Al)\n    K = params[4]        # Strength coefficient for plastic region (MPa)\n    T_melt = params[5]   # Melting temperature of Al (~933 K)\n    \n    # Temperature in Kelvin (assuming input is in Kelvin)\n    T = temp\n    \n    # Temperature-dependent Young's modulus (linear approximation)\n    # E decreases with temperature, typically E(T) = E0 * (1 - alpha*T)\n    E = E0 * (1 - alpha * T)\n    \n    # Temperature-dependent yield strength (exponential decay)\n    # Yield strength decreases with temperature, often modeled as:\n    # sigma_y(T) = sigma_y0 * (1 - T/T_melt)^0.5\n    T_ratio = np.minimum(T / T_melt, 1.0)  # Ensure we don't divide by zero\n    sigma_y = sigma_y0 * (1 - T_ratio) ** 0.5\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-6)\n    sigma_y = np.maximum(sigma_y, 1e-6)\n    \n    # Yield strain (temperature dependent)\n    strain_y = sigma_y / E",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.905382191762328,
+  "evaluate_time_seconds": 0.06756877899169922,
+  "usage": {
+    "prompt_tokens": 979,
+    "completion_tokens": 512,
+    "total_tokens": 1491,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 467
+  }
+}

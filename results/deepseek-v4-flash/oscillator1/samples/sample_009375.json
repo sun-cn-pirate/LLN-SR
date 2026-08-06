@@ -1,0 +1,22 @@
+{
+  "sample_order": 9375,
+  "round": 2344,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀sin(ωt)\n    The driving force is approximated using the phase from position-velocity relationship\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term for nonlinear spring)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping (proportional to velocity)\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic air resistance at high velocities)\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force using phase from state variables\n    # The phase angle captures the oscillator's position in its cycle\n    # Using arctan2(v, x) gives us the phase, scaled by a frequency parameter\n    phase = np.arctan2(v, x * params[4])\n    \n    # Driving force: amplitude (params[5]), frequency multiplier (params[6]), phase offset (params[7])\n    driving_force = params[5] * np.sin(params[6] * phase + params[7])\n    \n    # Nonlinear coupling term (position-velocity coupling for nonlinear systems)\n    coupling = params[8] * x**2 * v",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. **Linear restoring force**: proportional to displacement (Hooke's law) - `-k·x`\n2. **Nonlinear restoring force**: cubic term for nonlinearity (Duffing oscillator) - `-β·x³`\n3. **Linear damping**: proportional to velocity - `-γ·v`\n4. **Driving force**: periodic external force\n\nThe challenge is that we only have access to position (x) and velocity (v), not time directly. However, we can use the relationship between position and velocity to approximate the driving force's phase.\n\nHere's my improved version that captures the essential physics:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv + F₀sin(ωt)\n    The driving force is approximated using the phase from position-velocity relationship\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term for nonlinear spring)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping (proportional to velocity)\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic air resistance at high velocities)\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force using phase from state variables\n    # The phase angle captures the oscillator's position in its cycle\n    # Using arctan2(v, x) gives us the phase, scaled by a frequency parameter\n    phase = np.arctan2(v, x * params[4])\n    \n    # Driving force: amplitude (params[5]), frequency multiplier (params[6]), phase offset (params[7])\n    driving_force = params[5] * np.sin(params[6] * phase + params[7])\n    \n    # Nonlinear coupling term (position-velocity coupling for nonlinear systems)\n    coupling = params[8] * x**2 * v\n    \n    # Total acceleration from all physical contributions\n    acceleration =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.429902738425881,
+  "evaluate_time_seconds": 0.07990813255310059,
+  "usage": {
+    "prompt_tokens": 820,
+    "completion_tokens": 512,
+    "total_tokens": 1332,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 436
+  }
+}

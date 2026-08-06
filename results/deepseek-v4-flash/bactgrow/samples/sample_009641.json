@@ -1,0 +1,22 @@
+{
+  "sample_order": 9641,
+  "round": 2411,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with density effects and combined environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum specific growth rate\n    Ks = params[1]               # Half-saturation constant for substrate\n    Kd = params[2]               # Density inhibition constant\n    T_opt = params[3]            # Optimal temperature\n    T_sigma = params[4]          # Temperature tolerance width\n    pH_opt = params[5]           # Optimal pH\n    pH_sigma = params[6]         # pH tolerance width\n    \n    # Monod kinetics for substrate limitation\n    eps = 1e-10\n    substrate_term = s / (Ks + s + eps)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-0.5 * ((temp - T_opt) / T_sigma) ** 2)\n    \n    # pH effect (Gaussian)\n    pH_term = np.exp(-0.5 * ((pH - pH_opt) / pH_sigma) ** 2)\n    \n    # Density-dependent inhibition (logistic type)\n    density_term = 1.0 / (1.0 + Kd * b)\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * density_term\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering:\n1. Population density (b)\n2. Substrate concentration (s) \n3. Temperature (temp)\n4. pH level (pH)\n\nThe most comprehensive model would combine multiple biological factors:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with density effects and combined environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]           # Maximum specific growth rate\n    Ks = params[1]               # Half-saturation constant for substrate\n    Kd = params[2]               # Density inhibition constant\n    T_opt = params[3]            # Optimal temperature\n    T_sigma = params[4]          # Temperature tolerance width\n    pH_opt = params[5]           # Optimal pH\n    pH_sigma = params[6]         # pH tolerance width\n    \n    # Monod kinetics for substrate limitation\n    eps = 1e-10\n    substrate_term = s / (Ks + s + eps)\n    \n    # Temperature effect (Gaussian)\n    temp_term = np.exp(-0.5 * ((temp - T_opt) / T_sigma) ** 2)\n    \n    # pH effect (Gaussian)\n    pH_term = np.exp(-0.5 * ((pH - pH_opt) / pH_sigma) ** 2)\n    \n    # Density-dependent inhibition (logistic type)\n    density_term = 1.0 / (1.0 + Kd * b)\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * temp_term * pH_term * density_term\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)\n```\n\nThis model incorporates:\n- **Monod kinetics** for substrate limitation (s/(Ks+s))\n- **Gaussian temperature response** centered at optimal temperature\n- **Gaussian pH response** centered at optimal pH\n- **Density-dependent inhibition** (logistic-type term) to account for crowding effects\n- All factors multiply together, reflecting their multiplicative biological interactions\n\nThe parameters are:\n- `mu_max`: maximum growth rate under ideal conditions\n- `Ks`: substrate concentration at which growth rate is half its maximum\n- `Kd`: density inhibition strength\n-",
+  "score": -0.020908432794668738,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.234731604345143,
+  "evaluate_time_seconds": 0.10689711570739746,
+  "usage": {
+    "prompt_tokens": 914,
+    "completion_tokens": 512,
+    "total_tokens": 1426,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 914
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6762,
+  "round": 1691,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a damped nonlinear oscillator with driving force including:\n    - Linear restoring force (k₁)\n    - Cubic nonlinearity (k₃, Duffing term)\n    - Linear damping (c₁)\n    - Quadratic damping with direction (c₂, captures asymmetric drag)\n    - Cubic damping (c₃, captures high-velocity nonlinear drag)\n    - Constant driving force (F₀)\n    \n    The general form is:\n    a = -k₁x - k₃x³ - c₁v - c₂v|v| - c₃v³ + F₀\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k₁, k₃, c₁, c₂, c₃, F₀] parameters\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    # Restoring forces (position-dependent)\n    restoring = -params[0] * x - params[1] * x**3\n    \n    # Damping forces (velocity-dependent)\n    # Linear damping\n    damping_linear = -params[2] * v\n    # Quadratic damping (directional, gives v|v|)\n    damping_quad = -params[3] * v * np.abs(v)",
+  "raw_response": "Looking at the problem, we need to model a damped nonlinear oscillator with driving force. The physical system suggests:\n\n1. **Restoring force**: Could be linear (-kx) and/or nonlinear (like cubic -k₃x³ for Duffing oscillator)\n2. **Damping**: Could be linear (-cv) and/or nonlinear (like -c₃v³ for nonlinear drag)\n3. **Driving force**: Time-dependent forcing (though we don't have time as input, so it could be constant or we need to infer it)\n\nSince we only have position (x) and velocity (v) as inputs, the most general physically meaningful form would be:\n\n**acceleration = -k₁x - k₃x³ - c₁v - c₂v²*sign(v) - c₃v³ + F₀**\n\nThis captures:\n- Linear and cubic restoring forces\n- Linear, quadratic (with sign), and cubic damping\n- Constant driving force\n\nHere's the improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a damped nonlinear oscillator with driving force including:\n    - Linear restoring force (k₁)\n    - Cubic nonlinearity (k₃, Duffing term)\n    - Linear damping (c₁)\n    - Quadratic damping with direction (c₂, captures asymmetric drag)\n    - Cubic damping (c₃, captures high-velocity nonlinear drag)\n    - Constant driving force (F₀)\n    \n    The general form is:\n    a = -k₁x - k₃x³ - c₁v - c₂v|v| - c₃v³ + F₀\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k₁, k₃, c₁, c₂, c₃, F₀] parameters\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    # Restoring forces (position-dependent)\n    restoring = -params[0] * x - params[1] * x**3\n    \n    # Damping forces (velocity-dependent)\n    # Linear damping\n    damping_linear = -params[2] * v\n    # Quadratic damping (directional, gives v|v|)\n    damping_quad = -params[3] * v * np.abs(v)\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 7.448479224927723,
+  "evaluate_time_seconds": 0.07261419296264648,
+  "usage": {
+    "prompt_tokens": 564,
+    "completion_tokens": 512,
+    "total_tokens": 1076,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 564
+  }
+}

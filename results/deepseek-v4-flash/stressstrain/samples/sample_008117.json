@@ -1,0 +1,22 @@
+{
+  "sample_order": 8117,
+  "round": 2030,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Ramberg-Osgood model with temperature-dependent elastic modulus and yield stress.\n    \n    Physical formulation:\n    σ = E(T) * ε for ε < ε_y(T)\n    σ = σ_y(T) * (ε/ε_y(T))^n for ε >= ε_y(T)\n    \n    where:\n    E(T) = E_ref * (1 - α_E * (T - T_ref))\n    σ_y(T) = σ_y_ref * (1 - α_σ * (T - T_ref))\n    ε_y(T) = σ_y(T) / E(T)\n    \"\"\"\n    \n    # Temperature parameters\n    T_ref = params[0]  # Reference temperature (K)\n    alpha_E = params[1]  # Temperature coefficient for Young's modulus (1/K)\n    alpha_y = params[2]  # Temperature coefficient for yield stress (1/K)\n    \n    # Temperature-dependent properties\n    E = params[3] * (1 - alpha_E * (temp - T_ref))\n    sigma_y = params[4] * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-8)\n    sigma_y = np.maximum(sigma_y, 1e-8)\n    \n    # Strain at yield\n    epsilon_y = sigma_y / E\n    \n    # Strain hardening exponent (typically 0.1-0.5 for aluminium)\n    n = params[5]",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminium rod that exhibits both elastic and plastic behavior, with temperature dependence.\n\nThe key physical relationships are:\n1. **Elastic region**: Hooke's law - stress = E × strain, where E is Young's modulus\n2. **Plastic region**: Material yields and then work-hardens\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe most physically accurate model for this would be the **Ramberg-Osgood model** with temperature-dependent parameters:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Ramberg-Osgood model with temperature-dependent elastic modulus and yield stress.\n    \n    Physical formulation:\n    σ = E(T) * ε for ε < ε_y(T)\n    σ = σ_y(T) * (ε/ε_y(T))^n for ε >= ε_y(T)\n    \n    where:\n    E(T) = E_ref * (1 - α_E * (T - T_ref))\n    σ_y(T) = σ_y_ref * (1 - α_σ * (T - T_ref))\n    ε_y(T) = σ_y(T) / E(T)\n    \"\"\"\n    \n    # Temperature parameters\n    T_ref = params[0]  # Reference temperature (K)\n    alpha_E = params[1]  # Temperature coefficient for Young's modulus (1/K)\n    alpha_y = params[2]  # Temperature coefficient for yield stress (1/K)\n    \n    # Temperature-dependent properties\n    E = params[3] * (1 - alpha_E * (temp - T_ref))\n    sigma_y = params[4] * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure positive values\n    E = np.maximum(E, 1e-8)\n    sigma_y = np.maximum(sigma_y, 1e-8)\n    \n    # Strain at yield\n    epsilon_y = sigma_y / E\n    \n    # Strain hardening exponent (typically 0.1-0.5 for aluminium)\n    n = params[5]\n    \n    # Calculate stress using Ramberg-Osgood formulation\n    # This naturally handles both elastic and plastic regions\n    stress = E * strain * (1 + (strain/epsilon_y)**(n-1)) / (1 + (strain",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.102819959167391,
+  "evaluate_time_seconds": 0.06841063499450684,
+  "usage": {
+    "prompt_tokens": 1020,
+    "completion_tokens": 512,
+    "total_tokens": 1532,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 508
+  }
+}

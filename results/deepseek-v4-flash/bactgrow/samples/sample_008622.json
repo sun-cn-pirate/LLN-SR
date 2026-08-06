@@ -1,0 +1,22 @@
+{
+  "sample_order": 8622,
+  "round": 2156,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better biological constraints.\"\"\"\n    \n    mu_max = params[0]      # Maximum specific growth rate (hr^-1)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    temp_opt = params[2]    # Optimal temperature (°C)\n    temp_width = params[3]  # Temperature range width (°C)\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH range width\n    K_b = params[6]         # Carrying capacity constant (cells/mL)\n    \n    # Monod term for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect with asymmetric response (sharper decline above optimal)\n    temp_dev = temp - temp_opt\n    temp_term = np.exp(-(temp_dev ** 2) / (2 * temp_width ** 2))\n    \n    # pH effect with asymmetric response\n    pH_dev = pH - pH_opt\n    pH_term = np.exp(-(pH_dev ** 2) / (2 * pH_width ** 2))\n    \n    # Population density limitation (logistic crowding effect)\n    density_term = np.maximum(0, 1 - (b / K_b))\n    \n    return mu_max * substrate_term * temp_term * pH_term * density_term * b",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - affects growth through crowding/limitation\n- Substrate concentration (s) - Monod kinetics for substrate limitation\n- Temperature (temp) - optimal temperature range\n- pH level - optimal pH range\n\nThe key biological relationships are:\n1. **Monod kinetics**: Growth rate increases with substrate but saturates\n2. **Temperature**: Gaussian-like response with optimal temperature\n3. **pH**: Gaussian-like response with optimal pH\n4. **Population density**: Logistic growth limitation (crowding effect)\n\nLet me create an improved version that captures these physical relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better biological constraints.\"\"\"\n    \n    mu_max = params[0]      # Maximum specific growth rate (hr^-1)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    temp_opt = params[2]    # Optimal temperature (°C)\n    temp_width = params[3]  # Temperature range width (°C)\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH range width\n    K_b = params[6]         # Carrying capacity constant (cells/mL)\n    \n    # Monod term for substrate limitation\n    substrate_term = s / (Ks + s)\n    \n    # Temperature effect with asymmetric response (sharper decline above optimal)\n    temp_dev = temp - temp_opt\n    temp_term = np.exp(-(temp_dev ** 2) / (2 * temp_width ** 2))\n    \n    # pH effect with asymmetric response\n    pH_dev = pH - pH_opt\n    pH_term = np.exp(-(pH_dev ** 2) / (2 * pH_width ** 2))\n    \n    # Population density limitation (logistic crowding effect)\n    density_term = np.maximum(0, 1 - (b / K_b))\n    \n    return mu_max * substrate_term * temp_term * pH_term * density_term * b\n```\n\nThis improved version:\n1. Uses **Monod kinetics** (substrate_term) - captures substrate limitation\n2. Uses **Gaussian temperature response",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.845219477079809,
+  "evaluate_time_seconds": 0.07662820816040039,
+  "usage": {
+    "prompt_tokens": 802,
+    "completion_tokens": 512,
+    "total_tokens": 1314,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 290
+  }
+}

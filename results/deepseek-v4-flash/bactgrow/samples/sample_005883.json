@@ -1,0 +1,22 @@
+{
+  "sample_order": 5883,
+  "round": 1471,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model incorporating:\n    - Monod kinetics for substrate limitation\n    - Modified logistic growth with Allee effect\n    - Asymmetric temperature response (Cardinal Temperature Model)\n    - pH inhibition with optimum and tolerance ranges\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: array of 10 parameters\n        \n    Returns:\n        growth rate array\n    \"\"\"\n    # Monod term for substrate\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth with Allee effect (requires minimum population)\n    # params[2] = carrying capacity, params[3] = Allee threshold\n    logistic_term = b * (1 - b / params[2]) * (b / (b + params[3]))\n    \n    # Cardinal Temperature Model (asymmetric)\n    # params[4] = T_min, params[5] = T_opt, params[6] = T_max\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[4]) & (temp < params[6])",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate based on:\n- Population density (b) - affects growth through logistic/carrying capacity\n- Substrate concentration (s) - affects growth through Monod kinetics\n- Temperature (temp) - has optimal range with inhibition at extremes\n- pH level (pH) - also has optimal range with inhibition at extremes\n\nThe `equation_v0` already captures these physical relationships well:\n- Monod kinetics for substrate limitation\n- Logistic growth for population density\n- Gaussian temperature effect (optimal temperature)\n- Gaussian pH effect (optimal pH)\n\nHowever, I can improve it by:\n1. Adding a baseline growth rate term\n2. Making the temperature and pH effects more flexible (asymmetric)\n3. Adding interaction terms between pH and temperature\n4. Better handling of the logistic term\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model incorporating:\n    - Monod kinetics for substrate limitation\n    - Modified logistic growth with Allee effect\n    - Asymmetric temperature response (Cardinal Temperature Model)\n    - pH inhibition with optimum and tolerance ranges\n    \n    Args:\n        b: population density\n        s: substrate concentration\n        temp: temperature\n        pH: pH level\n        params: array of 10 parameters\n        \n    Returns:\n        growth rate array\n    \"\"\"\n    # Monod term for substrate\n    monod_term = params[0] * s / (params[1] + s)\n    \n    # Logistic growth with Allee effect (requires minimum population)\n    # params[2] = carrying capacity, params[3] = Allee threshold\n    logistic_term = b * (1 - b / params[2]) * (b / (b + params[3]))\n    \n    # Cardinal Temperature Model (asymmetric)\n    # params[4] = T_min, params[5] = T_opt, params[6] = T_max\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[4]) & (temp < params[6])\n    temp_term[mask] = ((temp[mask] - params[6]) * (temp[mask] - params[4])**2) / \\\n                     ((params[5] - params[4]) * ((",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.410881428979337,
+  "evaluate_time_seconds": 0.06996917724609375,
+  "usage": {
+    "prompt_tokens": 542,
+    "completion_tokens": 512,
+    "total_tokens": 1054,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 286
+  }
+}

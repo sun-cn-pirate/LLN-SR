@@ -1,0 +1,22 @@
+{
+  "sample_order": 5267,
+  "round": 1317,
+  "island_id": 7,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with Ramberg-Osgood model for smooth elastic-plastic transition.\"\"\"\n    \n    # Parameters:\n    # params[0]: Young's modulus at reference temperature (GPa)\n    # params[1]: Temperature sensitivity for modulus (1/K)\n    # params[2]: Reference temperature (K)\n    # params[3]: Yield stress at reference temperature (MPa)\n    # params[4]: Temperature sensitivity for yield stress (1/K)\n    # params[5]: Strain hardening exponent (n)\n    # params[6]: Hardening coefficient (alpha)\n    \n    # Temperature-dependent properties with linear degradation\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 1e-6)  # Modulus must be positive\n    yield_stress = np.maximum(yield_stress, 1e-6)  # Yield stress must be positive",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod under strain and temperature variations, capturing both elastic and plastic deformation regions. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law (σ = Eε) where E is temperature-dependent\n2. **Plastic region**: Power-law hardening with temperature-dependent yield stress\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nThe previous versions have some issues:\n- `equation_v0` uses a sigmoid transition which may not be physically accurate\n- `equation_v1` uses `np.minimum` which creates a sharp corner at yield point\n\nLet me create an improved version that:\n- Uses a smooth Ramberg-Osgood type relationship for better physical accuracy\n- Handles temperature dependence more robustly\n- Provides smooth transition between elastic and plastic regions\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with Ramberg-Osgood model for smooth elastic-plastic transition.\"\"\"\n    \n    # Parameters:\n    # params[0]: Young's modulus at reference temperature (GPa)\n    # params[1]: Temperature sensitivity for modulus (1/K)\n    # params[2]: Reference temperature (K)\n    # params[3]: Yield stress at reference temperature (MPa)\n    # params[4]: Temperature sensitivity for yield stress (1/K)\n    # params[5]: Strain hardening exponent (n)\n    # params[6]: Hardening coefficient (alpha)\n    \n    # Temperature-dependent properties with linear degradation\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 1e-6)  # Modulus must be positive\n    yield_stress = np.maximum(yield_stress, 1e-6)  # Yield stress must be positive\n    \n    # Ramberg-Osgood model: ε = σ/E + α(σ/σ_y)^n\n    # This provides a smooth transition between elastic and plastic regions\n    \n    # Solve for stress iteratively or use approximation\n    # For small strains, elastic dominates; for large strains, plastic dominates\n    \n    # Elastic stress\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.28907353291288,
+  "evaluate_time_seconds": 0.06842374801635742,
+  "usage": {
+    "prompt_tokens": 1036,
+    "completion_tokens": 512,
+    "total_tokens": 1548,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 12
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9551,
+  "round": 2388,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate based on Monod kinetics with environmental factors.\n    \n    The growth rate is modeled as: μ * b * (1 - b/K) * [s/(Ks + s)] * f(temp) * g(pH)\n    where:\n    - μ is the maximum specific growth rate\n    - K is the carrying capacity\n    - Ks is the half-saturation constant for substrate\n    - f(temp) and g(pH) are environmental stress functions\n    \"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level. Let me analyze the physical relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - growth is limited as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates at high concentrations\n3. **Temperature (temp)**: Bacteria have optimal temperature ranges with reduced growth at extremes\n4. **pH**: Similar to temperature, bacteria have optimal pH ranges\n\nThe existing versions have several issues:\n- `equation_v0` produces negative growth when b > K\n- `equation_v1` has a mortality term that could produce negative values\n- Both versions multiply population density directly, which doesn't make physical sense\n\nA better approach would be to use specific growth rate (per cell) multiplied by population:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate based on Monod kinetics with environmental factors.\n    \n    The growth rate is modeled as: μ * b * (1 - b/K) * [s/(Ks + s)] * f(temp) * g(pH)\n    where:\n    - μ is the maximum specific growth rate\n    - K is the carrying capacity\n    - Ks is the half-saturation constant for substrate\n    - f(temp) and g(pH) are environmental stress functions\n    \"\"\"\n    \n    # Ensure non-negative inputs\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Parameters with physical meaning:\n    # params[0]: maximum specific growth rate (μ_max)\n    # params[1]: half-saturation constant for substrate (K_s)\n    # params[2]: carrying capacity (K)\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (σ_T)\n    # params[5]: optimal pH (pH_opt)\n    # params[6]: pH sensitivity (σ_pH)\n    \n    # Logistic growth term (density-dependent limitation)\n    # This gives positive growth when b < K, zero when b = K, negative when b > K\n    logistic_term =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.365243520122021,
+  "evaluate_time_seconds": 0.1240997314453125,
+  "usage": {
+    "prompt_tokens": 1032,
+    "completion_tokens": 512,
+    "total_tokens": 1544,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 520
+  }
+}

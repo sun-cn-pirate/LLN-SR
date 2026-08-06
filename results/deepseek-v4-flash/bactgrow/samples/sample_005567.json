@@ -1,0 +1,22 @@
+{
+  "sample_order": 5567,
+  "round": 1392,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with physically meaningful terms\"\"\"\n    \n    # Logistic growth for population density\n    # params[0]: maximum specific growth rate (μ_max)\n    # params[1]: carrying capacity (K)\n    # Ensure we don't divide by zero and handle b > K gracefully\n    b_safe = np.maximum(b, 1e-10)\n    logistic_term = params[0] * b_safe * np.maximum(1 - b_safe/params[1], 0)\n    \n    # Monod kinetics for substrate limitation\n    # params[2]: half-saturation constant (Ks)\n    monod_term = s / (s + params[2])\n    \n    # Temperature effect with optimal temperature and spread\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (σ_T)\n    temp_diff = (temp - params[3]) / params[4]\n    temp_term = np.exp(-temp_diff**2)\n    \n    # pH effect with optimal pH and spread\n    # params[5]: optimal pH (pH_opt)\n    # params[6]: pH sensitivity (σ_pH)\n    ph_diff = (pH - params[5]) / params[6]\n    ph_term = np.exp(-ph_diff**2)\n    \n    # Combine all factors multiplicatively\n    # This represents the joint limitation by all environmental factors\n    return logistic_term * monod_term * temp_term * ph_term",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. Let me analyze the key relationships:\n\n1. **Population density (b)**: Growth rate typically follows logistic growth - increases with density at low values but decreases as carrying capacity is approached\n2. **Substrate concentration (s)**: Follows Monod kinetics - saturating function of substrate\n3. **Temperature (temp)**: Has optimal temperature with Gaussian-like decline away from optimum\n4. **pH**: Also has optimal pH with decline away from optimum\n\nThe key insight is that these factors interact multiplicatively, not additively, since each represents a limiting factor.\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with physically meaningful terms\"\"\"\n    \n    # Logistic growth for population density\n    # params[0]: maximum specific growth rate (μ_max)\n    # params[1]: carrying capacity (K)\n    # Ensure we don't divide by zero and handle b > K gracefully\n    b_safe = np.maximum(b, 1e-10)\n    logistic_term = params[0] * b_safe * np.maximum(1 - b_safe/params[1], 0)\n    \n    # Monod kinetics for substrate limitation\n    # params[2]: half-saturation constant (Ks)\n    monod_term = s / (s + params[2])\n    \n    # Temperature effect with optimal temperature and spread\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (σ_T)\n    temp_diff = (temp - params[3]) / params[4]\n    temp_term = np.exp(-temp_diff**2)\n    \n    # pH effect with optimal pH and spread\n    # params[5]: optimal pH (pH_opt)\n    # params[6]: pH sensitivity (σ_pH)\n    ph_diff = (pH - params[5]) / params[6]\n    ph_term = np.exp(-ph_diff**2)\n    \n    # Combine all factors multiplicatively\n    # This represents the joint limitation by all environmental factors\n    return logistic_term * monod_term * temp_term * ph_term\n```\n\nThis version improves upon v1 by:\n1. Handling edge cases where b",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.040951740927994,
+  "evaluate_time_seconds": 0.07669210433959961,
+  "usage": {
+    "prompt_tokens": 930,
+    "completion_tokens": 512,
+    "total_tokens": 1442,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 674
+  }
+}

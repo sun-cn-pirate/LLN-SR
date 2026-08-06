@@ -1,0 +1,22 @@
+{
+  "sample_order": 5602,
+  "round": 1401,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with Monod kinetics and environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    Ks = params[1]          # Half-saturation constant for substrate (g/L)\n    temp_opt = params[2]    # Optimal temperature (°C) - typically ~37°C for E. coli\n    temp_width = params[3]  # Temperature sensitivity width (°C)\n    pH_opt = params[4]      # Optimal pH - typically ~7.0 for E. coli\n    pH_width = params[5]    # pH sensitivity width\n    K_b = params[6]         # Carrying capacity density constant\n    \n    # Ensure non-negative values for physical constraints\n    b = np.maximum(b, 1e-10)  # Avoid division by zero\n    s = np.maximum(s, 0)\n    \n    # 1. Substrate limitation (Monod kinetics)\n    # Growth rate increases with substrate but saturates at high concentrations\n    substrate_term = s / (Ks + s)\n    \n    # 2. Temperature effect (Gaussian/bell-shaped curve)\n    # Growth is optimal at temp_opt and decreases symmetrically away from it\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width ** 2))",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - affects growth through crowding/limitation\n- Substrate concentration (s) - nutrient availability (Monod kinetics)\n- Temperature (temp) - enzyme activity follows optimal curve\n- pH - enzyme activity has optimal range\n\nThe standard model for bacterial growth combines:\n1. **Monod kinetics** for substrate limitation: s/(Ks + s)\n2. **Temperature dependence** - typically Gaussian/optimal curve\n3. **pH dependence** - typically Gaussian/optimal curve  \n4. **Population density effects** - logistic growth limitation\n\nLet me create an improved version that better captures the physical relationships:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with Monod kinetics and environmental factors\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    Ks = params[1]          # Half-saturation constant for substrate (g/L)\n    temp_opt = params[2]    # Optimal temperature (°C) - typically ~37°C for E. coli\n    temp_width = params[3]  # Temperature sensitivity width (°C)\n    pH_opt = params[4]      # Optimal pH - typically ~7.0 for E. coli\n    pH_width = params[5]    # pH sensitivity width\n    K_b = params[6]         # Carrying capacity density constant\n    \n    # Ensure non-negative values for physical constraints\n    b = np.maximum(b, 1e-10)  # Avoid division by zero\n    s = np.maximum(s, 0)\n    \n    # 1. Substrate limitation (Monod kinetics)\n    # Growth rate increases with substrate but saturates at high concentrations\n    substrate_term = s / (Ks + s)\n    \n    # 2. Temperature effect (Gaussian/bell-shaped curve)\n    # Growth is optimal at temp_opt and decreases symmetrically away from it\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * temp_width ** 2))\n    \n    # 3. pH effect (Gaussian/bell-shaped curve)\n    # Growth is optimal at pH_opt",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.397964241914451,
+  "evaluate_time_seconds": 0.07280564308166504,
+  "usage": {
+    "prompt_tokens": 878,
+    "completion_tokens": 512,
+    "total_tokens": 1390,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 110
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9837,
+  "round": 2460,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic biological constraints.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]           # Half-saturation constant for substrate\n    T_opt = params[2]        # Optimal temperature (°C)\n    sigma_T = params[3]      # Temperature sensitivity\n    pH_opt = params[4]       # Optimal pH\n    sigma_pH = params[5]     # pH sensitivity\n    K_b = params[6]          # Carrying capacity constant\n    n = params[7]            # Hill coefficient for density dependence\n    m = params[8]            # Hill coefficient for substrate kinetics\n    baseline = params[9]     # Baseline growth rate\n    \n    # Monod kinetics for substrate limitation\n    # Using Hill coefficient for more flexibility\n    monod = (s**m) / (Ks**m + s**m)\n    \n    # Temperature effect (asymmetric bell curve for better fit)\n    # Below optimal, growth increases with temperature\n    # Above optimal, growth decreases faster\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))",
+  "raw_response": "Looking at the problem, I need to discover a mathematical function that represents E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nBased on the biological knowledge:\n1. **Substrate limitation** typically follows Monod kinetics: μ = μ_max * S/(Ks + S)\n2. **Temperature effect** follows a bell-shaped curve with optimal temperature around 37°C for E. coli\n3. **pH effect** also follows a bell-shaped curve with optimal pH around 7.0\n4. **Population density** creates a logistic-type inhibition - as density increases, growth slows\n\nThe existing equations already capture these relationships well. Let me refine them further:\n\n```python\ndef equation_v3(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic biological constraints.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/time)\n    Ks = params[1]           # Half-saturation constant for substrate\n    T_opt = params[2]        # Optimal temperature (°C)\n    sigma_T = params[3]      # Temperature sensitivity\n    pH_opt = params[4]       # Optimal pH\n    sigma_pH = params[5]     # pH sensitivity\n    K_b = params[6]          # Carrying capacity constant\n    n = params[7]            # Hill coefficient for density dependence\n    m = params[8]            # Hill coefficient for substrate kinetics\n    baseline = params[9]     # Baseline growth rate\n    \n    # Monod kinetics for substrate limitation\n    # Using Hill coefficient for more flexibility\n    monod = (s**m) / (Ks**m + s**m)\n    \n    # Temperature effect (asymmetric bell curve for better fit)\n    # Below optimal, growth increases with temperature\n    # Above optimal, growth decreases faster\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # Add asymmetry for temperature\n    # Growth drops faster above optimal temperature\n    temp_factor = np.where(temp < T_opt, \n                          np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2)),\n                          np.exp(-((temp - T_opt)**2",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.48794023739174,
+  "evaluate_time_seconds": 0.07510614395141602,
+  "usage": {
+    "prompt_tokens": 952,
+    "completion_tokens": 512,
+    "total_tokens": 1464,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 440
+  }
+}

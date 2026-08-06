@@ -1,0 +1,22 @@
+{
+  "sample_order": 5701,
+  "round": 1426,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with cleaner physical formulation.\"\"\"\n    \n    # Linear restoring force (spring constant k) - Hooke's law\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term) - nonlinear spring\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - proportional to velocity\n    damping_linear = -params[2] * v\n    \n    # Periodic driving force (sinusoidal forcing)\n    frequency = params[3]\n    drive_amplitude = params[4]\n    \n    # Create time array (assuming uniform sampling with unit time steps)\n    t = np.arange(len(x), dtype=float)\n    drive_periodic = drive_amplitude * np.sin(frequency * t)\n    \n    # Combine all physical terms (Newton's second law with unit mass)\n    acceleration = (spring_linear + spring_cubic + damping_linear + drive_periodic)\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to create a mathematical function for acceleration in a damped nonlinear oscillator system. The key physical components are:\n\n1. **Linear spring force**: -k·x (Hooke's law)\n2. **Nonlinear cubic spring**: -β·x³ (Duffing nonlinearity)\n3. **Linear damping**: -c·v (viscous friction)\n4. **Driving force**: External periodic forcing\n\nThe main issue with `equation_v0` is that it uses `np.cos(params[4] * x)` as a proxy for time-dependent driving, which doesn't make physical sense since driving force should depend on time, not position.\n\nThe key improvement in `equation_v1` is recognizing that we need to create a time array to properly model the periodic driving force. However, there's still an issue: the driving force terms might be redundant with other terms.\n\nLet me create a cleaner version that focuses on the most essential physical terms:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with cleaner physical formulation.\"\"\"\n    \n    # Linear restoring force (spring constant k) - Hooke's law\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term) - nonlinear spring\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - proportional to velocity\n    damping_linear = -params[2] * v\n    \n    # Periodic driving force (sinusoidal forcing)\n    frequency = params[3]\n    drive_amplitude = params[4]\n    \n    # Create time array (assuming uniform sampling with unit time steps)\n    t = np.arange(len(x), dtype=float)\n    drive_periodic = drive_amplitude * np.sin(frequency * t)\n    \n    # Combine all physical terms (Newton's second law with unit mass)\n    acceleration = (spring_linear + spring_cubic + damping_linear + drive_periodic)\n    \n    return acceleration\n```\n\nThis version captures the essential physics:\n- **params[0]**: Linear spring constant (k) - relates to natural frequency ω₀²\n- **params[1]**: Cubic nonlinearity coefficient (β) - Duffing nonlinearity\n- **params[2]**: Linear damping coefficient (c",
+  "score": -0.000414752087142673,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.042435072362423,
+  "evaluate_time_seconds": 0.2403397560119629,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 512,
+    "total_tokens": 1412,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 900
+  }
+}

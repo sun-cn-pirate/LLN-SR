@@ -1,0 +1,22 @@
+{
+  "sample_order": 9443,
+  "round": 2361,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod considering temperature effects\n    \n    Args:\n        strain: Strain observations\n        temp: Temperature observations (°C)\n        params: [E0, alpha, T_ref, K, n, yield_stress_ref, beta, ...]\n               E0: Young's modulus at reference temp (GPa)\n               alpha: Temperature coefficient for modulus (1/°C)  \n               T_ref: Reference temperature (°C)\n               K: Strength coefficient for plastic region (MPa)\n               n: Strain hardening exponent\n               yield_stress_ref: Yield stress at reference temp (MPa)\n               beta: Temperature sensitivity for yield stress\n    \"\"\"\n    \n    # Extract parameters\n    E0 = params[0]          \n    alpha = params[1]       \n    T_ref = params[2]       \n    K = params[3]           \n    n = params[4]           \n    yield_stress_ref = params[5]  \n    beta = params[6]        \n    \n    # Temperature-dependent Young's modulus\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Prevent non-physical negative values",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship for an aluminum rod that accounts for both elastic and plastic regions, with temperature dependence.\n\nThe physical behavior includes:\n1. **Elastic region**: Linear relationship where stress = E(T) × strain (Hooke's law)\n2. **Plastic region**: Nonlinear behavior where stress increases with strain but with decreasing slope (work hardening)\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nThe current implementation (equation_v0/v1/v2) already captures these key features. Let me analyze if there are any improvements needed:\n\n1. The elastic region correctly uses σ = E·ε\n2. The plastic region uses a power law hardening model: σ = σ_y + K·(ε - ε_y)^n\n3. Temperature dependence is included for both E and yield stress\n\nOne potential improvement would be to ensure smooth transition between elastic and plastic regions. The current implementation has a sharp transition at the yield point, which is physically reasonable for aluminum.\n\nLet me finalize the best version:\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod considering temperature effects\n    \n    Args:\n        strain: Strain observations\n        temp: Temperature observations (°C)\n        params: [E0, alpha, T_ref, K, n, yield_stress_ref, beta, ...]\n               E0: Young's modulus at reference temp (GPa)\n               alpha: Temperature coefficient for modulus (1/°C)  \n               T_ref: Reference temperature (°C)\n               K: Strength coefficient for plastic region (MPa)\n               n: Strain hardening exponent\n               yield_stress_ref: Yield stress at reference temp (MPa)\n               beta: Temperature sensitivity for yield stress\n    \"\"\"\n    \n    # Extract parameters\n    E0 = params[0]          \n    alpha = params[1]       \n    T_ref = params[2]       \n    K = params[3]           \n    n = params[4]           \n    yield_stress_ref = params[5]  \n    beta = params[6]        \n    \n    # Temperature-dependent Young's modulus\n    E = E0 * (1 - alpha * (temp - T_ref))\n    E = np.maximum(E, 0.1 * E0)  # Prevent non-physical negative values\n    \n    # Temperature-dependent yield stress",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.726494109258056,
+  "evaluate_time_seconds": 0.06920766830444336,
+  "usage": {
+    "prompt_tokens": 1109,
+    "completion_tokens": 512,
+    "total_tokens": 1621,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 85
+  }
+}

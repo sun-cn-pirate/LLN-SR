@@ -1,0 +1,22 @@
+{
+  "sample_order": 5066,
+  "round": 1267,
+  "island_id": 4,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with full damped nonlinear oscillator dynamics.\n    \n    Structure: a = -ω²x - γv - β·x³ - δ·v³ + F₀·sin(ω_d·t + φ) + c\n    \n    Args:\n        t: time array\n        x: position array  \n        v: velocity array\n        params: [ω², γ, β, δ, F₀, ω_d, φ, c] - spring constant, linear damping,\n                cubic stiffness, cubic damping, driving amplitude, driving frequency,\n                driving phase, constant offset\n    \"\"\"\n    # Linear restoring force (spring)\n    a = -params[0] * x\n    \n    # Linear damping\n    a += -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    a += -params[2] * x**3\n    \n    # Cubic velocity damping (nonlinear damping)\n    a += -params[3] * v**3\n    \n    # Driving force with phase (sinusoidal)\n    a += params[4] * np.sin(params[5] * t + params[6])\n    \n    # Constant offset\n    a += params[7]\n    \n    return a",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for acceleration in a damped nonlinear oscillator system with driving force.\n\nThe physical system should have:\n1. **Restoring force** - proportional to position (spring force)\n2. **Damping force** - proportional to velocity\n3. **Nonlinearity** - typically cubic in position (Duffing oscillator)\n4. **Driving force** - periodic, typically sinusoidal\n\nLet me analyze the existing versions and improve upon them:\n\n**equation_v0**: Has all necessary terms (spring, damping, driving, cubic nonlinearity) but uses separate parameters for amplitude and frequency of driving force.\n\n**equation_v1**: Adds phase flexibility with both sine and cosine terms, but removes the separate driving frequency parameter (uses same parameter for both).\n\n**Key improvements for v2**:\n- Combine the best of both: maintain separate driving frequency AND phase flexibility\n- Consider velocity-dependent nonlinear damping (common in real systems)\n- Add a constant offset term for asymmetry\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with full damped nonlinear oscillator dynamics.\n    \n    Structure: a = -ω²x - γv - β·x³ - δ·v³ + F₀·sin(ω_d·t + φ) + c\n    \n    Args:\n        t: time array\n        x: position array  \n        v: velocity array\n        params: [ω², γ, β, δ, F₀, ω_d, φ, c] - spring constant, linear damping,\n                cubic stiffness, cubic damping, driving amplitude, driving frequency,\n                driving phase, constant offset\n    \"\"\"\n    # Linear restoring force (spring)\n    a = -params[0] * x\n    \n    # Linear damping\n    a += -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    a += -params[2] * x**3\n    \n    # Cubic velocity damping (nonlinear damping)\n    a += -params[3] * v**3\n    \n    # Driving force with phase (sinusoidal)\n    a += params[4] * np.sin(params[5] * t + params[6])\n    \n    # Constant offset\n    a += params[7]\n    \n    return a\n```\n\nThis version:\n- Includes",
+  "score": -0.028890120727904343,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.140514190774411,
+  "evaluate_time_seconds": 0.7653360366821289,
+  "usage": {
+    "prompt_tokens": 602,
+    "completion_tokens": 512,
+    "total_tokens": 1114,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 218
+  }
+}

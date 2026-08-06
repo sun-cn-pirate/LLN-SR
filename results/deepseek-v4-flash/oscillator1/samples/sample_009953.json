@@ -1,0 +1,22 @@
+{
+  "sample_order": 9953,
+  "round": 2489,
+  "island_id": 1,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a damped nonlinear oscillator with:\n    - Linear restoring force (ω²x)\n    - Linear damping (γv)  \n    - Cubic stiffness nonlinearity (αx³)\n    - Higher-order damping (βv³)\n    - Constant driving force (F₀)\n    - Sinusoidal driving force (F₁sin(ωt))\n    \n    The full physical form is:\n    a = -ω²x - γv - αx³ - βv³ + F₀ + F₁sin(ωt)\n    \n    where we approximate sin(ωt) using the system's state variables\n    since we don't have explicit time information.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [ω², γ, α, β, F₀, F₁, ω, φ] - 8 parameters\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Linear restoring force (harmonic oscillator)\n    a = -params[0] * x\n    \n    # Linear damping (viscous damping)\n    a += -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term - hardening/softening spring)\n    a += -params[2] * x**3\n    \n    # Cubic velocity damping (nonlinear dissipation)\n    a += -params[3] * v**3\n    \n    # Constant driving force (DC offset)\n    a += params[4]\n    \n    # Periodic driving force - approximate using position and velocity\n    # This captures oscillatory driving without explicit time\n    # Using combination of sin/cos of position and velocity\n    a += params[5] * np.sin(params[6] * x + params[7])  # Position-dependent drive\n    a += params[5] * 0.5 * np",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The physical system should include:\n\n1. **Restoring forces** - linear (spring) and nonlinear (Duffing)\n2. **Damping forces** - linear (viscous) and possibly nonlinear\n3. **Driving forces** - both constant and time-dependent\n\nLet me create an improved version that captures the essential physics:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a damped nonlinear oscillator with:\n    - Linear restoring force (ω²x)\n    - Linear damping (γv)  \n    - Cubic stiffness nonlinearity (αx³)\n    - Higher-order damping (βv³)\n    - Constant driving force (F₀)\n    - Sinusoidal driving force (F₁sin(ωt))\n    \n    The full physical form is:\n    a = -ω²x - γv - αx³ - βv³ + F₀ + F₁sin(ωt)\n    \n    where we approximate sin(ωt) using the system's state variables\n    since we don't have explicit time information.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [ω², γ, α, β, F₀, F₁, ω, φ] - 8 parameters\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Linear restoring force (harmonic oscillator)\n    a = -params[0] * x\n    \n    # Linear damping (viscous damping)\n    a += -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term - hardening/softening spring)\n    a += -params[2] * x**3\n    \n    # Cubic velocity damping (nonlinear dissipation)\n    a += -params[3] * v**3\n    \n    # Constant driving force (DC offset)\n    a += params[4]\n    \n    # Periodic driving force - approximate using position and velocity\n    # This captures oscillatory driving without explicit time\n    # Using combination of sin/cos of position and velocity\n    a += params[5] * np.sin(params[6] * x + params[7])  # Position-dependent drive\n    a += params[5] * 0.5 * np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for *: 'float' and 'module'",
+  "sample_time_seconds": 6.265347153414041,
+  "evaluate_time_seconds": 0.07524967193603516,
+  "usage": {
+    "prompt_tokens": 818,
+    "completion_tokens": 512,
+    "total_tokens": 1330,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 818
+  }
+}

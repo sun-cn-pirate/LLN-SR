@@ -1,0 +1,22 @@
+{
+  "sample_order": 5546,
+  "round": 1387,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with physical material behavior.\n    \n    Models stress in Aluminum rod with:\n    - Elastic region (Hooke's law): linear stress-strain relationship\n    - Plastic region: nonlinear hardening behavior\n    - Temperature dependence: thermal softening\n    \n    Physical interpretation of parameters:\n    params[0]: Young's modulus (elastic stiffness) at reference temperature\n    params[1]: Temperature softening coefficient\n    params[2]: Yield strain threshold\n    params[3]: Plastic hardening exponent\n    params[4]: Reference temperature (for temperature compensation)\n    \"\"\"\n    # Temperature-dependent elastic modulus\n    E = params[0] * (1 - params[1] * (temp - params[4]))\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region: nonlinear hardening (power law)\n    plastic_stress = E * params[2] * (1 + params[3] * np.maximum(strain - params[2], 0) / params[2])\n    \n    # Combine: elastic below yield, plastic above yield\n    stress = np.where(strain <= params[2], elastic_stress, plastic_stress)\n    \n    return stress",
+  "raw_response": "Looking at this problem, we need to model stress in an Aluminum rod considering both elastic and plastic regions. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law - stress is proportional to strain (linear)\n2. **Plastic region**: Nonlinear behavior where stress doesn't increase linearly with strain\n3. **Temperature effects**: Materials typically weaken at higher temperatures\n\nA physically meaningful model should capture:\n- Linear elastic behavior at low strains\n- Nonlinear plastic behavior at higher strains\n- Temperature-dependent material properties\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with physical material behavior.\n    \n    Models stress in Aluminum rod with:\n    - Elastic region (Hooke's law): linear stress-strain relationship\n    - Plastic region: nonlinear hardening behavior\n    - Temperature dependence: thermal softening\n    \n    Physical interpretation of parameters:\n    params[0]: Young's modulus (elastic stiffness) at reference temperature\n    params[1]: Temperature softening coefficient\n    params[2]: Yield strain threshold\n    params[3]: Plastic hardening exponent\n    params[4]: Reference temperature (for temperature compensation)\n    \"\"\"\n    # Temperature-dependent elastic modulus\n    E = params[0] * (1 - params[1] * (temp - params[4]))\n    \n    # Elastic region: linear stress-strain\n    elastic_stress = E * strain\n    \n    # Plastic region: nonlinear hardening (power law)\n    plastic_stress = E * params[2] * (1 + params[3] * np.maximum(strain - params[2], 0) / params[2])\n    \n    # Combine: elastic below yield, plastic above yield\n    stress = np.where(strain <= params[2], elastic_stress, plastic_stress)\n    \n    return stress\n```\n\nThis captures:\n- **Elastic region** (strain ≤ yield strain): Linear relationship via temperature-dependent Young's modulus\n- **Plastic region** (strain > yield strain): Power-law hardening with thermal softening\n- **Temperature effect**: Reduces effective stiffness at higher temperatures\n\nThe model is physically motivated and captures the key features of aluminum's mechanical behavior.",
+  "score": -0.1317583095503271,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.243861620314419,
+  "evaluate_time_seconds": 0.08407258987426758,
+  "usage": {
+    "prompt_tokens": 311,
+    "completion_tokens": 476,
+    "total_tokens": 787,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 55
+  }
+}

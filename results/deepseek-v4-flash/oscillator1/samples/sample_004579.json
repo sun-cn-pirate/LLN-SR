@@ -1,0 +1,22 @@
+{
+  "sample_order": 4579,
+  "round": 1145,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with numerical stability considerations.\"\"\"\n    \n    # Restoring force (linear + cubic nonlinearity)\n    # Use numpy operations for numerical stability\n    restoring = -params[0] * x - params[1] * np.power(x, 3)\n    \n    # Damping (linear + nonlinear quadratic velocity-dependent)\n    # Using |v|·v instead of v³ for more physically accurate drag model\n    damping = -params[2] * v - params[3] * np.abs(v) * v\n    \n    # Driving force (position-dependent periodic)\n    # Using sin for smooth periodic forcing\n    driving = params[4] * np.sin(params[5] * x)\n    \n    # Combine all forces\n    acceleration = restoring + damping + driving",
+  "raw_response": "Looking at the physical system of a damped nonlinear oscillator with driving force, I need to consider the key physical components:\n\n1. **Restoring force**: Linear spring term (-k·x) plus nonlinear (cubic) term (-k₃·x³) for Duffing-type nonlinearity\n2. **Damping**: Linear damping (-c·v) plus potentially nonlinear damping\n3. **Driving force**: External periodic forcing\n\nThe most complete physical model would be:\n\n**a = -k₁·x - k₃·x³ - c₁·v - c₂·|v|·v + F₀·cos(ω·t)**\n\nHowever, since we don't have time explicitly, I need to make the driving force depend on available variables. Looking at the equation_v1 which uses position-dependent forcing:\n\n**a = -k₁·x - k₃·x³ - c₁·v - c₂·|v|·v + F₀·sin(ω·x)**\n\nThis captures:\n- Linear restoring force (-k₁·x)\n- Cubic nonlinearity for Duffing oscillator (-k₃·x³)  \n- Linear viscous damping (-c₁·v)\n- Nonlinear quadratic damping (-c₂·|v|·v) - this is more physically realistic than v³ for drag\n- Position-dependent periodic driving force\n\nThe equation_v1 is already quite good. Let me refine it slightly to ensure numerical stability and consider edge cases:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with numerical stability considerations.\"\"\"\n    \n    # Restoring force (linear + cubic nonlinearity)\n    # Use numpy operations for numerical stability\n    restoring = -params[0] * x - params[1] * np.power(x, 3)\n    \n    # Damping (linear + nonlinear quadratic velocity-dependent)\n    # Using |v|·v instead of v³ for more physically accurate drag model\n    damping = -params[2] * v - params[3] * np.abs(v) * v\n    \n    # Driving force (position-dependent periodic)\n    # Using sin for smooth periodic forcing\n    driving = params[4] * np.sin(params[5] * x)\n    \n    # Combine all forces\n    acceleration = restoring + damping + driving\n    \n    # Ensure numerical stability with clipping",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.132631597109139,
+  "evaluate_time_seconds": 0.06961679458618164,
+  "usage": {
+    "prompt_tokens": 915,
+    "completion_tokens": 512,
+    "total_tokens": 1427,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 915
+  }
+}

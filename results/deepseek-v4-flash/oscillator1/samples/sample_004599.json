@@ -1,0 +1,22 @@
+{
+  "sample_order": 4599,
+  "round": 1150,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -k₁·x - k₃·x³ - c₁·v - c₂·|v|·v + F₀·cos(ω·x + φ)\n    \n    This represents:\n    - Linear restoring force (Hooke's law): -k₁·x\n    - Cubic nonlinearity (Duffing term): -k₃·x³  \n    - Linear damping: -c₁·v\n    - Quadratic damping: -c₂·|v|·v (velocity-squared drag)\n    - Position-dependent driving force: F₀·cos(ω·x + φ)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k₁, k₃, c₁, c₂, F₀, ω, φ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Restoring forces (position-dependent)\n    restoring = -params[0] * x - params[1] * x**3\n    \n    # Damping forces (velocity-dependent, always opposing motion)\n    damping = -params[2] * v - params[3] * np.abs(v) * v\n    \n    # Driving force (using x as phase proxy for periodic forcing)\n    driving = params[4] * np.cos(params[5] * x + params[6])\n    \n    return restoring + damping",
+  "raw_response": "Looking at this problem, I need to identify the mathematical structure for acceleration in a damped nonlinear oscillator system with driving force, given position and velocity as inputs.\n\nThe physical system should include:\n1. **Restoring force** - typically linear (-kx) plus nonlinear terms (like cubic -kx³ for Duffing oscillator)\n2. **Damping force** - velocity-dependent, could be linear (-cv) or nonlinear (-c|v|v for quadratic drag)\n3. **Driving force** - periodic forcing, but since we only have x and v (no time), we need to handle this carefully\n\nSince we only have x and v as inputs and no explicit time variable, the driving force needs to be expressed in terms of x and/or v. A common approach is to use a function of x as a proxy for the driving phase.\n\nHere's my implementation:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -k₁·x - k₃·x³ - c₁·v - c₂·|v|·v + F₀·cos(ω·x + φ)\n    \n    This represents:\n    - Linear restoring force (Hooke's law): -k₁·x\n    - Cubic nonlinearity (Duffing term): -k₃·x³  \n    - Linear damping: -c₁·v\n    - Quadratic damping: -c₂·|v|·v (velocity-squared drag)\n    - Position-dependent driving force: F₀·cos(ω·x + φ)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k₁, k₃, c₁, c₂, F₀, ω, φ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Restoring forces (position-dependent)\n    restoring = -params[0] * x - params[1] * x**3\n    \n    # Damping forces (velocity-dependent, always opposing motion)\n    damping = -params[2] * v - params[3] * np.abs(v) * v\n    \n    # Driving force (using x as phase proxy for periodic forcing)\n    driving = params[4] * np.cos(params[5] * x + params[6])\n    \n    return restoring + damping",
+  "score": -0.0004005684882892675,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.790393976960331,
+  "evaluate_time_seconds": 0.22595930099487305,
+  "usage": {
+    "prompt_tokens": 981,
+    "completion_tokens": 512,
+    "total_tokens": 1493,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 981
+  }
+}

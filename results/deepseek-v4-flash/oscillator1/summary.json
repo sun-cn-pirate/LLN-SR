@@ -1,22 +1,25 @@
 {
   "problem": "oscillator1",
-  "rounds": 1000,
-  "candidates": 4000,
-  "valid_candidates": 1236,
-  "valid_ratio": 0.309,
+  "rounds": 2500,
+  "candidates": 10000,
+  "valid_candidates": 2663,
+  "valid_ratio": 0.2663,
   "extended": true,
   "extension_reason": "extended: forced_max_rounds_by_user",
-  "elapsed_seconds": 6054.336239993107,
-  "best_sample_order": 1521,
-  "best_function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = F₀ + c₁·v + c₂·v³ + k₁·x + k₂·x³ + λ·x·v\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of [F₀, c₁, c₂, k₁, k₂, λ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # params[0]: constant driving force (F₀)\n    # params[1]: linear damping coefficient (c₁) - dissipative force\n    # params[2]: nonlinear damping coefficient (c₂) - for v³ term (van der Pol type)\n    # params[3]: linear spring constant (k₁) - Hooke's law\n    # params[4]: nonlinear stiffness (k₂) - for x³ term (Duffing oscillator)\n    # params[5]: coupling coefficient (λ) - for x·v term (gyroscopic/Coriolis type)\n    \n    return (params[0] +                    # constant driving force\n            params[1] * v +                # linear damping\n            params[2] * v**3 +             # nonlinear damping (van der Pol)\n            params[3] * x +                # linear restoring force\n            params[4] * x**3 +             # nonlinear restoring force (Duffing)\n            params[5] * x * v)             # coupling term",
+  "elapsed_seconds": 16125.494218329899,
+  "best_sample_order": 4818,
+  "best_function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k*x - c*v - α*x³ - β*v³ + F₀*sin(ω*x) + D₀*x*v\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters [k, c, α, β, F₀, ω, D₀]\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    # Linear spring force (restoring force)\n    spring_linear = -params[0] * x\n    \n    # Linear damping (viscous friction) \n    damping_linear = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing-type term)\n    spring_cubic = -params[2] * x**3\n    \n    # Nonlinear damping (velocity-dependent drag)\n    damping_cubic = -params[3] * v**3\n    \n    # External driving force - sinusoidal in position\n    # This represents a spatially-periodic forcing field\n    driving_force = params[4] * np.sin(params[5] * x)\n    \n    # Position-velocity coupling term (represents magnetic or electromagnetic effects)\n    coupling = params[6] * x * v\n    \n    return spring_linear + damping_linear + spring_cubic + damping_cubic + driving_force + coupling",
+  "best_train_mse_at_round_1000": 1.326228957265117e-08,
+  "best_train_mse_final": 8.766440190168032e-09,
+  "relative_train_improvement_after_round_1000": 0.3389949644708598,
   "optimized_params": [
-    5.253133224630721e-05,
-    0.0010744538828817538,
-    -0.5249677610791106,
-    -0.19898215255427462,
-    0.1536071431180415,
-    -0.49986351800832574,
-    1.0,
+    0.8190338697666093,
+    0.0003079317093236495,
+    -0.1956262524206606,
+    0.49287769782460417,
+    0.9608314524335568,
+    0.6455124542013173,
+    -0.5000430401750426,
     1.0,
     1.0,
     1.0
@@ -25,28 +28,28 @@
   "optimizer_message": "Optimization terminated successfully.",
   "metrics": {
     "train": {
-      "mse": 1.326228957265117e-08,
-      "nmse": 3.0395447161792714e-06,
+      "mse": 8.766440190168032e-09,
+      "nmse": 2.0091543631104894e-06,
       "samples": 10000
     },
     "id": {
-      "mse": 1.3260272378484784e-08,
-      "nmse": 3.0393026621371507e-06,
+      "mse": 8.766764888697695e-09,
+      "nmse": 2.0093744007688354e-06,
       "samples": 10000
     },
     "ood": {
-      "mse": 0.00024000122427663187,
-      "nmse": 0.03158664346043675,
+      "mse": 0.0002412776676184905,
+      "nmse": 0.03175463660654781,
       "samples": 10000
     }
   },
   "usage": {
-    "prompt_tokens": 3105992,
-    "prompt_cache_hit_tokens": 499328,
-    "prompt_cache_miss_tokens": 2606664,
-    "completion_tokens": 2030930,
-    "total_tokens": 5136922,
-    "estimated_cost_usd": 0.9349914784000001
+    "prompt_tokens": 8343280,
+    "prompt_cache_hit_tokens": 1589504,
+    "prompt_cache_miss_tokens": 6753776,
+    "completion_tokens": 5097935,
+    "total_tokens": 13441215,
+    "estimated_cost_usd": 2.3774010512
   },
   "paper": {
     "mixtral_id": 7.89e-08,

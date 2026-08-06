@@ -1,0 +1,22 @@
+{
+  "sample_order": 6239,
+  "round": 1560,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a driven damped Duffing oscillator with:\n    - Linear restoring force (spring constant)\n    - Cubic nonlinearity (Duffing term)\n    - Linear damping\n    - Cubic damping (nonlinear drag)\n    - Position-dependent periodic driving force\n    - Constant bias force\n    \n    Physical model: \n    a = -k·x - α·x³ - c·v - β·v³ + F₀·sin(ω·x) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k, α, c, β, F₀, ω, F₁] (7 parameters)\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Restoring forces (position-dependent)\n    linear_spring = -params[0] * x\n    nonlinear_spring = -params[1] * x**3\n    \n    # Damping forces (velocity-dependent)\n    linear_damping = -params[2] * v\n    nonlinear_damping = -params[3] * v**3\n    \n    # Driving forces\n    periodic_driving = params[4] * np.sin(params[5] * x)\n    constant_driving = params[6] * np.ones_like(x)\n    \n    # Total acceleration\n    return linear_spring + nonlinear_spring + linear_damping + nonlinear_damping + periodic_driving + constant_driving",
+  "raw_response": "Looking at the original code, I see the issue: `equation_v0` only returns the linear spring term, completely ignoring the nonlinear, damping, and driving forces that were intended in the physical model. \n\nHere's my improved version that properly implements the full damped nonlinear oscillator with driving force:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models a driven damped Duffing oscillator with:\n    - Linear restoring force (spring constant)\n    - Cubic nonlinearity (Duffing term)\n    - Linear damping\n    - Cubic damping (nonlinear drag)\n    - Position-dependent periodic driving force\n    - Constant bias force\n    \n    Physical model: \n    a = -k·x - α·x³ - c·v - β·v³ + F₀·sin(ω·x) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k, α, c, β, F₀, ω, F₁] (7 parameters)\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Restoring forces (position-dependent)\n    linear_spring = -params[0] * x\n    nonlinear_spring = -params[1] * x**3\n    \n    # Damping forces (velocity-dependent)\n    linear_damping = -params[2] * v\n    nonlinear_damping = -params[3] * v**3\n    \n    # Driving forces\n    periodic_driving = params[4] * np.sin(params[5] * x)\n    constant_driving = params[6] * np.ones_like(x)\n    \n    # Total acceleration\n    return linear_spring + nonlinear_spring + linear_damping + nonlinear_damping + periodic_driving + constant_driving\n```\n\nThis implementation properly captures all the physical forces in the system:\n- **Linear spring force** (`-k·x`): Hooke's law restoring force\n- **Cubic nonlinearity** (`-α·x³`): Duffing oscillator term that makes the system nonlinear\n- **Linear damping** (`-c·v`): Standard viscous friction\n- **Cubic damping** (`-β·v³`): Nonlinear drag that becomes significant at high velocities\n- **Periodic driving** (`F₀·sin(",
+  "score": -0.0004028741439915386,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.84152329294011,
+  "evaluate_time_seconds": 0.23206615447998047,
+  "usage": {
+    "prompt_tokens": 867,
+    "completion_tokens": 512,
+    "total_tokens": 1379,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 867
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6569,
+  "round": 1643,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring force) - ω₀²*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term) - β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - γ*v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (high-velocity drag) - δ*v*|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - F₀*sin(ω*t + φ)\n    # Since we don't have explicit time, we construct a phase using position and velocity\n    # The phase advances as the oscillator moves, capturing the oscillatory nature\n    # We use a combination that represents the angular position in phase space\n    phase = params[5] * np.arctan2(v, x) + params[6]\n    driving_force = params[4] * np.sin(phase)\n    \n    # Additional nonlinear damping for velocity-dependent resistance\n    # This captures cubic damping effects that occur at high velocities\n    cubic_damping = -params[7] * v**3\n    \n    # Combine all forces\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + quadratic_damping + \n                   driving_force + cubic_damping)\n    \n    return acceleration",
+  "raw_response": "Looking at the physical model of a damped nonlinear oscillator with driving force, I need to think about what makes physical sense:\n\n1. **Restoring forces** - should depend on position (linear and nonlinear)\n2. **Damping forces** - should depend on velocity (linear and nonlinear)\n3. **Driving force** - should be time-dependent, but since we don't have explicit time, I need to think about this differently\n\nThe key insight is that for a driven oscillator, the driving force should have a sinusoidal form. Since we only have x and v, I can construct a phase variable that combines them in a way that represents the oscillator's state.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring force) - ω₀²*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term) - β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - γ*v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (high-velocity drag) - δ*v*|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - F₀*sin(ω*t + φ)\n    # Since we don't have explicit time, we construct a phase using position and velocity\n    # The phase advances as the oscillator moves, capturing the oscillatory nature\n    # We use a combination that represents the angular position in phase space\n    phase = params[5] * np.arctan2(v, x) + params[6]\n    driving_force = params[4] * np.sin(phase)\n    \n    # Additional nonlinear damping for velocity-dependent resistance\n    # This captures cubic damping effects that occur at high velocities\n    cubic_damping = -params[7] * v**3\n    \n    # Combine all forces\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + quadratic_damping + \n                   driving_force + cubic_damping)\n    \n    return acceleration\n```\n\nThe key improvements in this version:\n\n1. **Phase construction**: Instead of using",
+  "score": -0.00017690913307575652,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.558303453028202,
+  "evaluate_time_seconds": 1.0375494956970215,
+  "usage": {
+    "prompt_tokens": 987,
+    "completion_tokens": 512,
+    "total_tokens": 1499,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 91
+  }
+}

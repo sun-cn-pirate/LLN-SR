@@ -1,0 +1,22 @@
+{
+  "sample_order": 4352,
+  "round": 1088,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics for substrate\n    - Cardinal temperature model (min, optimal, max)\n    - pH tolerance curve\n    - Logistic density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Temperature effect using Ratkowsky-type model\n    if Tmin < Topt < Tmax:\n        temp_effect = np.where(\n            (temp > Tmin) & (temp < Tmax),\n            ((temp - Tmax) * (temp - Tmin)**2) / ((Topt - Tmin) * ((Topt - Tmin)*(temp - Topt) - (Topt - Tmax)*(Topt + Tmin - 2*temp))),\n            0.0\n        )\n    else:\n        temp_effect = np.zeros_like(temp)",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering:\n1. Population density (b) - affects growth through crowding/limitation\n2. Substrate concentration (s) - Monod kinetics for nutrient limitation\n3. Temperature (temp) - typically has optimal range\n4. pH level - typically has optimal range\n\nThe standard bacterial growth model combines:\n- Monod equation for substrate: μmax * s/(Ks + s)\n- Temperature and pH optimal curves (Gaussian shaped)\n- Density-dependent limitation (logistic term)\n\nLet me improve the equation by considering:\n- More realistic temperature response (asymmetric, not just Gaussian)\n- Cardinal temperature model (min, max, optimal)\n- pH response with wider tolerance\n- Better density dependence (logistic equation form)\n\nI'll create an enhanced version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth model with:\n    - Monod kinetics for substrate\n    - Cardinal temperature model (min, optimal, max)\n    - pH tolerance curve\n    - Logistic density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μmax, params[1]=Ks)\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (params[2]=Tmin, params[3]=Topt, params[4]=Tmax)\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    \n    # Temperature effect using Ratkowsky-type model\n    if Tmin < Topt < Tmax:\n        temp_effect = np.where(\n            (temp > Tmin) & (temp < Tmax),\n            ((temp - Tmax) * (temp - Tmin)**2) / ((Topt - Tmin) * ((Topt - Tmin)*(temp - Topt) - (Topt - Tmax)*(Topt + Tmin - 2*temp))),\n            0.0\n        )\n    else:\n        temp_effect = np.zeros_like(temp)\n    \n    # pH effect (params[5]=pH_min, params[6]=pH_max, params[7]=pH_opt)\n    pH_min, pH_max, pH_opt = params[5], params[6], params[7",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.960426147095859,
+  "evaluate_time_seconds": 0.06675934791564941,
+  "usage": {
+    "prompt_tokens": 912,
+    "completion_tokens": 512,
+    "total_tokens": 1424,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 16
+  }
+}

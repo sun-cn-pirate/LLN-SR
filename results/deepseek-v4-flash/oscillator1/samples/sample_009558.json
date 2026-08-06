@@ -1,0 +1,22 @@
+{
+  "sample_order": 9558,
+  "round": 2390,
+  "island_id": 5,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀cos(ωt)\n    \n    Where the driving force is approximated using the state variables\n    to capture the periodic nature of the forcing in phase space.\n    \"\"\"\n    \n    # Restoring forces (spring-like)\n    linear_restoring = -params[0] * x          # Linear spring term (ω₀²)\n    nonlinear_restoring = -params[1] * x**3    # Cubic nonlinearity (Duffing term)\n    \n    # Damping forces\n    linear_damping = -params[2] * v            # Linear viscous damping\n    nonlinear_damping = -params[3] * v * np.abs(v)  # Quadratic drag\n    \n    # Driving force - using combination of x and v to capture periodic behavior\n    # For a harmonic driving force, the phase space trajectory is elliptical\n    # We can approximate cos(ωt) and sin(ωt) using normalized combinations of x and v\n    # This captures the periodic nature without explicit time dependence\n    \n    # Create pseudo-time variable using arctan2 of phase space coordinates\n    phase = np.arctan2(v, x + 1e-10)  # Approximate phase angle\n    \n    # Driving force using the phase\n    driving_force = params[4] * np.cos(params[5] * phase) +\\\n                    params[6] * np.sin(params[7] * phase)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The key physical components are:\n\n1. **Restoring forces**: Linear spring force (-kx) and nonlinear cubic term (-βx³)\n2. **Damping forces**: Linear damping (-γv) and possibly nonlinear damping\n3. **Driving force**: Periodic forcing that depends on time\n\nThe challenge is that we only have access to position (x) and velocity (v), not time directly. However, for a driven oscillator, the driving force will create specific patterns in phase space.\n\nHere's my approach:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model:\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀cos(ωt)\n    \n    Where the driving force is approximated using the state variables\n    to capture the periodic nature of the forcing in phase space.\n    \"\"\"\n    \n    # Restoring forces (spring-like)\n    linear_restoring = -params[0] * x          # Linear spring term (ω₀²)\n    nonlinear_restoring = -params[1] * x**3    # Cubic nonlinearity (Duffing term)\n    \n    # Damping forces\n    linear_damping = -params[2] * v            # Linear viscous damping\n    nonlinear_damping = -params[3] * v * np.abs(v)  # Quadratic drag\n    \n    # Driving force - using combination of x and v to capture periodic behavior\n    # For a harmonic driving force, the phase space trajectory is elliptical\n    # We can approximate cos(ωt) and sin(ωt) using normalized combinations of x and v\n    # This captures the periodic nature without explicit time dependence\n    \n    # Create pseudo-time variable using arctan2 of phase space coordinates\n    phase = np.arctan2(v, x + 1e-10)  # Approximate phase angle\n    \n    # Driving force using the phase\n    driving_force = params[4] * np.cos(params[5] * phase) +\\\n                    params[6] * np.sin(params[7] * phase)\n    \n    # Total acceleration\n    acceleration = (linear_restoring + nonlinear_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.147165928967297,
+  "evaluate_time_seconds": 0.07906746864318848,
+  "usage": {
+    "prompt_tokens": 835,
+    "completion_tokens": 512,
+    "total_tokens": 1347,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 835
+  }
+}

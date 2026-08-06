@@ -1,0 +1,22 @@
+{
+  "sample_order": 8333,
+  "round": 2084,
+  "island_id": 1,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with robust temperature handling and better physical constraints.\"\"\"\n    \n    # Physical parameters with physical bounds\n    E0 = np.abs(params[0]) + 1e-6           # Young's modulus at reference temp (GPa) - always positive\n    alpha_E = np.abs(params[1]) + 1e-6      # Temperature coefficient for E (1/K) - always positive\n    T_ref = params[2]                        # Reference temperature (K)\n    sigma_y0 = np.abs(params[3]) + 1e-6     # Initial yield stress at T_ref (MPa) - always positive\n    alpha_y = np.abs(params[4]) + 1e-6      # Temperature coefficient for yield stress (1/K) - always positive\n    K = np.abs(params[5]) + 1e-6            # Strain hardening coefficient - always positive\n    n = np.abs(params[6]) + 0.1             # Strain hardening exponent - always > 0\n    \n    # Temperature-dependent properties with physical constraints\n    # Ensure E and sigma_y don't go negative\n    dT = temp - T_ref\n    E_T = E0 * np.maximum(1 - alpha_E * dT, 1e-6)  # Never below minimum\n    sigma_y = sigma_y0 * np.maximum(1 - alpha_y * dT, 1e-6)  # Never below minimum\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E_T",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship in an aluminum rod that exhibits both elastic and plastic behavior, with temperature dependence. \n\nThe key physical relationships are:\n1. **Elastic region**: Stress follows Hooke's law, σ = E·ε, where E is temperature-dependent\n2. **Plastic region**: Stress follows a hardening law (like Ludwik-Hollomon), σ = σ_y + K·(ε - ε_y)^n\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe existing versions have a critical issue: they don't handle the temperature dependence properly when temperature exceeds the reference temperature, which could lead to negative values for E_T or σ_y. \n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with robust temperature handling and better physical constraints.\"\"\"\n    \n    # Physical parameters with physical bounds\n    E0 = np.abs(params[0]) + 1e-6           # Young's modulus at reference temp (GPa) - always positive\n    alpha_E = np.abs(params[1]) + 1e-6      # Temperature coefficient for E (1/K) - always positive\n    T_ref = params[2]                        # Reference temperature (K)\n    sigma_y0 = np.abs(params[3]) + 1e-6     # Initial yield stress at T_ref (MPa) - always positive\n    alpha_y = np.abs(params[4]) + 1e-6      # Temperature coefficient for yield stress (1/K) - always positive\n    K = np.abs(params[5]) + 1e-6            # Strain hardening coefficient - always positive\n    n = np.abs(params[6]) + 0.1             # Strain hardening exponent - always > 0\n    \n    # Temperature-dependent properties with physical constraints\n    # Ensure E and sigma_y don't go negative\n    dT = temp - T_ref\n    E_T = E0 * np.maximum(1 - alpha_E * dT, 1e-6)  # Never below minimum\n    sigma_y = sigma_y0 * np.maximum(1 - alpha_y * dT, 1e-6)  # Never below minimum\n    \n    # Yield strain (temperature dependent)\n    strain_yield = sigma_y / E_T\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.801197962835431,
+  "evaluate_time_seconds": 0.06940340995788574,
+  "usage": {
+    "prompt_tokens": 982,
+    "completion_tokens": 512,
+    "total_tokens": 1494,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 86
+  }
+}

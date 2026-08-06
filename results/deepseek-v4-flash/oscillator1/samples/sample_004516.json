@@ -1,0 +1,22 @@
+{
+  "sample_order": 4516,
+  "round": 1129,
+  "island_id": 3,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with physically motivated terms and fewer parameters.\"\"\"\n    \n    # Linear restoring force (spring constant / natural frequency squared)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - represents hardening/softening spring)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction coefficient)\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag - v*|v| captures directional dependence)\n    damping_nonlinear = -params[3] * v * np.abs(v)\n    \n    # Driving force - constant component\n    driving_constant = params[4] * np.ones_like(x)\n    \n    # Periodic driving force (sinusoidal - common in driven oscillators)\n    # Using fixed frequency of 1.0 rad/s for simplicity, can be adjusted\n    driving_periodic = params[5] * np.sin(x)  # position-dependent forcing",
+  "raw_response": "Looking at this problem, I need to find the mathematical structure for acceleration in a damped nonlinear oscillator system with driving force. The key physical components are:\n\n1. **Restoring force** - typically linear (Hooke's law) but can be nonlinear\n2. **Damping force** - velocity-dependent\n3. **Driving force** - external forcing\n\nLet me analyze the two provided versions and improve upon them:\n\n**Analysis of v0:**\n- Too simplistic - only linear terms\n- Missing nonlinear behavior that's mentioned in the problem\n\n**Analysis of v1:**\n- Good start with nonlinear terms\n- But has too many terms (8 parameters) which might overfit\n- The coupling term x*v and quartic term might not be physically motivated for a standard damped oscillator\n\n**Physical considerations for improvement:**\n- A damped nonlinear oscillator typically has: m·ẍ + c·ẋ + k·x + α·x³ = F(t)\n- Key nonlinear terms: cubic stiffness (Duffing), nonlinear damping (v²·sgn(v))\n- Driving force can be constant, periodic, or position-dependent\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with physically motivated terms and fewer parameters.\"\"\"\n    \n    # Linear restoring force (spring constant / natural frequency squared)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - represents hardening/softening spring)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction coefficient)\n    damping_linear = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag - v*|v| captures directional dependence)\n    damping_nonlinear = -params[3] * v * np.abs(v)\n    \n    # Driving force - constant component\n    driving_constant = params[4] * np.ones_like(x)\n    \n    # Periodic driving force (sinusoidal - common in driven oscillators)\n    # Using fixed frequency of 1.0 rad/s for simplicity, can be adjusted\n    driving_periodic = params[5] * np.sin(x)  # position-dependent forcing\n    \n    # Combine all terms (assuming unit mass, m = 1)\n    acceleration = (spring",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.665725987870246,
+  "evaluate_time_seconds": 0.07046318054199219,
+  "usage": {
+    "prompt_tokens": 784,
+    "completion_tokens": 512,
+    "total_tokens": 1296,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 400
+  }
+}

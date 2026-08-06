@@ -1,0 +1,22 @@
+{
+  "sample_order": 8655,
+  "round": 2164,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical parameterization\"\"\"\n    \n    # Parameters with physical meaning:\n    # params[0]: spring constant (k)\n    # params[1]: nonlinear spring coefficient (alpha)\n    # params[2]: linear damping coefficient (gamma)\n    # params[3]: nonlinear damping coefficient (beta)\n    # params[4]: driving force amplitude (F0)\n    # params[5]: driving frequency (omega)\n    \n    # Spring forces (restoring forces)\n    spring_force = -params[0] * x - params[1] * x**3\n    \n    # Damping forces (velocity-dependent)\n    damping_force = -params[2] * v - params[3] * v**3\n    \n    # Driving force (using position-dependent phase for smoothness)\n    # This approximates F0*sin(omega*t) when x is periodic\n    drive_force = params[4] * np.sin(params[5] * x) * np.cos(params[5] * v)\n    \n    # Return total acceleration (unit mass)\n    return spring_force + damping_force + drive_force",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The key physical components are:\n\n1. **Spring force**: Linear (Hooke's law) + nonlinear (Duffing/cubic)\n2. **Damping force**: Linear (viscous) + nonlinear (quadratic drag)\n3. **Driving force**: External periodic forcing\n\nThe inputs are position (x) and velocity (v), and we need to output acceleration.\n\nLooking at the existing versions, they seem reasonable but could be improved. Let me provide a more physically motivated and robust version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical parameterization\"\"\"\n    \n    # Parameters with physical meaning:\n    # params[0]: spring constant (k)\n    # params[1]: nonlinear spring coefficient (alpha)\n    # params[2]: linear damping coefficient (gamma)\n    # params[3]: nonlinear damping coefficient (beta)\n    # params[4]: driving force amplitude (F0)\n    # params[5]: driving frequency (omega)\n    \n    # Spring forces (restoring forces)\n    spring_force = -params[0] * x - params[1] * x**3\n    \n    # Damping forces (velocity-dependent)\n    damping_force = -params[2] * v - params[3] * v**3\n    \n    # Driving force (using position-dependent phase for smoothness)\n    # This approximates F0*sin(omega*t) when x is periodic\n    drive_force = params[4] * np.sin(params[5] * x) * np.cos(params[5] * v)\n    \n    # Return total acceleration (unit mass)\n    return spring_force + damping_force + drive_force\n```\n\nThis version:\n1. Uses a cleaner combination of linear and cubic terms for both spring and damping\n2. Uses a position-dependent driving force that can capture oscillatory behavior\n3. Maintains physical meaning with clear parameter interpretation\n4. Avoids unnecessary constant offset terms\n5. Uses np.cos(v) in the driving force to create coupling between position and velocity in the drive term\n\nThe driving force term `np.sin(ωx) * np.cos(ωv)` creates a more complex interaction that can model time-dependent forcing without explicit time variable, since the system state",
+  "score": -0.00021970306024677875,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.445324747823179,
+  "evaluate_time_seconds": 0.5221803188323975,
+  "usage": {
+    "prompt_tokens": 899,
+    "completion_tokens": 512,
+    "total_tokens": 1411,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 899
+  }
+}

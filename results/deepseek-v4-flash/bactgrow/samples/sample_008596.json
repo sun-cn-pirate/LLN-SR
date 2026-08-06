@@ -1,0 +1,22 @@
+{
+  "sample_order": 8596,
+  "round": 2149,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - pH inhibition model\n    - Logistic population growth limitation\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_min, pH_max, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Growth increases with substrate but saturates at high concentrations\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (asymmetric)\n    # Growth is zero below T_min and above T_max, optimal at T_opt\n    if np.any(temp < params[2]) or np.any(temp > params[4]):\n        return np.zeros_like(b)\n    \n    # Temperature effect using cardinal model\n    temp_term = np.zeros_like(temp)\n    mask_opt = (temp >= params[2]) & (temp <= params[4])",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. Coli bacterial growth rate considering multiple environmental factors. Let me analyze the key relationships:\n\n1. **Substrate concentration (s)**: Typically follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal temperature with decreased growth at extremes\n3. **pH level**: Also has an optimal pH with decreased growth away from it\n4. **Population density (b)**: Growth typically decreases as population increases (crowding effect)\n\nLet me improve upon the previous versions by considering more realistic biological relationships:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - pH inhibition model\n    - Logistic population growth limitation\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_min, T_opt, T_max, pH_min, pH_max, K_density, n]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # Growth increases with substrate but saturates at high concentrations\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (asymmetric)\n    # Growth is zero below T_min and above T_max, optimal at T_opt\n    if np.any(temp < params[2]) or np.any(temp > params[4]):\n        return np.zeros_like(b)\n    \n    # Temperature effect using cardinal model\n    temp_term = np.zeros_like(temp)\n    mask_opt = (temp >= params[2]) & (temp <= params[4])\n    temp_term[mask_opt] = (\n        ((temp[mask_opt] - params[4]) * (temp[mask_opt] - params[2])**2) /\n        ((params[3] - params[2]) * (params[3] - params[2]) * \n         ((params[3] - params[2]) * (temp[mask_opt] - params[3]) - \n          (params[3] - params[4]) * (params[3] + params",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.71961471484974,
+  "evaluate_time_seconds": 0.07703781127929688,
+  "usage": {
+    "prompt_tokens": 899,
+    "completion_tokens": 512,
+    "total_tokens": 1411,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 3
+  }
+}

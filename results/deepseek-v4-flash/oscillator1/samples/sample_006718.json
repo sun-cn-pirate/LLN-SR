@@ -1,0 +1,22 @@
+{
+  "sample_order": 6718,
+  "round": 1680,
+  "island_id": 0,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and harmonic driving force\n    a = -k₁x - k₂x³ - cv + F₀cos(ωt)\n    \n    Since we don't have explicit time, we estimate the phase using the\n    state variables (x, v) through the atan2 relationship.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of parameters [k₁, k₂, c, F₀, ω, phase_offset]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Linear stiffness (spring constant)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping = -params[2] * v\n    \n    # Estimate phase from state (x, v) - this approximates ωt\n    # For a simple harmonic oscillator, x ∝ cos(ωt), v ∝ -ω·sin(ωt)\n    # So atan2(v, x) gives us the phase\n    phase = np.arctan2(v, x)\n    \n    # Driving force with estimated phase and frequency parameter\n    # params[3] = amplitude, params[4] = frequency multiplier\n    driving_force = params[3] * np.cos(params[4] * phase + params[5])",
+  "raw_response": "Looking at this problem of finding the mathematical function for a damped nonlinear oscillator with driving force, I need to consider the physical relationships:\n\n1. **Linear restoring force**: -kx (Hooke's law)\n2. **Nonlinear restoring force**: -kx³ (Duffing nonlinearity)\n3. **Damping**: -cv (viscous damping)\n4. **Driving force**: F₀cos(ωt) or similar periodic forcing\n\nThe key insight is that the driving force depends on time, but we only have x and v as inputs. However, for a harmonic oscillator, the phase of oscillation can be derived from the state variables.\n\nHere's my implementation:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and harmonic driving force\n    a = -k₁x - k₂x³ - cv + F₀cos(ωt)\n    \n    Since we don't have explicit time, we estimate the phase using the\n    state variables (x, v) through the atan2 relationship.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of parameters [k₁, k₂, c, F₀, ω, phase_offset]\n    \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Linear stiffness (spring constant)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping = -params[2] * v\n    \n    # Estimate phase from state (x, v) - this approximates ωt\n    # For a simple harmonic oscillator, x ∝ cos(ωt), v ∝ -ω·sin(ωt)\n    # So atan2(v, x) gives us the phase\n    phase = np.arctan2(v, x)\n    \n    # Driving force with estimated phase and frequency parameter\n    # params[3] = amplitude, params[4] = frequency multiplier\n    driving_force = params[3] * np.cos(params[4] * phase + params[5])\n    \n    # Total acceleration\n    acceleration = (linear_restoring +",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.648438583128154,
+  "evaluate_time_seconds": 0.07605099678039551,
+  "usage": {
+    "prompt_tokens": 850,
+    "completion_tokens": 512,
+    "total_tokens": 1362,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 594
+  }
+}

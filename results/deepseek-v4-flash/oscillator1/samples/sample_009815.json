@@ -1,0 +1,22 @@
+{
+  "sample_order": 9815,
+  "round": 2454,
+  "island_id": 5,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Physical model:\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀cos(ωt)\n    \n    where the driving force is approximated as F₀cos(ωt) ≈ F₀cos(φ) where φ is\n    estimated from the state variables (x, v) to capture the periodic forcing.\n    \n    The key improvement is using a more physically-motivated form for the driving\n    force that relates to the oscillator's phase.\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law with stiffness ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - models hardening/softening spring)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Nonlinear (quadratic) damping for high velocities\n    nonlinear_damping = -params[3]",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. Let me analyze the physical system and create an improved version.\n\nThe key physical components are:\n1. **Restoring force**: Linear (-ω₀²x) and possibly nonlinear (cubic term -βx³ for Duffing oscillator)\n2. **Damping**: Linear (-γv) and possibly nonlinear\n3. **Driving force**: Periodic (F₀cos(ωt)) - but since we don't have time as input, we need to use state variables\n\nThe main issue with `equation_v0` is that it uses a constant driving force F₀, which doesn't capture the periodic nature of the forcing. The `equation_v1` attempts to address this but uses a complex trigonometric combination that may not be optimal.\n\nFor a better physical representation, I should consider:\n- The driving force in a real oscillator depends on time, but since we only have (x,v), we can use the fact that the system's state implicitly contains time information\n- A common approach is to use the velocity to approximate the driving force's phase\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force\n    \n    Physical model:\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀cos(ωt)\n    \n    where the driving force is approximated as F₀cos(ωt) ≈ F₀cos(φ) where φ is\n    estimated from the state variables (x, v) to capture the periodic forcing.\n    \n    The key improvement is using a more physically-motivated form for the driving\n    force that relates to the oscillator's phase.\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law with stiffness ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - models hardening/softening spring)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Nonlinear (quadratic) damping for high velocities\n    nonlinear_damping = -params[3]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 8.817832760047168,
+  "evaluate_time_seconds": 0.07318735122680664,
+  "usage": {
+    "prompt_tokens": 972,
+    "completion_tokens": 512,
+    "total_tokens": 1484,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 972
+  }
+}

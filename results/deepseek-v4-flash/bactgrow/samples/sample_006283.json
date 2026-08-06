@@ -1,0 +1,22 @@
+{
+  "sample_order": 6283,
+  "round": 1571,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version using cardinal temperature/pH models with Monod kinetics\"\"\"\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics for substrate\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Cardinal temperature model (Ratkowsky square root model)\n    # params[2] = T_min (minimum temperature)\n    # params[3] = T_max (maximum temperature)\n    # params[4] = T_opt (optimal temperature)\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # Temperature cardinal model\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp >= T_min) & (temp <= T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_max) * (temp[valid_temp] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[valid_temp] - T_opt) - \\\n                            (T_opt - T_max) * (T_opt + T_min - 2 * temp[valid_temp])))\n    \n    # Cardinal pH model\n    # params[5] = pH_min\n    # params[6] = pH_max\n    # params[7] = pH_opt\n    pH_min = params[5]\n    pH_max = params[6]\n    pH_opt = params[7]\n    \n    # pH cardinal model (Rosso et al.)\n    ph_term = np.zeros_like(pH)\n    valid_ph = (pH >= pH_min) & (pH <= pH_max)",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate considering multiple environmental factors. The Monod kinetics model is the standard for substrate-limited growth, and I should incorporate temperature and pH effects using cardinal temperature/pH models commonly used in microbial growth modeling.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version using cardinal temperature/pH models with Monod kinetics\"\"\"\n    \n    # Maximum specific growth rate\n    mu_max = params[0]\n    \n    # Monod kinetics for substrate\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Cardinal temperature model (Ratkowsky square root model)\n    # params[2] = T_min (minimum temperature)\n    # params[3] = T_max (maximum temperature)\n    # params[4] = T_opt (optimal temperature)\n    T_min = params[2]\n    T_max = params[3]\n    T_opt = params[4]\n    \n    # Temperature cardinal model\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp >= T_min) & (temp <= T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_max) * (temp[valid_temp] - T_min)**2) / \\\n                           ((T_opt - T_min) * ((T_opt - T_min) * (temp[valid_temp] - T_opt) - \\\n                            (T_opt - T_max) * (T_opt + T_min - 2 * temp[valid_temp])))\n    \n    # Cardinal pH model\n    # params[5] = pH_min\n    # params[6] = pH_max\n    # params[7] = pH_opt\n    pH_min = params[5]\n    pH_max = params[6]\n    pH_opt = params[7]\n    \n    # pH cardinal model (Rosso et al.)\n    ph_term = np.zeros_like(pH)\n    valid_ph = (pH >= pH_min) & (pH <= pH_max)\n    ph_term[valid_ph] = ((pH[valid_ph] - pH_max) * (pH[valid_ph] - pH_min)) / \\\n                        ((pH_opt - pH_min",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.682341550011188,
+  "evaluate_time_seconds": 0.06946468353271484,
+  "usage": {
+    "prompt_tokens": 796,
+    "completion_tokens": 512,
+    "total_tokens": 1308,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 284
+  }
+}

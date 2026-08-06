@@ -1,0 +1,22 @@
+{
+  "sample_order": 7288,
+  "round": 1822,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m·a = -k·x - β·x³ - γ·v - δ·v·|v| + F₀·sin(ω·t)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters to be optimized\n    \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring force)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (turbulent drag)\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - using state-dependent representation\n    # For a driven harmonic oscillator, the phase space trajectory is elliptical\n    # We can approximate the driving force using a combination of position and velocity\n    # that captures the periodic nature of the forcing\n    \n    # Compute the \"phase\" of the oscillator from state variables\n    # This helps capture the temporal evolution of the driving force\n    amplitude = np.sqrt(x**2 + v**2)\n    phase = np.arctan2(v, x)",
+  "raw_response": "Looking at the physics of a damped nonlinear oscillator with driving force, I need to consider the key physical relationships:\n\n1. **Linear restoring force**: Hooke's law gives `-k·x`\n2. **Nonlinear restoring force**: Duffing-type nonlinearity gives `-β·x³`\n3. **Linear damping**: Stokes drag gives `-γ·v`\n4. **Quadratic damping**: Turbulent drag gives `-δ·v·|v|`\n5. **External driving force**: Periodic forcing that depends on time\n\nSince we only have access to position and velocity (not time directly), I need to be creative about representing the driving force. For a driven oscillator, the system often exhibits limit cycles where the state variables encode phase information.\n\nHere's my refined approach:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m·a = -k·x - β·x³ - γ·v - δ·v·|v| + F₀·sin(ω·t)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Array of parameters to be optimized\n    \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring force)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (turbulent drag)\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - using state-dependent representation\n    # For a driven harmonic oscillator, the phase space trajectory is elliptical\n    # We can approximate the driving force using a combination of position and velocity\n    # that captures the periodic nature of the forcing\n    \n    # Compute the \"phase\" of the oscillator from state variables\n    # This helps capture the temporal evolution of the driving force\n    amplitude = np.sqrt(x**2 + v**2)\n    phase = np.arctan2(v, x)\n    \n    # Driving force components - combination of amplitude and phase\n    # This can capture both amplitude-dependent and phase-dependent forcing\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.165475911926478,
+  "evaluate_time_seconds": 0.07387447357177734,
+  "usage": {
+    "prompt_tokens": 933,
+    "completion_tokens": 512,
+    "total_tokens": 1445,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 933
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 4037,
+  "round": 1010,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K_b = params[6]  # carrying capacity\n    \n    # Monod term for substrate\n    monod = s / (K_s + s)\n    \n    # Temperature effect (Gaussian)\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH effect (Gaussian)\n    ph_effect = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    # Logistic term for population density\n    density_effect = np.maximum(0, 1 - b / K_b)\n    \n    return mu_max * monod * temp_effect * ph_effect * density_effect",
+  "raw_response": "We need to think about what drives bacterial growth. In microbiology, the Monod equation is a classic model:\n\n**μ = μ_max * (S / (K_s + S))**\n\nwhere:\n- μ is the growth rate\n- μ_max is the maximum growth rate\n- S is the substrate concentration\n- K_s is the half-saturation constant\n\nBut we also have temperature and pH effects. Temperature typically follows an Arrhenius-like relationship with an optimum, and pH often has a bell-shaped curve. Population density can also limit growth (logistic growth).\n\nSo a more realistic function would be:\n\n**Growth rate = μ_max * (S/(K_s + S)) * f(T) * g(pH) * (1 - b/K)**\n\nWhere f(T) and g(pH) are peaked functions.\n\nA common temperature function is:\nf(T) = exp(-((T - T_opt)^2) / (2*σ_T^2))\n\nAnd for pH:\ng(pH) = exp(-((pH - pH_opt)^2) / (2*σ_pH^2))\n\nSo the overall structure:\n\n```python\ndef equation(b, s, temp, pH, params):\n    mu_max = params[0]\n    K_s = params[1]\n    T_opt = params[2]\n    sigma_T = params[3]\n    pH_opt = params[4]\n    sigma_pH = params[5]\n    K_b = params[6]  # carrying capacity\n    \n    # Monod term for substrate\n    monod = s / (K_s + s)\n    \n    # Temperature effect (Gaussian)\n    temp_effect = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH effect (Gaussian)\n    ph_effect = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    # Logistic term for population density\n    density_effect = np.maximum(0, 1 - b / K_b)\n    \n    return mu_max * monod * temp_effect * ph_effect * density_effect\n```\n\nThis captures:\n- Substrate limitation (Monod)\n- Optimal temperature and pH (Gaussian peaks)\n- Population density limiting growth (logistic)\n\nLet me also consider if we need more flexibility. The params array can hold 10 values, but we only need about 7 here. The rest",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.467989936005324,
+  "evaluate_time_seconds": 0.0776069164276123,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

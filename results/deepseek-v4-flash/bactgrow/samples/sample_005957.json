@@ -1,0 +1,22 @@
+{
+  "sample_order": 5957,
+  "round": 1490,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (~37°C for E. coli)\n    sigma_T = params[3]     # Temperature sensitivity (breadth of response)\n    pH_opt = params[4]      # Optimal pH (~7 for E. coli)\n    sigma_pH = params[5]    # pH sensitivity\n    \n    # Monod term for substrate limitation\n    # Valid for s >= 0, approaches 1 as s → ∞\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model\n    # More realistic than pure Gaussian - asymmetric response\n    T_min = T_opt - 3 * sigma_T  # Minimum growth temperature\n    T_max = T_opt + 3 * sigma_T  # Maximum growth temperature\n    \n    temp_factor = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2 * temp))),\n        0\n    )\n    temp_factor = np.maximum(temp_factor, 0)\n    \n    # pH effect - Gaussian around optimal\n    ph_factor = np.exp(-0.5 * ((pH - pH_opt) / sigma_pH)**2)",
+  "raw_response": "Looking at the physical meaning of E. Coli bacterial growth, I need to consider:\n\n1. **Substrate limitation**: Monod kinetics (s/(Ks + s))\n2. **Temperature effect**: Optimal around 37°C with decline at both ends\n3. **pH effect**: Optimal around 7 with decline at both ends\n4. **Population density**: Logistic growth limitation\n5. **Growth rate** should be per capita (specific growth rate)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    Ks = params[1]          # Half-saturation constant for substrate (mg/L)\n    T_opt = params[2]       # Optimal temperature (~37°C for E. coli)\n    sigma_T = params[3]     # Temperature sensitivity (breadth of response)\n    pH_opt = params[4]      # Optimal pH (~7 for E. coli)\n    sigma_pH = params[5]    # pH sensitivity\n    \n    # Monod term for substrate limitation\n    # Valid for s >= 0, approaches 1 as s → ∞\n    monod_term = s / (Ks + s)\n    \n    # Temperature effect using cardinal temperature model\n    # More realistic than pure Gaussian - asymmetric response\n    T_min = T_opt - 3 * sigma_T  # Minimum growth temperature\n    T_max = T_opt + 3 * sigma_T  # Maximum growth temperature\n    \n    temp_factor = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2 * temp))),\n        0\n    )\n    temp_factor = np.maximum(temp_factor, 0)\n    \n    # pH effect - Gaussian around optimal\n    ph_factor = np.exp(-0.5 * ((pH - pH_opt) / sigma_pH)**2)\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.3649245030246675,
+  "evaluate_time_seconds": 0.07043623924255371,
+  "usage": {
+    "prompt_tokens": 981,
+    "completion_tokens": 512,
+    "total_tokens": 1493,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 469
+  }
+}

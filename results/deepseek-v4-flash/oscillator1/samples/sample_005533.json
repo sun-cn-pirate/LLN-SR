@@ -1,0 +1,22 @@
+{
+  "sample_order": 5533,
+  "round": 1384,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved acceleration model for damped nonlinear oscillator with driving force\n    \n    Physical model: a = -k·x - c·v - β·x³ + F₀·sin(ω·t) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k, c, β, F₀, ω, F₁, γ] where γ is a coupling parameter\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear spring force: F = -k·x\n    spring_linear = -params[0] * x\n    \n    # Linear damping force: F = -c·v\n    damping = -params[1] * v\n    \n    # Nonlinear (Duffing) restoring force: F = -β·x³\n    spring_nonlinear = -params[2] * x**3\n    \n    # Driving force - use both position and velocity to approximate time evolution\n    # The phase of the oscillator can be approximated from position and velocity\n    # Using arctan2 gives us phase information\n    phase = np.arctan2(v, x)  # phase angle of oscillation\n    \n    # Driving force: F₀·sin(ω·phase + φ₀) + F₁\n    drive_amplitude = params[3]\n    drive_frequency = params[4]\n    drive_offset = params[5]\n    drive_phase_shift = params[6] if len(params) > 6 else 0.0",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The physical model suggests:\n\n1. Linear spring force: -k·x\n2. Damping force: -c·v\n3. Nonlinear restoring force (Duffing type): -β·x³\n4. Driving force: F₀·sin(ω·t) or similar periodic forcing\n\nSince we only have access to position (x) and velocity (v), not time directly, I need to think about how to represent the driving force. The driving force typically depends on time, but we can potentially derive time information from the state variables.\n\nHere's my improved equation:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved acceleration model for damped nonlinear oscillator with driving force\n    \n    Physical model: a = -k·x - c·v - β·x³ + F₀·sin(ω·t) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [k, c, β, F₀, ω, F₁, γ] where γ is a coupling parameter\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear spring force: F = -k·x\n    spring_linear = -params[0] * x\n    \n    # Linear damping force: F = -c·v\n    damping = -params[1] * v\n    \n    # Nonlinear (Duffing) restoring force: F = -β·x³\n    spring_nonlinear = -params[2] * x**3\n    \n    # Driving force - use both position and velocity to approximate time evolution\n    # The phase of the oscillator can be approximated from position and velocity\n    # Using arctan2 gives us phase information\n    phase = np.arctan2(v, x)  # phase angle of oscillation\n    \n    # Driving force: F₀·sin(ω·phase + φ₀) + F₁\n    drive_amplitude = params[3]\n    drive_frequency = params[4]\n    drive_offset = params[5]\n    drive_phase_shift = params[6] if len(params) > 6 else 0.0\n    \n    # Periodic driving force using phase as time proxy\n    drive_force =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.824831296224147,
+  "evaluate_time_seconds": 0.07439684867858887,
+  "usage": {
+    "prompt_tokens": 920,
+    "completion_tokens": 512,
+    "total_tokens": 1432,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 920
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 8265,
+  "round": 2067,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    The model represents:\n    ẍ = -ω₀²·x - β·x³ - γ·v + F₀·cos(ω·t + φ)\n    \n    Since time is not available, we use the oscillator's energy and phase to\n    approximate the driving force effect.\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term for nonlinear spring)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v",
+  "raw_response": "Looking at this problem, I need to think about what makes physical sense for a damped nonlinear oscillator with driving force. Let me analyze the key components:\n\n1. **Restoring force**: Should be proportional to position (Hooke's law), possibly with nonlinear terms\n2. **Damping**: Typically proportional to velocity \n3. **Driving force**: Usually time-dependent, but we only have position and velocity\n\nThe challenge is that we don't have time as an input, so I need to be creative about how to represent the driving force. However, for a harmonic driving force, we can express it in terms of the oscillator's state.\n\nLet me think about what's wrong with the previous versions:\n\n**v0 issues**: \n- Uses position in cosine for driving force, which isn't physically meaningful\n- Doesn't capture proper phase relationships\n\n**v1 issues**:\n- Uses arctan2 for phase, which may not capture the true driving force dynamics\n- The coupling term might be too speculative\n\nFor a proper damped driven oscillator, the standard form is:\nm·ẍ + γ·ẋ + k·x + β·x³ = F₀·cos(ωt)\n\nSince we don't have time, I should use the fact that for a driven oscillator, there's a relationship between position and velocity that encodes the phase. However, the most physically grounded approach would be to use the standard form and let the parameters capture the driving characteristics.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    The model represents:\n    ẍ = -ω₀²·x - β·x³ - γ·v + F₀·cos(ω·t + φ)\n    \n    Since time is not available, we use the oscillator's energy and phase to\n    approximate the driving force effect.\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term for nonlinear spring)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag for high",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.935218377970159,
+  "evaluate_time_seconds": 0.07841992378234863,
+  "usage": {
+    "prompt_tokens": 872,
+    "completion_tokens": 512,
+    "total_tokens": 1384,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 360
+  }
+}

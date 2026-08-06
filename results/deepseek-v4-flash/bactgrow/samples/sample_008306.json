@@ -1,0 +1,22 @@
+{
+  "sample_order": 8306,
+  "round": 2077,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more realistic biological constraints\"\"\"\n    \n    # Ensure non-negative values\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Logistic growth with mortality term\n    # params[0]: max growth rate\n    # params[1]: carrying capacity\n    # params[2]: death rate\n    logistic = params[0] * b * (1 - b/params[1]) - params[2] * b\n    \n    # Extended Monod kinetics with inhibition at high substrate\n    # params[3]: half-saturation constant\n    # params[4]: inhibition constant\n    monod = s / (s + params[3] + s**2/params[4])\n    \n    # Cardinal temperature model (asymmetric)\n    # params[5]: min temp\n    # params[6]: optimal temp  \n    # params[7]: max temp\n    temp_effect = np.maximum(0, (temp - params[5]) * (temp - params[7]))\n    temp_effect = temp_effect / ((params[6] - params[5]) * (params[7] - params[6]))\n    temp_effect = np.clip(temp_effect, 0, 1)\n    \n    # pH tolerance curve (skewed normal distribution)\n    # params[8]: optimal pH\n    # params[9]: pH width parameter\n    ph_effect = np.exp(-((pH - params[8])**2) / (2 * params[9]**2))\n    ph_effect = np.clip(ph_effect, 0, 1)\n    \n    # Combine all effects\n    growth_rate = logistic * monod * temp_effect * ph_effect\n    \n    # Ensure no negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function for bacterial growth rate that accounts for:\n1. Population density (logistic growth)\n2. Substrate concentration (Monod kinetics)\n3. Temperature (optimal range)\n4. pH (optimal range)\n\nThe current implementations have good physical foundations but could be improved. Let me create a more robust version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more realistic biological constraints\"\"\"\n    \n    # Ensure non-negative values\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Logistic growth with mortality term\n    # params[0]: max growth rate\n    # params[1]: carrying capacity\n    # params[2]: death rate\n    logistic = params[0] * b * (1 - b/params[1]) - params[2] * b\n    \n    # Extended Monod kinetics with inhibition at high substrate\n    # params[3]: half-saturation constant\n    # params[4]: inhibition constant\n    monod = s / (s + params[3] + s**2/params[4])\n    \n    # Cardinal temperature model (asymmetric)\n    # params[5]: min temp\n    # params[6]: optimal temp  \n    # params[7]: max temp\n    temp_effect = np.maximum(0, (temp - params[5]) * (temp - params[7]))\n    temp_effect = temp_effect / ((params[6] - params[5]) * (params[7] - params[6]))\n    temp_effect = np.clip(temp_effect, 0, 1)\n    \n    # pH tolerance curve (skewed normal distribution)\n    # params[8]: optimal pH\n    # params[9]: pH width parameter\n    ph_effect = np.exp(-((pH - params[8])**2) / (2 * params[9]**2))\n    ph_effect = np.clip(ph_effect, 0, 1)\n    \n    # Combine all effects\n    growth_rate = logistic * monod * temp_effect * ph_effect\n    \n    # Ensure no negative growth\n    return np.maximum(growth_rate, 0)\n```\n\nThis improved version:\n1",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.31836719205603,
+  "evaluate_time_seconds": 0.07656645774841309,
+  "usage": {
+    "prompt_tokens": 818,
+    "completion_tokens": 512,
+    "total_tokens": 1330,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 434
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9783,
+  "round": 2446,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of equation_v1.\"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum specific growth rate (r)\n    # params[1] = carrying capacity (K)\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant (Ks)\n    # Add small epsilon to avoid division by zero\n    substrate_term = s / (params[2] + s + 1e-10)\n    \n    # Temperature response - asymmetric Gaussian\n    # E. coli grows better at temperatures slightly above optimal than below\n    # params[3] = temperature sensitivity (width)\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    # Asymmetric response: wider range above optimal than below\n    temp_resp = np.where(temp_diff < 0, \n                        np.exp(-(temp_diff ** 2) / (2 * params[3] ** 2)),\n                        np.exp(-(temp_diff ** 2) / (2 * (params[3] * 1.5) ** 2)))\n    \n    # pH response - Gaussian centered at 7\n    # params[4] = pH sensitivity\n    pH_opt = 7.0\n    pH_diff = pH - pH_opt\n    pH_resp = np.exp(-(pH_diff ** 2) / (2 * params[4] ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Population density (b)**: Logistic growth with carrying capacity - growth slows as population approaches capacity\n2. **Substrate concentration (s)**: Monod kinetics - growth rate increases with substrate but saturates\n3. **Temperature (temp)**: E. coli has optimal growth around 37°C with decreased growth at extremes\n4. **pH**: E. coli prefers neutral pH (~7) with reduced growth at acidic or basic conditions\n\nThe equation should combine these multiplicative factors since they represent independent constraints on growth.\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of equation_v1.\"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum specific growth rate (r)\n    # params[1] = carrying capacity (K)\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant (Ks)\n    # Add small epsilon to avoid division by zero\n    substrate_term = s / (params[2] + s + 1e-10)\n    \n    # Temperature response - asymmetric Gaussian\n    # E. coli grows better at temperatures slightly above optimal than below\n    # params[3] = temperature sensitivity (width)\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    # Asymmetric response: wider range above optimal than below\n    temp_resp = np.where(temp_diff < 0, \n                        np.exp(-(temp_diff ** 2) / (2 * params[3] ** 2)),\n                        np.exp(-(temp_diff ** 2) / (2 * (params[3] * 1.5) ** 2)))\n    \n    # pH response - Gaussian centered at 7\n    # params[4] = pH sensitivity\n    pH_opt = 7.0\n    pH_diff = pH - pH_opt\n    pH_resp = np.exp(-(pH_diff ** 2) / (2 * params[4] ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'growth_rate' is not defined",
+  "sample_time_seconds": 5.183247686363757,
+  "evaluate_time_seconds": 0.07322335243225098,
+  "usage": {
+    "prompt_tokens": 976,
+    "completion_tokens": 512,
+    "total_tokens": 1488,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 80
+  }
+}

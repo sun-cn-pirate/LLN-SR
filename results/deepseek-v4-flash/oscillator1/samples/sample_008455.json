@@ -1,0 +1,22 @@
+{
+  "sample_order": 8455,
+  "round": 2114,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping coefficient (viscous damping)\n    damping_linear = -params[2] * v\n    \n    # Driving force with phase reconstruction from state variables\n    # For a harmonic oscillator, phase ≈ arctan2(v/ω, x)\n    # Use a frequency parameter to normalize velocity\n    omega = params[3]\n    phase = np.arctan2(v/omega, x)\n    \n    # Driving force: F₀*sin(ω_d*t + φ₀)\n    # Approximate ω_d*t using the instantaneous phase\n    drive_amp = params[4]\n    drive_freq_ratio = params[5]  # ratio of driving frequency to natural frequency\n    \n    # Driving force using phase dynamics\n    driving_force = drive_amp * np.sin(drive_freq_ratio * phase + params[6])\n    \n    # Optional: velocity-dependent nonlinear damping (quadratic drag)\n    # This captures additional dissipation at higher velocities\n    nonlinear_damping = -params[7] * v * np.abs(v)\n    \n    # Combine all physical terms\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + nonlinear_damping + \n                   driving_force)\n    \n    return acceleration",
+  "raw_response": "Looking at the physical system, I need to model a damped nonlinear oscillator with driving force. Let me analyze the key physical components:\n\n1. **Linear restoring force**: -kx (Hooke's law)\n2. **Nonlinear restoring**: -αx³ (Duffing nonlinearity)\n3. **Linear damping**: -cv (viscous damping)\n4. **Driving force**: Periodic forcing term\n\nThe challenge is representing the periodic driving force without explicit time dependence. However, I can use the phase-space relationship between x and v.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping coefficient (viscous damping)\n    damping_linear = -params[2] * v\n    \n    # Driving force with phase reconstruction from state variables\n    # For a harmonic oscillator, phase ≈ arctan2(v/ω, x)\n    # Use a frequency parameter to normalize velocity\n    omega = params[3]\n    phase = np.arctan2(v/omega, x)\n    \n    # Driving force: F₀*sin(ω_d*t + φ₀)\n    # Approximate ω_d*t using the instantaneous phase\n    drive_amp = params[4]\n    drive_freq_ratio = params[5]  # ratio of driving frequency to natural frequency\n    \n    # Driving force using phase dynamics\n    driving_force = drive_amp * np.sin(drive_freq_ratio * phase + params[6])\n    \n    # Optional: velocity-dependent nonlinear damping (quadratic drag)\n    # This captures additional dissipation at higher velocities\n    nonlinear_damping = -params[7] * v * np.abs(v)\n    \n    # Combine all physical terms\n    acceleration = (spring_linear + spring_cubic + \n                   damping_linear + nonlinear_damping + \n                   driving_force)\n    \n    return acceleration\n```\n\nThis version:\n- Uses 8 parameters (within the MAX_NPARAMS=10 limit)\n- Captures the essential physics: linear and nonlinear restoring forces, linear and nonlinear damping, and",
+  "score": -0.00017682076626472428,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.0146459569223225,
+  "evaluate_time_seconds": 0.5690443515777588,
+  "usage": {
+    "prompt_tokens": 827,
+    "completion_tokens": 512,
+    "total_tokens": 1339,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 571
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 6411,
+  "round": 1603,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved E. coli growth rate model with better biological realism\"\"\"\n    \n    # Unpack parameters\n    mu_max, K_s, K_b, T_opt, T_width, pH_opt, pH_width, n, m = params[:9]\n    \n    # Monod kinetics for substrate (with Hill coefficient n for flexibility)\n    monod_term = s**n / (K_s**n + s**n)\n    \n    # Logistic growth with carrying capacity\n    population_term = np.clip(1 - b / K_b, 0, 1) ** 0.5  # square root for smoother decline\n    \n    # Temperature effect (Gaussian with asymmetry)\n    T_diff = temp - T_opt\n    temp_term = np.exp(-(T_diff**2) / (2 * T_width**2)) * (1 + 0.1 * np.tanh(T_diff / T_width))\n    \n    # pH effect (sigmoidal around optimum)\n    pH_diff = pH - pH_opt\n    ph_term = 1 / (1 + np.exp(m * (np.abs(pH_diff) - pH_width)))\n    \n    # Combined multiplicative effect\n    growth_rate = mu_max * monod_term * population_term * temp_term * ph_term\n    \n    # Add small basal metabolic rate and ensure non-negativity\n    basal = params[9] * 0.01 * population_term",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. This is a classic biological kinetics problem where growth is typically modeled using:\n\n1. **Monod kinetics** for substrate limitation (hyperbolic relationship)\n2. **Logistic growth** for population density effects (carrying capacity)\n3. **Temperature response** (E. coli has optimal growth around 37°C)\n4. **pH response** (E. coli prefers neutral pH ~7)\n\nThe multiplicative approach in `equation_v0` is the most biologically sound because these factors independently limit growth. However, I can improve it by:\n\n- Adding a basal growth rate\n- Using smoother transitions\n- Incorporating Hill coefficients for sharper transitions\n- Adding interaction terms between temperature and pH\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved E. coli growth rate model with better biological realism\"\"\"\n    \n    # Unpack parameters\n    mu_max, K_s, K_b, T_opt, T_width, pH_opt, pH_width, n, m = params[:9]\n    \n    # Monod kinetics for substrate (with Hill coefficient n for flexibility)\n    monod_term = s**n / (K_s**n + s**n)\n    \n    # Logistic growth with carrying capacity\n    population_term = np.clip(1 - b / K_b, 0, 1) ** 0.5  # square root for smoother decline\n    \n    # Temperature effect (Gaussian with asymmetry)\n    T_diff = temp - T_opt\n    temp_term = np.exp(-(T_diff**2) / (2 * T_width**2)) * (1 + 0.1 * np.tanh(T_diff / T_width))\n    \n    # pH effect (sigmoidal around optimum)\n    pH_diff = pH - pH_opt\n    ph_term = 1 / (1 + np.exp(m * (np.abs(pH_diff) - pH_width)))\n    \n    # Combined multiplicative effect\n    growth_rate = mu_max * monod_term * population_term * temp_term * ph_term\n    \n    # Add small basal metabolic rate and ensure non-negativity\n    basal = params[9] * 0.01 * population_term\n    \n    return np.maximum(growth_rate + basal, ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.851986323017627,
+  "evaluate_time_seconds": 0.06679248809814453,
+  "usage": {
+    "prompt_tokens": 704,
+    "completion_tokens": 512,
+    "total_tokens": 1216,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 192
+  }
+}

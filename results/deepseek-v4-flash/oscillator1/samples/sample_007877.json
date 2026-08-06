@@ -1,0 +1,22 @@
+{
+  "sample_order": 7877,
+  "round": 1970,
+  "island_id": 1,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physical model (forced Duffing oscillator with nonlinear damping):\n    a = -ω²x - αx³ - γv - δv³ + F₀·cos(kx) + F₁·sin(kx)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω², α, γ, δ, F₀, F₁, k]\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring constant)\n    a = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    a += -params[1] * x**3\n    \n    # Linear damping\n    a += -params[2] * v\n    \n    # Nonlinear damping (velocity cubed)\n    a += -params[3] * v**3\n    \n    # Driving force - combination of cosine and sine terms\n    # Using position as proxy for phase since we don't have time\n    a += params[4] * np.cos(params[6] * x) + params[5] * np.sin(params[6] * x)\n    \n    return a",
+  "raw_response": "Looking at the problem, we need to model acceleration in a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring force** - typically linear (-kx) and possibly nonlinear (-αx³) \n2. **Damping** - typically velocity-proportional (-γv) and possibly nonlinear (-δv³)\n3. **Driving force** - external periodic forcing\n\nSince we only have position and velocity as inputs (no explicit time), we need to model the driving force cleverly. A common approach in state-space modeling is to use position-dependent forcing as a proxy for time-dependent forcing.\n\nLet me design a comprehensive equation:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Acceleration in a damped nonlinear oscillator with driving force.\n    \n    Physical model (forced Duffing oscillator with nonlinear damping):\n    a = -ω²x - αx³ - γv - δv³ + F₀·cos(kx) + F₁·sin(kx)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [ω², α, γ, δ, F₀, F₁, k]\n        \n    Returns:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring constant)\n    a = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    a += -params[1] * x**3\n    \n    # Linear damping\n    a += -params[2] * v\n    \n    # Nonlinear damping (velocity cubed)\n    a += -params[3] * v**3\n    \n    # Driving force - combination of cosine and sine terms\n    # Using position as proxy for phase since we don't have time\n    a += params[4] * np.cos(params[6] * x) + params[5] * np.sin(params[6] * x)\n    \n    return a\n```\n\nThis equation captures all the essential physics of a damped nonlinear oscillator:\n\n- **params[0]**: Linear stiffness (ω²) - represents the spring constant\n- **params[1]**: Cubic nonlinearity (α) - captures nonlinear spring behavior\n- **params[2]**: Linear damping coefficient (γ) - viscous friction\n- **params[3]**: Nonlinear damping (δ) - velocity-dependent friction\n- **params[4]",
+  "score": -0.00040287965822377185,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.719876940827817,
+  "evaluate_time_seconds": 0.2520327568054199,
+  "usage": {
+    "prompt_tokens": 949,
+    "completion_tokens": 512,
+    "total_tokens": 1461,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 949
+  }
+}

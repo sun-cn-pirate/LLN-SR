@@ -1,0 +1,22 @@
+{
+  "sample_order": 8351,
+  "round": 2088,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Uses Cardinal Temperature Model (CTM) for temperature effects and\n    includes a sharper density inhibition term.\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (g/L)\n    T_min = params[2]       # Minimum growth temperature (°C)\n    T_opt = params[3]       # Optimal temperature (°C)\n    T_max = params[4]       # Maximum growth temperature (°C)\n    pH_min = params[5]      # Minimum pH for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_max = params[7]      # Maximum pH for growth\n    K_d = params[8]         # Density inhibition constant\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (s + K_s)\n    \n    # Temperature effect using Cardinal Temperature Model (Rosso et al., 1993)\n    # This is more biologically accurate than Gaussian for bacterial growth\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. Coli bacterial growth rate based on four environmental/biological factors: population density, substrate concentration, temperature, and pH level.\n\nThe key physical relationships to consider:\n1. **Substrate concentration**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature**: Bacterial growth has an optimal temperature with decline on both sides (enzyme denaturation at high temps, reduced metabolism at low temps)\n3. **pH**: Bacteria have an optimal pH with decline at extremes\n4. **Population density**: Growth is inhibited at high densities (carrying capacity effect)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Uses Cardinal Temperature Model (CTM) for temperature effects and\n    includes a sharper density inhibition term.\n    \"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate (1/hour)\n    K_s = params[1]         # Half-saturation constant for substrate (g/L)\n    T_min = params[2]       # Minimum growth temperature (°C)\n    T_opt = params[3]       # Optimal temperature (°C)\n    T_max = params[4]       # Maximum growth temperature (°C)\n    pH_min = params[5]      # Minimum pH for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_max = params[7]      # Maximum pH for growth\n    K_d = params[8]         # Density inhibition constant\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (s + K_s)\n    \n    # Temperature effect using Cardinal Temperature Model (Rosso et al., 1993)\n    # This is more biologically accurate than Gaussian for bacterial growth\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                      ((T_opt - T_min) * ((T_opt - T_min) * (temp[mask] - T_opt) - \\\n                      (T_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.621436663903296,
+  "evaluate_time_seconds": 0.07107806205749512,
+  "usage": {
+    "prompt_tokens": 1099,
+    "completion_tokens": 512,
+    "total_tokens": 1611,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 75
+  }
+}

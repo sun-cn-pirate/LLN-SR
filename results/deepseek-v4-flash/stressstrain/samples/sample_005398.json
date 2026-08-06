@@ -1,0 +1,22 @@
+{
+  "sample_order": 5398,
+  "round": 1350,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better temperature coupling and physical consistency.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]     # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    K = params[3]           # Strength coefficient for plastic region (MPa)\n    n = params[4]           # Strain hardening exponent\n    sigma_y0 = params[5]    # Initial yield stress at reference temperature (MPa)\n    alpha_y = params[6]     # Temperature coefficient for yield stress (1/°C)\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 0.01 * E0)  # Prevent non-physical negative values",
+  "raw_response": "Looking at this problem, we need to model the stress-strain relationship in an aluminum rod that exhibits both elastic and plastic behavior, with temperature dependence. \n\nThe key physical relationships are:\n\n1. **Elastic region**: σ = E(T)·ε, where E(T) is temperature-dependent Young's modulus\n2. **Plastic region**: Power-law hardening with temperature-dependent yield stress\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with increasing temperature\n\nThe most physically accurate model should capture:\n- Linear elastic behavior up to yield point\n- Power-law hardening in plastic region\n- Temperature dependence on both modulus and yield strength\n- Smooth transition between regions\n\nLooking at the existing versions, `equation_v0` has the most physically meaningful structure with:\n- Temperature-dependent Young's modulus: E = E0(1 - α(T - T_ref))\n- Temperature-dependent yield stress: σ_y = σ_y0(1 - α(T - T_ref))\n- Elastic region: σ = E·ε\n- Plastic region: σ = σ_y + K·(ε - ε_y)[^n]\n\nHowever, we can improve it by:\n1. Ensuring the yield strain calculation is consistent\n2. Better handling of the plastic region\n3. More physically accurate temperature coupling\n\nHere's my improved version:\n\n```python\ndef equation_v3(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better temperature coupling and physical consistency.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]     # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    K = params[3]           # Strength coefficient for plastic region (MPa)\n    n = params[4]           # Strain hardening exponent\n    sigma_y0 = params[5]    # Initial yield stress at reference temperature (MPa)\n    alpha_y = params[6]     # Temperature coefficient for yield stress (1/°C)\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 0.01 * E0)  # Prevent non-physical negative values\n    \n    # Temperature-dependent yield stress (linear decrease",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.826898304279894,
+  "evaluate_time_seconds": 0.07270598411560059,
+  "usage": {
+    "prompt_tokens": 1007,
+    "completion_tokens": 512,
+    "total_tokens": 1519,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 111
+  }
+}

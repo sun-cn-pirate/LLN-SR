@@ -1,0 +1,22 @@
+{
+  "sample_order": 4877,
+  "round": 1220,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with enhanced physical accuracy.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_b = params[6]         # Carrying capacity\n    \n    # Ensure non-negative parameters\n    mu_max = np.abs(mu_max)\n    K_s = np.abs(K_s) + 1e-6  # Avoid division by zero\n    T_width = np.abs(T_width) + 1e-6\n    pH_width = np.abs(pH_width) + 1e-6\n    K_b = np.abs(K_b) + 1e-6\n    \n    # Substrate limitation (Monod kinetics)\n    # Using Michaelis-Menten form which is more numerically stable\n    substrate_term = np.clip(s, 0, None) / (K_s + np.clip(s, 0, None))\n    \n    # Temperature effect with asymmetric response\n    # Using a more flexible form that can capture asymmetric responses\n    temp_diff = temp - T_opt\n    temp_term = np.exp(-(temp_diff**2) / (2 * T_width**2))\n    \n    # pH effect with optimal range\n    pH_diff = pH - pH_opt",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on four factors: population density, substrate concentration, temperature, and pH. The key physical relationships are:\n\n1. **Substrate limitation**: Monod kinetics - growth increases with substrate but saturates\n2. **Temperature**: Usually has an optimal range with decline on both sides\n3. **pH**: Also typically has an optimal range\n4. **Population density**: Logistic growth limitation - growth decreases as density approaches carrying capacity\n\nThe current equations already capture these relationships well. Let me improve the model with some refinements:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with enhanced physical accuracy.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_b = params[6]         # Carrying capacity\n    \n    # Ensure non-negative parameters\n    mu_max = np.abs(mu_max)\n    K_s = np.abs(K_s) + 1e-6  # Avoid division by zero\n    T_width = np.abs(T_width) + 1e-6\n    pH_width = np.abs(pH_width) + 1e-6\n    K_b = np.abs(K_b) + 1e-6\n    \n    # Substrate limitation (Monod kinetics)\n    # Using Michaelis-Menten form which is more numerically stable\n    substrate_term = np.clip(s, 0, None) / (K_s + np.clip(s, 0, None))\n    \n    # Temperature effect with asymmetric response\n    # Using a more flexible form that can capture asymmetric responses\n    temp_diff = temp - T_opt\n    temp_term = np.exp(-(temp_diff**2) / (2 * T_width**2))\n    \n    # pH effect with optimal range\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff**2) / (2 *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.863864724058658,
+  "evaluate_time_seconds": 0.06602644920349121,
+  "usage": {
+    "prompt_tokens": 861,
+    "completion_tokens": 512,
+    "total_tokens": 1373,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 477
+  }
+}

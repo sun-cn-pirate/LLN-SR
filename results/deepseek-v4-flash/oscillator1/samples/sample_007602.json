@@ -1,0 +1,22 @@
+{
+  "sample_order": 7602,
+  "round": 1901,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and driving force\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀sin(ωt)\n    \n    Since we don't have explicit time, we estimate the phase using\n    the oscillator's energy and state to create a quasi-periodic driving force.\n    \"\"\"\n    \n    # Restoring forces (spring-like)\n    linear_restoring = -params[0] * x          # -ω₀²x (linear spring)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces (friction-like)\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force - estimate phase from oscillator state\n    # The phase of a harmonic oscillator can be tracked via the angle in phase space\n    # Using atan2 gives us a continuous phase estimate\n    omega_estimate = np.sqrt(params[0])  # Natural frequency estimate\n    phase = np.arctan2(v/omega_estimate, x)  # Oscillator phase\n    \n    # Driving force with multiple harmonic components\n    driving_force = params[4] * np.sin(params[5] * phase + params[6])\n    driving_force += params[7] * np.sin(params[8] * phase)  # Higher harmonic\n    \n    # Combine all forces\n    acceleration",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to identify the key physical relationships:\n\n1. **Restoring force**: Linear spring force (-ω₀²x) and nonlinear Duffing term (-βx³)\n2. **Damping**: Linear viscous damping (-γv) and potentially quadratic drag (-δv|v|)\n3. **Driving force**: External periodic forcing, typically sinusoidal\n\nThe challenge is that we don't have explicit time, so the driving force needs to be expressed in terms of available state variables (position and velocity).\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and driving force\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀sin(ωt)\n    \n    Since we don't have explicit time, we estimate the phase using\n    the oscillator's energy and state to create a quasi-periodic driving force.\n    \"\"\"\n    \n    # Restoring forces (spring-like)\n    linear_restoring = -params[0] * x          # -ω₀²x (linear spring)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces (friction-like)\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force - estimate phase from oscillator state\n    # The phase of a harmonic oscillator can be tracked via the angle in phase space\n    # Using atan2 gives us a continuous phase estimate\n    omega_estimate = np.sqrt(params[0])  # Natural frequency estimate\n    phase = np.arctan2(v/omega_estimate, x)  # Oscillator phase\n    \n    # Driving force with multiple harmonic components\n    driving_force = params[4] * np.sin(params[5] * phase + params[6])\n    driving_force += params[7] * np.sin(params[8] * phase)  # Higher harmonic\n    \n    # Combine all forces\n    acceleration",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'acceleration' is not defined",
+  "sample_time_seconds": 5.711906271986663,
+  "evaluate_time_seconds": 0.07356095314025879,
+  "usage": {
+    "prompt_tokens": 892,
+    "completion_tokens": 512,
+    "total_tokens": 1404,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 636
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 7884,
+  "round": 1971,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with death rate\n    - Monod kinetics for substrate\n    - Asymmetric temperature response (optimal ~37°C, sharper decline at high temps)\n    - pH tolerance with optimal range around 7\n    - Temperature-pH interaction effect\n    \"\"\"\n    \n    # Logistic growth with death rate\n    # params[0] = maximum growth rate\n    # params[1] = carrying capacity\n    # params[2] = death rate constant\n    logistic_term = params[0] * b * (1 - b / params[1]) - params[2] * b\n    \n    # Monod kinetics for substrate\n    # params[3] = half-saturation constant\n    monod_term = s / (params[3] + s)\n    \n    # Asymmetric temperature response\n    # params[4] = width parameter for optimal range\n    # params[5] = asymmetry factor (higher = sharper decline at high temps)\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    temp_resp = np.exp(-(temp_diff ** 2) / (2 * params[4] ** 2))",
+  "raw_response": "Looking at the problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The key biological principles are:\n\n1. **Population density**: Logistic growth (carrying capacity limitation)\n2. **Substrate concentration**: Monod kinetics (substrate limitation)\n3. **Temperature**: Optimal ~37°C (Gaussian response)\n4. **pH**: Optimal ~7 (Gaussian response)\n\nThe current `equation_v0` and `equation_v1` are essentially identical and already capture these relationships well. However, I can improve them by:\n\n1. Adding more realistic temperature response (asymmetric, since bacteria die faster at high temps)\n2. Adding pH tolerance range rather than just symmetric Gaussian\n3. Considering interaction effects between temperature and pH\n4. Adding baseline death rate\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with death rate\n    - Monod kinetics for substrate\n    - Asymmetric temperature response (optimal ~37°C, sharper decline at high temps)\n    - pH tolerance with optimal range around 7\n    - Temperature-pH interaction effect\n    \"\"\"\n    \n    # Logistic growth with death rate\n    # params[0] = maximum growth rate\n    # params[1] = carrying capacity\n    # params[2] = death rate constant\n    logistic_term = params[0] * b * (1 - b / params[1]) - params[2] * b\n    \n    # Monod kinetics for substrate\n    # params[3] = half-saturation constant\n    monod_term = s / (params[3] + s)\n    \n    # Asymmetric temperature response\n    # params[4] = width parameter for optimal range\n    # params[5] = asymmetry factor (higher = sharper decline at high temps)\n    temp_opt = 37.0\n    temp_diff = temp - temp_opt\n    temp_resp = np.exp(-(temp_diff ** 2) / (2 * params[4] ** 2))\n    # Add asymmetry: sharper decline at high temperatures\n    temp_resp = temp_resp * np.exp(-params[5] * np.maximum(temp_diff, 0) ** ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.710902660153806,
+  "evaluate_time_seconds": 0.07781219482421875,
+  "usage": {
+    "prompt_tokens": 978,
+    "completion_tokens": 512,
+    "total_tokens": 1490,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 722
+  }
+}

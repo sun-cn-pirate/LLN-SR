@@ -1,0 +1,22 @@
+{
+  "sample_order": 6850,
+  "round": 1713,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better parameter handling and stability.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = max growth rate, params[1] = half-saturation constant\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect using a modified Gaussian with wider tails\n    # params[2] = optimal temperature, params[3] = temperature sensitivity\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-(temp_diff**2) / (2 * params[3]**2))\n    \n    # pH effect with optimal pH and sensitivity\n    # params[4] = optimal pH, params[5] = pH sensitivity\n    ph_diff = pH - params[4]\n    ph_term = np.exp(-(ph_diff**2) / (2 * params[5]**2))\n    \n    # Population density effect - logistic growth limitation\n    # params[6] = carrying capacity\n    density_term = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all factors multiplicatively\n    # Add small epsilon to avoid division by zero\n    growth_rate = params[0] * substrate_term * temp_term * ph_term * density_term\n    \n    # Ensure non-negative growth\n    return np.maximum(0, growth_rate)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key biological relationships are:\n\n1. **Substrate limitation** - Monod kinetics (substrate concentration affects growth)\n2. **Temperature** - Bacteria have optimal growth temperature with decline on either side\n3. **pH** - Similar optimal pH with decline on either side\n4. **Population density** - Logistic growth limitation (carrying capacity)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better parameter handling and stability.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = max growth rate, params[1] = half-saturation constant\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect using a modified Gaussian with wider tails\n    # params[2] = optimal temperature, params[3] = temperature sensitivity\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-(temp_diff**2) / (2 * params[3]**2))\n    \n    # pH effect with optimal pH and sensitivity\n    # params[4] = optimal pH, params[5] = pH sensitivity\n    ph_diff = pH - params[4]\n    ph_term = np.exp(-(ph_diff**2) / (2 * params[5]**2))\n    \n    # Population density effect - logistic growth limitation\n    # params[6] = carrying capacity\n    density_term = np.maximum(0, 1 - b / params[6])\n    \n    # Combine all factors multiplicatively\n    # Add small epsilon to avoid division by zero\n    growth_rate = params[0] * substrate_term * temp_term * ph_term * density_term\n    \n    # Ensure non-negative growth\n    return np.maximum(0, growth_rate)\n```\n\nThis version:\n- Preserves the physical meaning of Monod kinetics for substrate\n- Uses Gaussian responses for temperature and pH with optimal values\n- Includes logistic growth limitation for population density\n- Ensures non-negative growth rates\n- Maintains multiplicative combination of environmental factors, which reflects that all conditions must be favorable for growth",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 8.662362568080425,
+  "evaluate_time_seconds": 0.07491087913513184,
+  "usage": {
+    "prompt_tokens": 1003,
+    "completion_tokens": 488,
+    "total_tokens": 1491,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 363
+  }
+}

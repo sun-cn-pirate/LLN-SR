@@ -1,0 +1,22 @@
+{
+  "sample_order": 5175,
+  "round": 1294,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect - asymmetric Gaussian (faster decline at high temp)\n    T_opt = params[2]\n    T_width_low = params[3]  # width for low temperature side\n    T_width_high = params[4]  # width for high temperature side\n    \n    # pH effect - asymmetric \n    pH_opt = params[5]\n    pH_width_low = params[6]  # sharper decline at low pH\n    pH_width_high = params[7]  # gentler decline at high pH\n    \n    # Density-dependent inhibition with threshold\n    K_density = params[8]\n    n_density = params[9]  # Hill coefficient for sharper transition\n    \n    # Substrate term (Monod)\n    substrate_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect\n    T_diff = temp - T_opt\n    T_width = np.where(T_diff < 0, T_width_low, T_width_high)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n\n1. **Population density (b)** - typically causes growth inhibition at high densities\n2. **Substrate concentration (s)** - follows Monod kinetics (limiting factor)\n3. **Temperature (temp)** - has an optimal range with decrease at extremes\n4. **pH level** - also has an optimal range\n\nThe current equation combines these factors multiplicatively with Gaussian optima for temperature and pH, Monod kinetics for substrate, and logistic inhibition for density.\n\nLet me analyze if there are improvements to consider:\n\n**Potential improvements:**\n- The current model assumes independence of factors (multiplicative). In reality, temperature can affect substrate uptake efficiency\n- pH might have asymmetric effects (more sensitive to low pH than high pH)\n- Temperature effect might be better modeled with Arrhenius-type kinetics at low temperatures\n- Density dependence might be stronger at high substrate concentrations\n\nLet me propose an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Temperature effect - asymmetric Gaussian (faster decline at high temp)\n    T_opt = params[2]\n    T_width_low = params[3]  # width for low temperature side\n    T_width_high = params[4]  # width for high temperature side\n    \n    # pH effect - asymmetric \n    pH_opt = params[5]\n    pH_width_low = params[6]  # sharper decline at low pH\n    pH_width_high = params[7]  # gentler decline at high pH\n    \n    # Density-dependent inhibition with threshold\n    K_density = params[8]\n    n_density = params[9]  # Hill coefficient for sharper transition\n    \n    # Substrate term (Monod)\n    substrate_term = s / (K_s + s)\n    \n    # Asymmetric temperature effect\n    T_diff = temp - T_opt\n    T_width = np.where(T_diff < 0, T_width_low, T_width_high)\n    temp_term = np.exp(-((T_diff)**2) / (2 * T_width**2",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.121476275846362,
+  "evaluate_time_seconds": 0.07442259788513184,
+  "usage": {
+    "prompt_tokens": 752,
+    "completion_tokens": 512,
+    "total_tokens": 1264,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 112
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 5654,
+  "round": 1414,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better temperature modeling and smooth elastic-plastic transition.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1] # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4] # Temperature coefficient for yield stress (1/K)\n    n = params[5]       # Strain hardening exponent\n    K = params[6]       # Strain hardening coefficient (MPa)\n    T_melt = params[7]  # Melting temperature (K)\n    \n    # Temperature-dependent properties with proper physical behavior\n    # Use normalized temperature to avoid unrealistic values\n    T_norm = np.maximum(0, np.minimum(1, (temp - T_ref) / (T_melt - T_ref)))\n    \n    # Young's modulus decreases with temperature (linear approximation)\n    E = E0 * (1 - alpha_E * T_norm)\n    \n    # Yield stress decreases with temperature (linear approximation)  \n    sigma_y = sigma_y0 * (1 - alpha_y * T_norm)\n    \n    # Ensure positive values\n    E = np.maximum(E, E0 * 0.1)  # Don't let modulus go below 10% of initial\n    sigma_y = np.maximum(sigma_y, sigma_y0 * 0.05)  # Don't let yield stress go below 5%",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Linear relationship (Hooke's law) - stress = E × strain, where E is Young's modulus\n2. **Plastic region**: Nonlinear relationship with strain hardening\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe current implementation has some issues:\n- The smooth transition using `np.minimum` might not be physically accurate\n- The temperature dependence could be better modeled\n- The parameter structure could be simplified\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better temperature modeling and smooth elastic-plastic transition.\"\"\"\n    \n    # Physical parameters\n    E0 = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1] # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]   # Reference temperature (K)\n    sigma_y0 = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4] # Temperature coefficient for yield stress (1/K)\n    n = params[5]       # Strain hardening exponent\n    K = params[6]       # Strain hardening coefficient (MPa)\n    T_melt = params[7]  # Melting temperature (K)\n    \n    # Temperature-dependent properties with proper physical behavior\n    # Use normalized temperature to avoid unrealistic values\n    T_norm = np.maximum(0, np.minimum(1, (temp - T_ref) / (T_melt - T_ref)))\n    \n    # Young's modulus decreases with temperature (linear approximation)\n    E = E0 * (1 - alpha_E * T_norm)\n    \n    # Yield stress decreases with temperature (linear approximation)  \n    sigma_y = sigma_y0 * (1 - alpha_y * T_norm)\n    \n    # Ensure positive values\n    E = np.maximum(E, E0 * 0.1)  # Don't let modulus go below 10% of initial\n    sigma_y = np.maximum(sigma_y, sigma_y0 * 0.05)  # Don't let yield stress go below 5%\n    \n    # Yield strain\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.3349328730255365,
+  "evaluate_time_seconds": 0.06914520263671875,
+  "usage": {
+    "prompt_tokens": 973,
+    "completion_tokens": 512,
+    "total_tokens": 1485,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 717
+  }
+}

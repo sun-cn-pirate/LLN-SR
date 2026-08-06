@@ -1,0 +1,22 @@
+{
+  "sample_order": 4823,
+  "round": 1206,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth model with all environmental factors\"\"\"\n    \n    # Monod kinetics for substrate limitation (params[0]=μ_max, params[1]=Ks)\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric Gaussian (optimal temp, cold/hot sensitivity)\n    temp_diff = temp - params[2]  # optimal temperature\n    temp_sensitivity = np.where(temp_diff < 0, params[3], params[4])  # different widths for cold/hot\n    temp_term = np.exp(-(temp_diff ** 2) / (2 * temp_sensitivity ** 2))\n    \n    # pH effect - Gaussian with optimal pH (params[5]=optimal pH, params[6]=width)\n    ph_term = np.exp(-((pH - params[5]) ** 2) / (2 * params[6] ** 2))\n    \n    # Population density limitation - logistic with carrying capacity (params[7])\n    density_term = np.maximum(0, 1 - b / params[7])\n    \n    # Combine all factors multiplicatively (they're independent)\n    growth_rate = params[0] * substrate_term * temp_term * ph_term * density_term\n    \n    # Add minimal baseline growth\n    growth_rate = growth_rate + params[8]\n    \n    return growth_rate",
+  "raw_response": "Looking at the problem, I need to model bacterial growth rate for E. coli considering:\n1. Population density (b)\n2. Substrate concentration (s) \n3. Temperature (temp)\n4. pH level\n\nThe classic model for bacterial growth is the Monod equation, but we need to incorporate environmental factors. Let me think about the physical relationships:\n\n- **Substrate**: Monod kinetics show saturation behavior - growth increases with substrate but plateaus\n- **Temperature**: Has an optimal point - too cold or too hot reduces growth\n- **pH**: Also has an optimal range - extreme pH inhibits growth\n- **Population density**: Logistic growth - as density increases, growth slows due to resource competition\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth model with all environmental factors\"\"\"\n    \n    # Monod kinetics for substrate limitation (params[0]=μ_max, params[1]=Ks)\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric Gaussian (optimal temp, cold/hot sensitivity)\n    temp_diff = temp - params[2]  # optimal temperature\n    temp_sensitivity = np.where(temp_diff < 0, params[3], params[4])  # different widths for cold/hot\n    temp_term = np.exp(-(temp_diff ** 2) / (2 * temp_sensitivity ** 2))\n    \n    # pH effect - Gaussian with optimal pH (params[5]=optimal pH, params[6]=width)\n    ph_term = np.exp(-((pH - params[5]) ** 2) / (2 * params[6] ** 2))\n    \n    # Population density limitation - logistic with carrying capacity (params[7])\n    density_term = np.maximum(0, 1 - b / params[7])\n    \n    # Combine all factors multiplicatively (they're independent)\n    growth_rate = params[0] * substrate_term * temp_term * ph_term * density_term\n    \n    # Add minimal baseline growth\n    growth_rate = growth_rate + params[8]\n    \n    return growth_rate\n```\n\nWait, let me reconsider the parameter count and make it more physically meaningful. The original had 10 parameters available. Let me optimize:\n\n```python\ndef equation_v2(b: np",
+  "score": -0.01939558518915182,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.6457037520594895,
+  "evaluate_time_seconds": 0.08242416381835938,
+  "usage": {
+    "prompt_tokens": 936,
+    "completion_tokens": 512,
+    "total_tokens": 1448,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 40
+  }
+}

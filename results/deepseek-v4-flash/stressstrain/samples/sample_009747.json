@@ -1,0 +1,22 @@
+{
+  "sample_order": 9747,
+  "round": 2437,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Ramberg-Osgood model with temperature-dependent properties\"\"\"\n    \n    # Extract parameters\n    E0 = params[0]          # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]     # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    sigma_y0 = params[3]    # Yield stress at reference temperature (MPa)\n    n = params[4]           # Strain hardening exponent\n    beta = params[5]        # Temperature softening coefficient for yield stress\n    \n    # Temperature-dependent properties (ensure positive)\n    E = E0 * np.maximum(0.1, (1 - alpha_E * (temp - T_ref)))  # Prevent negative modulus\n    sigma_y = sigma_y0 * np.maximum(0.1, (1 - beta * (temp - T_ref)))  # Prevent negative yield\n    \n    # Ramberg-Osgood model: ε = σ/E + (σ/K)^(1/n)\n    # where K = sigma_y * (0.002)^(-n) for 0.2% offset yield\n    \n    # Calculate strength coefficient from yield stress\n    offset_strain = 0.002  # 0.2% offset\n    K = sigma_y / (offset_strain ** n)\n    \n    # Solve for stress using Newton-Raphson or bisection\n    stress = np.zeros_like(strain)",
+  "raw_response": "Looking at the problem, we need to model stress in an aluminum rod under varying strain and temperature, considering both elastic and plastic regions. The physics tells us:\n\n1. **Elastic region**: Follows Hooke's law (σ = E·ε), where E depends on temperature\n2. **Plastic region**: Follows power-law hardening (σ = K·εⁿ), where yield stress decreases with temperature\n3. **Temperature effects**: Both modulus and yield strength decrease with increasing temperature\n\nThe best approach would be to use a **Ramberg-Osgood model** which naturally handles the elastic-plastic transition without needing explicit yield strain calculation. This model is widely used for metals and provides a smooth transition between elastic and plastic regions.\n\nHere's my implementation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Ramberg-Osgood model with temperature-dependent properties\"\"\"\n    \n    # Extract parameters\n    E0 = params[0]          # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]     # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    sigma_y0 = params[3]    # Yield stress at reference temperature (MPa)\n    n = params[4]           # Strain hardening exponent\n    beta = params[5]        # Temperature softening coefficient for yield stress\n    \n    # Temperature-dependent properties (ensure positive)\n    E = E0 * np.maximum(0.1, (1 - alpha_E * (temp - T_ref)))  # Prevent negative modulus\n    sigma_y = sigma_y0 * np.maximum(0.1, (1 - beta * (temp - T_ref)))  # Prevent negative yield\n    \n    # Ramberg-Osgood model: ε = σ/E + (σ/K)^(1/n)\n    # where K = sigma_y * (0.002)^(-n) for 0.2% offset yield\n    \n    # Calculate strength coefficient from yield stress\n    offset_strain = 0.002  # 0.2% offset\n    K = sigma_y / (offset_strain ** n)\n    \n    # Solve for stress using Newton-Raphson or bisection\n    stress = np.zeros_like(strain)\n    \n    for i in range(len(strain)):\n        if strain[i] <= 0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.169470841065049,
+  "evaluate_time_seconds": 0.07094383239746094,
+  "usage": {
+    "prompt_tokens": 956,
+    "completion_tokens": 512,
+    "total_tokens": 1468,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 60
+  }
+}

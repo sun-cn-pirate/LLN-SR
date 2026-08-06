@@ -1,0 +1,22 @@
+{
+  "sample_order": 4348,
+  "round": 1087,
+  "island_id": 5,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - b*v - β*x³ + F₀*cos(ω*t + φ)\n    where we've normalized by mass, so:\n    a = -ω₀²*x - 2γ*v - β*x³ + F*cos(ω*t + φ)\n    \n    Args:\n        t: Time array\n        x: Position observations\n        v: Velocity observations  \n        params: [ω₀², 2γ, β, F, ω, φ] - natural frequency squared, damping, \n                nonlinearity, driving amplitude, driving frequency, phase\n    \"\"\"\n    \n    # Linear restoring force (normalized by mass)\n    restoring = -params[0] * x\n    \n    # Linear damping (normalized by mass)  \n    damping = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear = -params[2] * x**3\n    \n    # Driving force with phase\n    driving = params[3] * np.cos(params[4] * t + params[5])\n    \n    return restoring + damping + nonlinear + driving",
+  "raw_response": "Looking at the physical system described - a damped nonlinear oscillator with driving force - I need to consider the key physical relationships:\n\n1. **Restoring force**: Linear (-kx) and possibly nonlinear (cubic -kx³ for Duffing oscillators)\n2. **Damping**: Linear (-bv) and possibly nonlinear damping\n3. **Driving force**: External periodic forcing\n4. **Mass normalization**: Usually divide by mass, so we work with accelerations\n\nThe previous versions include many terms but might be overcomplicated. Let me think about what's most physically meaningful:\n\nFor a standard damped nonlinear oscillator with driving:\n- Linear restoring: -ω₀²x\n- Linear damping: -2γω (where γ is damping ratio)  \n- Nonlinear restoring (Duffing): -βx³\n- Driving: F₀cos(ωt)\n\nThe most physically complete yet parsimonious model would be:\n\n```python\ndef equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k*x - b*v - β*x³ + F₀*cos(ω*t + φ)\n    where we've normalized by mass, so:\n    a = -ω₀²*x - 2γ*v - β*x³ + F*cos(ω*t + φ)\n    \n    Args:\n        t: Time array\n        x: Position observations\n        v: Velocity observations  \n        params: [ω₀², 2γ, β, F, ω, φ] - natural frequency squared, damping, \n                nonlinearity, driving amplitude, driving frequency, phase\n    \"\"\"\n    \n    # Linear restoring force (normalized by mass)\n    restoring = -params[0] * x\n    \n    # Linear damping (normalized by mass)  \n    damping = -params[1] * v\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear = -params[2] * x**3\n    \n    # Driving force with phase\n    driving = params[3] * np.cos(params[4] * t + params[5])\n    \n    return restoring + damping + nonlinear + driving\n```\n\nThis captures the essential physics:\n- Linear spring force (Hooke's law)\n- Linear viscous damping\n- Cubic nonlinearity for nonlinear oscillators\n- External periodic",
+  "score": -0.0011793658728685415,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.176996955648065,
+  "evaluate_time_seconds": 0.26326489448547363,
+  "usage": {
+    "prompt_tokens": 780,
+    "completion_tokens": 512,
+    "total_tokens": 1292,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 396
+  }
+}

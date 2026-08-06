@@ -1,0 +1,22 @@
+{
+  "sample_order": 5166,
+  "round": 1292,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more physical temperature dependence and better transition.\"\"\"\n    \n    # Reference temperature (room temperature)\n    T_ref = params[0]  # ~293 K\n    \n    # Temperature difference from reference\n    dT = temp - T_ref\n    \n    # Temperature-dependent Young's modulus (exponential decay)\n    E0 = params[1]  # Young's modulus at reference temperature\n    alpha_E = params[2]  # temperature coefficient\n    E = E0 * np.exp(-alpha_E * dT)\n    \n    # Temperature-dependent yield stress (linear decrease to zero at melting)\n    sigma_y0 = params[3]  # yield stress at reference temperature\n    T_melt = params[4]    # melting temperature\n    yield_stress = sigma_y0 * (1 - dT / (T_melt - T_ref))\n    yield_stress = np.maximum(0, yield_stress)  # ensure non-negative\n    \n    # Strain hardening parameters\n    K = params[5]  # hardening coefficient\n    n = params[6]  # hardening exponent\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Elastic region\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that describes stress in an Aluminum rod as a function of strain and temperature, covering both elastic and plastic regions.\n\nThe key physical relationships to consider are:\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε), where E is Young's modulus\n2. **Plastic region**: Stress follows a hardening law (typically power-law)\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nThe current implementation looks reasonable, but let me analyze potential improvements:\n\n1. **Temperature normalization**: The temperature dependence should be relative to a reference temperature (room temperature ~293K)\n2. **Exponential temperature dependence**: Real materials often show exponential rather than linear temperature dependence\n3. **More physical yield behavior**: The yield stress should approach zero at melting temperature\n\nLet me create an improved version:\n\n```python\ndef equation_v3(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more physical temperature dependence and better transition.\"\"\"\n    \n    # Reference temperature (room temperature)\n    T_ref = params[0]  # ~293 K\n    \n    # Temperature difference from reference\n    dT = temp - T_ref\n    \n    # Temperature-dependent Young's modulus (exponential decay)\n    E0 = params[1]  # Young's modulus at reference temperature\n    alpha_E = params[2]  # temperature coefficient\n    E = E0 * np.exp(-alpha_E * dT)\n    \n    # Temperature-dependent yield stress (linear decrease to zero at melting)\n    sigma_y0 = params[3]  # yield stress at reference temperature\n    T_melt = params[4]    # melting temperature\n    yield_stress = sigma_y0 * (1 - dT / (T_melt - T_ref))\n    yield_stress = np.maximum(0, yield_stress)  # ensure non-negative\n    \n    # Strain hardening parameters\n    K = params[5]  # hardening coefficient\n    n = params[6]  # hardening exponent\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Elastic region\n    elastic_stress = E * strain\n    \n    # Plastic region with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.953117519151419,
+  "evaluate_time_seconds": 0.07427310943603516,
+  "usage": {
+    "prompt_tokens": 851,
+    "completion_tokens": 512,
+    "total_tokens": 1363,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 723
+  }
+}

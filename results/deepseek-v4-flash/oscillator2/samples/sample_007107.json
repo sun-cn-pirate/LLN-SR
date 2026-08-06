@@ -1,0 +1,22 @@
+{
+  "sample_order": 7107,
+  "round": 1777,
+  "island_id": 6,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with standard nonlinear damping.\"\"\"\n    \n    # Extract physical parameters\n    delta = params[0]      # linear damping coefficient\n    alpha = params[1]      # linear stiffness (spring constant)\n    beta = params[2]       # cubic stiffness nonlinearity\n    gamma = params[3]      # velocity-squared damping coefficient\n    F0 = params[4]         # driving force amplitude\n    omega = params[5]      # driving frequency\n    phi = params[6]        # phase shift\n    mu = params[7]         # position-squared damping coefficient\n    \n    # Standard damped nonlinear oscillator with driving force\n    acceleration = (-delta * v \n                    - alpha * x \n                    - beta * x**3 \n                    - gamma * v * np.abs(v)      # velocity-squared damping\n                    - mu * x**2 * v               # position-dependent damping\n                    + F0 * np.cos(omega * t + phi))\n    \n    return acceleration",
+  "raw_response": "Looking at the physical system described - a damped nonlinear oscillator with driving force - I need to think about what terms are most physically meaningful and how they relate to the variables.\n\nThe key physical components are:\n1. **Damping**: Typically proportional to velocity (linear) or velocity squared (nonlinear)\n2. **Restoring force**: Usually proportional to position (linear) or position cubed (nonlinear)\n3. **Driving force**: Usually sinusoidal in time\n\nLooking at the structure, `equation_v1` seems most physically reasonable with:\n- Linear damping: `-δv`\n- Linear restoring: `-αx`  \n- Cubic nonlinearity: `-βx³`\n- Nonlinear damping: `-γv³`\n- Driving force: `F₀cos(ωt+φ)`\n\nHowever, I notice `equation_v1` uses a `-μxv²` coupling term which is less common. A more standard form would use `-μx²v` for nonlinear damping dependent on displacement.\n\nLet me provide an improved version that captures the most standard and physically meaningful form:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with standard nonlinear damping.\"\"\"\n    \n    # Extract physical parameters\n    delta = params[0]      # linear damping coefficient\n    alpha = params[1]      # linear stiffness (spring constant)\n    beta = params[2]       # cubic stiffness nonlinearity\n    gamma = params[3]      # velocity-squared damping coefficient\n    F0 = params[4]         # driving force amplitude\n    omega = params[5]      # driving frequency\n    phi = params[6]        # phase shift\n    mu = params[7]         # position-squared damping coefficient\n    \n    # Standard damped nonlinear oscillator with driving force\n    acceleration = (-delta * v \n                    - alpha * x \n                    - beta * x**3 \n                    - gamma * v * np.abs(v)      # velocity-squared damping\n                    - mu * x**2 * v               # position-dependent damping\n                    + F0 * np.cos(omega * t + phi))\n    \n    return acceleration\n```\n\nThis version includes:\n- **Linear damping**: `-δv` (standard viscous damping)\n- **Linear restoring**: `-αx` (Hooke's law)\n-",
+  "score": -0.030030512934008886,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.506704466883093,
+  "evaluate_time_seconds": 0.6561129093170166,
+  "usage": {
+    "prompt_tokens": 865,
+    "completion_tokens": 512,
+    "total_tokens": 1377,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 353
+  }
+}

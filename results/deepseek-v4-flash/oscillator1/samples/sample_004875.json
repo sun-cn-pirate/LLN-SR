@@ -1,0 +1,22 @@
+{
+  "sample_order": 4875,
+  "round": 1219,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁·x - k₃·x³ - γ·v + F₀·sin(ω·t + φ)\n    \n    Since we only have x and v, we model the driving force phase using a combination \n    of state variables that captures the oscillator's natural frequency.\n    \"\"\"\n    \n    # Linear restoring force (spring force): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Driving force: F₀·sin(ω·x + φ)\n    # Using position as a proxy for time, since x(t) is periodic in oscillators\n    # This captures the periodic nature of the driving force\n    driving_force = params[3] * np.sin(params[4] * x + params[5])\n    \n    # Total acceleration\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + driving_force)\n    \n    return acceleration",
+  "raw_response": "Looking at the problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. **Hooke's Law**: Linear restoring force proportional to displacement: -k·x\n2. **Duffing nonlinearity**: Cubic term: -k₃·x³\n3. **Linear damping**: Proportional to velocity: -γ·v\n4. **Nonlinear damping**: Could include quadratic (v·|v|) or van der Pol type\n5. **Driving force**: Periodic force, typically F₀·sin(ωt) or F₀·cos(ωt)\n\nThe challenge is representing time-dependent driving force using only position and velocity.\n\nThe most physically accurate representation would be:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -k₁·x - k₃·x³ - γ·v + F₀·sin(ω·t + φ)\n    \n    Since we only have x and v, we model the driving force phase using a combination \n    of state variables that captures the oscillator's natural frequency.\n    \"\"\"\n    \n    # Linear restoring force (spring force): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Driving force: F₀·sin(ω·x + φ)\n    # Using position as a proxy for time, since x(t) is periodic in oscillators\n    # This captures the periodic nature of the driving force\n    driving_force = params[3] * np.sin(params[4] * x + params[5])\n    \n    # Total acceleration\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + driving_force)\n    \n    return acceleration\n```\n\nThis model captures:\n- Linear spring restoring force (params[0] = spring constant k)\n- Cubic nonlinearity (params[1] = nonlinear stiffness k₃)\n- Linear velocity damping (params[2",
+  "score": -0.00041075223586836104,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.587877587880939,
+  "evaluate_time_seconds": 0.2087235450744629,
+  "usage": {
+    "prompt_tokens": 942,
+    "completion_tokens": 512,
+    "total_tokens": 1454,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 46
+  }
+}

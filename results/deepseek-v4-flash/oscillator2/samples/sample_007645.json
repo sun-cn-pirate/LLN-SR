@@ -1,0 +1,22 @@
+{
+  "sample_order": 7645,
+  "round": 1912,
+  "island_id": 8,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Damped nonlinear oscillator with driving force.\n    \n    Physics-based model capturing:\n    - Linear restoring force: -params[0]*x (spring constant ω₀²)\n    - Cubic nonlinearity: -params[1]*x³ (Duffing term)\n    - Linear damping: -params[2]*v (viscous damping)\n    - Cubic damping: -params[3]*v³ (nonlinear damping like air resistance)\n    - Cross coupling terms: params[4]*x²*v + params[5]*x*v²\n    - Driving force: params[6]*sin(params[7]*t) + params[8]*cos(params[7]*t)\n    - Constant offset: params[9] (external constant force)\n    \"\"\"",
+  "raw_response": "Looking at this physical system, I need to consider the standard damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. **Restoring force**: Linear (spring) + nonlinear (Duffing type) terms\n2. **Damping**: Linear (viscous) + nonlinear (velocity-dependent) terms\n3. **Driving force**: Periodic external forcing\n\nThe most general physically meaningful form would be:\n\n\\[\na = -\\omega_0^2 x - \\alpha x^3 - \\beta v - \\gamma v^3 + F_0 \\sin(\\omega t + \\phi)\n\\]\n\nHowever, with the parameter constraints (MAX_NPARAMS = 10), I can expand this to include more physical terms while keeping the structure interpretable.\n\nHere's my proposed equation:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Damped nonlinear oscillator with driving force.\n    \n    Physics-based model capturing:\n    - Linear restoring force: -params[0]*x (spring constant ω₀²)\n    - Cubic nonlinearity: -params[1]*x³ (Duffing term)\n    - Linear damping: -params[2]*v (viscous damping)\n    - Cubic damping: -params[3]*v³ (nonlinear damping like air resistance)\n    - Cross coupling terms: params[4]*x²*v + params[5]*x*v²\n    - Driving force: params[6]*sin(params[7]*t) + params[8]*cos(params[7]*t)\n    - Constant offset: params[9] (external constant force)\n    \"\"\"\n    return (-params[0] * x -                    # Linear restoring (spring)\n            params[1] * x**3 -                  # Duffing nonlinearity \n            params[2] * v -                     # Linear viscous damping\n            params[3] * v**3 -                  # Cubic velocity damping\n            params[4] * x**2 * v +              # Position-dependent damping\n            params[5] * x * v**2 +              # Velocity-dependent stiffness\n            params[6] * np.sin(params[7] * t) + # Primary driving (sine)\n            params[8] * np.cos(params[7] * t) + # Phase-shifted driving (cosine)\n            params[9",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 8.471037703566253,
+  "evaluate_time_seconds": 0.07895898818969727,
+  "usage": {
+    "prompt_tokens": 899,
+    "completion_tokens": 512,
+    "total_tokens": 1411,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 899
+  }
+}

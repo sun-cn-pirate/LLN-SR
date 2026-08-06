@@ -1,0 +1,22 @@
+{
+  "sample_order": 8577,
+  "round": 2145,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    The system represents: a = -ω₀²x - βx³ - γv + F₀·sin(ωt + φ)\n    where the driving force is modeled using state variables through phase-space dynamics\n    \"\"\"\n    \n    # Linear restoring force (spring): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γ·v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (Rayleigh damping): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force: Model as a combination of sinusoidal terms\n    # Using position and velocity to approximate periodic forcing\n    # sin(ωt) ≈ sin(ω·x/v_scale) when v is roughly v_scale·cos(ωt)\n    driving_force = (params[4] * np.sin(params[5] * x + params[6]) + \n                    params[7] * np.cos(params[8] * v))\n    \n    # Nonlinear coupling term (position-velocity interaction)\n    # Common in nonlinear oscillators with parametric excitation\n    coupling = params[9] * x * v * np.cos(params[5] * x)",
+  "raw_response": "Looking at this problem, I need to model acceleration in a damped nonlinear oscillator with driving force. Let me analyze the key components:\n\n1. **Linear restoring force** (spring force): -k·x\n2. **Nonlinear restoring force** (Duffing/cubic term): -β·x³\n3. **Linear damping**: -γ·v\n4. **Driving force**: Usually periodic in time, but we only have x and v as inputs\n\nSince we don't have explicit time, I'll need to think about how to model the driving force using position and velocity. \n\nThe most physically meaningful approach would be:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    The system represents: a = -ω₀²x - βx³ - γv + F₀·sin(ωt + φ)\n    where the driving force is modeled using state variables through phase-space dynamics\n    \"\"\"\n    \n    # Linear restoring force (spring): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γ·v\n    linear_damping = -params[2] * v\n    \n    # Quadratic damping (Rayleigh damping): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force: Model as a combination of sinusoidal terms\n    # Using position and velocity to approximate periodic forcing\n    # sin(ωt) ≈ sin(ω·x/v_scale) when v is roughly v_scale·cos(ωt)\n    driving_force = (params[4] * np.sin(params[5] * x + params[6]) + \n                    params[7] * np.cos(params[8] * v))\n    \n    # Nonlinear coupling term (position-velocity interaction)\n    # Common in nonlinear oscillators with parametric excitation\n    coupling = params[9] * x * v * np.cos(params[5] * x)\n    \n    # Total acceleration\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + quadratic_damping",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.743718901183456,
+  "evaluate_time_seconds": 0.07310724258422852,
+  "usage": {
+    "prompt_tokens": 834,
+    "completion_tokens": 512,
+    "total_tokens": 1346,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 322
+  }
+}

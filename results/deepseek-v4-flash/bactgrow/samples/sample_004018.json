@@ -1,0 +1,22 @@
+{
+  "sample_order": 4018,
+  "round": 1005,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced E. Coli growth model incorporating:\n    - Monod kinetics for substrate\n    - Cardinal Temperature Model (CTM)\n    - pH with asymmetric response\n    - Density-dependent inhibition\n    - Multiplicative factor interactions\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    Ks = params[0]\n    monod_term = s / (Ks + s)\n    \n    # Cardinal Temperature Model (more realistic than Gaussian)\n    # params[1] = T_min, params[2] = T_opt, params[3] = T_max\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # CTM formula with shape parameter\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    \n    if np.any(mask):\n        # Cardinal temperature model with shape parameter\n        p = params[4]  # shape parameter (typically 2-4)\n        numerator = ((temp[mask] - T_max) * (temp[mask] - T_min)**2)",
+  "raw_response": "Looking at the physical model for E. Coli bacterial growth rate, I need to consider:\n\n1. **Monod kinetics** for substrate limitation (standard in microbiology)\n2. **Temperature dependence** - typically follows a bell-shaped curve with optimal temperature ~37°C\n3. **pH dependence** - also bell-shaped with optimal pH ~7.0\n4. **Biomass dependence** - growth rate should be proportional to existing biomass\n\nThe key improvements for `equation_v2`:\n\n- Use **Cardinal Temperature Model** (more realistic than simple Gaussian)\n- Include **interaction effects** between temperature and pH\n- Add **logistic growth limitation** when population gets too dense\n- Consider **multiplicative effects** of all factors\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced E. Coli growth model incorporating:\n    - Monod kinetics for substrate\n    - Cardinal Temperature Model (CTM)\n    - pH with asymmetric response\n    - Density-dependent inhibition\n    - Multiplicative factor interactions\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    Ks = params[0]\n    monod_term = s / (Ks + s)\n    \n    # Cardinal Temperature Model (more realistic than Gaussian)\n    # params[1] = T_min, params[2] = T_opt, params[3] = T_max\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # CTM formula with shape parameter\n    temp_effect = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    \n    if np.any(mask):\n        # Cardinal temperature model with shape parameter\n        p = params[4]  # shape parameter (typically 2-4)\n        numerator = ((temp[mask] - T_max) * (temp[mask] - T_min)**2)\n        denominator = ((T_opt - T_min)**(2-p)) * ((T_opt - T_min) * (temp[mask] - T_opt) - \n                                                   (T_opt - T_max) * ((p-1)*T_opt + T_min - p*t",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.899005053099245,
+  "evaluate_time_seconds": 0.07026171684265137,
+  "usage": {
+    "prompt_tokens": 917,
+    "completion_tokens": 512,
+    "total_tokens": 1429,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 21
+  }
+}

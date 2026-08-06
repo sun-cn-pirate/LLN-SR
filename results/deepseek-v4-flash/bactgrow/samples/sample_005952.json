@@ -1,0 +1,22 @@
+{
+  "sample_order": 5952,
+  "round": 1488,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved mathematical function for E. coli bacterial growth rate\n    \n    Physical model includes:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with minimum, optimum, and maximum temperatures\n    - pH model with minimum, optimum, and maximum pH values\n    - Logistic growth with carrying capacity for density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = half-saturation constant)\n    # Growth rate increases with substrate but saturates\n    substrate_term = s / (params[0] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[1] = T_min, params[2] = T_opt, params[3] = T_max\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Temperature effect using modified cardinal model\n    # Zero below T_min and above T_max, peak at T_opt\n    temp_mask = (temp > T_min) & (temp < T_max)\n    temp_effect = np.zeros_like(temp)\n    \n    # For temperatures within range, use asymmetric curve\n    temp_effect[temp_mask] = (\n        ((temp[temp_mask] - T_min) / (T_opt - T_min)) ** 2 * \n        ((T_max - temp[temp_mask]) / (T_max - T_opt)) ** 2\n    )",
+  "raw_response": "Looking at the problem, I need to create a mathematical function that models E. Coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s)\n- Temperature (temp)\n- pH level (pH)\n\nThe physical relationships should include:\n1. **Monod kinetics** for substrate limitation (growth increases with substrate but saturates)\n2. **Temperature effect** - bacteria have optimal growth temperature (~37°C for E. coli)\n3. **pH effect** - bacteria have optimal pH range (~7 for E. coli)\n4. **Density-dependent growth** - logistic growth with carrying capacity\n\nLet me create an improved version that captures these physical relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved mathematical function for E. coli bacterial growth rate\n    \n    Physical model includes:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model with minimum, optimum, and maximum temperatures\n    - pH model with minimum, optimum, and maximum pH values\n    - Logistic growth with carrying capacity for density dependence\n    \"\"\"\n    \n    # Monod kinetics for substrate (params[0] = half-saturation constant)\n    # Growth rate increases with substrate but saturates\n    substrate_term = s / (params[0] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # params[1] = T_min, params[2] = T_opt, params[3] = T_max\n    T_min, T_opt, T_max = params[1], params[2], params[3]\n    \n    # Temperature effect using modified cardinal model\n    # Zero below T_min and above T_max, peak at T_opt\n    temp_mask = (temp > T_min) & (temp < T_max)\n    temp_effect = np.zeros_like(temp)\n    \n    # For temperatures within range, use asymmetric curve\n    temp_effect[temp_mask] = (\n        ((temp[temp_mask] - T_min) / (T_opt - T_min)) ** 2 * \n        ((T_max - temp[temp_mask]) / (T_max - T_opt)) ** 2\n    )\n    \n    # pH effect using similar cardinal model\n    # params[4] = pH_min, params[5] =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.552877502050251,
+  "evaluate_time_seconds": 0.06824231147766113,
+  "usage": {
+    "prompt_tokens": 979,
+    "completion_tokens": 512,
+    "total_tokens": 1491,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 83
+  }
+}

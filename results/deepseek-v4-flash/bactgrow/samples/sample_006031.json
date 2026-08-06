@@ -1,0 +1,22 @@
+{
+  "sample_order": 6031,
+  "round": 1508,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better parameterization.\"\"\"\n    \n    # Unpack parameters with physical constraints\n    mu_max = params[0]      # Maximum specific growth rate (must be positive)\n    K_s = params[1]         # Half-saturation constant for substrate (must be positive)\n    K_b = params[2]         # Carrying capacity (must be positive, > max density)\n    T_opt = params[3]       # Optimal temperature (~37°C for E. coli)\n    sigma_T = params[4]     # Temperature sensitivity (must be positive)\n    pH_opt = params[5]      # Optimal pH (~7 for E. coli)\n    sigma_pH = params[6]    # pH sensitivity (must be positive)\n    \n    # Apply constraints to ensure physical validity\n    mu_max = np.abs(mu_max) + 0.001  # Ensure positive\n    K_s = np.abs(K_s) + 0.001        # Ensure positive\n    K_b = np.abs(K_b) + 0.1          # Ensure positive and non-zero\n    sigma_T = np.abs(sigma_T) + 0.5  # Ensure reasonable width\n    sigma_pH = np.abs(sigma_pH) + 0.5  # Ensure reasonable width\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Population density limitation (logistic term)\n    density_term = np.maximum(1.0 - (b / K_b), 0.0)",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate based on the physical relationships:\n\n1. **Monod kinetics**: Growth rate increases with substrate concentration but saturates\n2. **Population density**: Logistic growth - growth decreases as population approaches carrying capacity\n3. **Temperature**: E. coli has optimal growth at ~37°C, with reduced growth at extremes\n4. **pH**: E. coli prefers near-neutral pH (~7), with reduced growth at extremes\n\nThe current implementation in `equation_v0` and `equation_v1` captures these relationships well. Let me refine it further:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better parameterization.\"\"\"\n    \n    # Unpack parameters with physical constraints\n    mu_max = params[0]      # Maximum specific growth rate (must be positive)\n    K_s = params[1]         # Half-saturation constant for substrate (must be positive)\n    K_b = params[2]         # Carrying capacity (must be positive, > max density)\n    T_opt = params[3]       # Optimal temperature (~37°C for E. coli)\n    sigma_T = params[4]     # Temperature sensitivity (must be positive)\n    pH_opt = params[5]      # Optimal pH (~7 for E. coli)\n    sigma_pH = params[6]    # pH sensitivity (must be positive)\n    \n    # Apply constraints to ensure physical validity\n    mu_max = np.abs(mu_max) + 0.001  # Ensure positive\n    K_s = np.abs(K_s) + 0.001        # Ensure positive\n    K_b = np.abs(K_b) + 0.1          # Ensure positive and non-zero\n    sigma_T = np.abs(sigma_T) + 0.5  # Ensure reasonable width\n    sigma_pH = np.abs(sigma_pH) + 0.5  # Ensure reasonable width\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Population density limitation (logistic term)\n    density_term = np.maximum(1.0 - (b / K_b), 0.0)\n    \n    # Temperature effect (Gaussian asymmetric",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.980157778598368,
+  "evaluate_time_seconds": 0.06777262687683105,
+  "usage": {
+    "prompt_tokens": 998,
+    "completion_tokens": 512,
+    "total_tokens": 1510,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 742
+  }
+}

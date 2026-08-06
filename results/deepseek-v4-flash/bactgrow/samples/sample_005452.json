@@ -1,0 +1,22 @@
+{
+  "sample_order": 5452,
+  "round": 1363,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model with:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model (asymmetric)\n    \"\"\"\n    \n    # 1. Population density effect (logistic growth with carrying capacity)\n    K = params[0]  # carrying capacity\n    r = params[1]  # intrinsic growth rate modifier\n    density_term = r * b * (1 - b/K)\n    \n    # 2. Substrate effect (Monod kinetics)\n    Ks = params[2]  # half-saturation constant\n    substrate_term = s / (Ks + s)\n    \n    # 3. Temperature effect (cardinal temperature model - asymmetric)\n    T_min = params[3]  # minimum temperature for growth\n    T_opt = params[4]  # optimal temperature\n    T_max = params[5]  # maximum temperature\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    temp_term = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp))),\n        0\n    )\n    \n    # 4. pH effect (cardinal pH model - asymmetric)\n    pH_min = params[6]  # minimum pH\n    pH_opt = params[7]",
+  "raw_response": "Looking at this problem, I need to understand the biological relationships:\n\n1. **Population density (b)**: Growth rate typically follows logistic growth - increases with density but has a carrying capacity limit\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature with decline on both sides (asymmetric or symmetric bell curve)\n4. **pH level**: Has an optimal pH with decline on both sides (bell curve)\n\nThe key relationships should be multiplicative since each factor independently limits growth.\n\nLet me create a comprehensive model:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model with:\n    - Logistic growth for population density\n    - Monod kinetics for substrate\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model (asymmetric)\n    \"\"\"\n    \n    # 1. Population density effect (logistic growth with carrying capacity)\n    K = params[0]  # carrying capacity\n    r = params[1]  # intrinsic growth rate modifier\n    density_term = r * b * (1 - b/K)\n    \n    # 2. Substrate effect (Monod kinetics)\n    Ks = params[2]  # half-saturation constant\n    substrate_term = s / (Ks + s)\n    \n    # 3. Temperature effect (cardinal temperature model - asymmetric)\n    T_min = params[3]  # minimum temperature for growth\n    T_opt = params[4]  # optimal temperature\n    T_max = params[5]  # maximum temperature\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    temp_term = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp))),\n        0\n    )\n    \n    # 4. pH effect (cardinal pH model - asymmetric)\n    pH_min = params[6]  # minimum pH\n    pH_opt = params[7]",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.791652970016003,
+  "evaluate_time_seconds": 0.07167720794677734,
+  "usage": {
+    "prompt_tokens": 863,
+    "completion_tokens": 512,
+    "total_tokens": 1375,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 351
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 4933,
+  "round": 1234,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k₁*x - k₃*x³ - γ*v - μ*x²*v + F₀*sin(ω*t)\n    where the driving force phase is approximated using the state variables\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k₁*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous): -γ*v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping proportional to x²*v (van der Pol type or amplitude-dependent)\n    # This captures energy-dependent damping\n    nonlinear_damping = -params[3] * x**2 * v\n    \n    # Driving force - periodic function of position and velocity\n    # The phase advances as the system oscillates, approximating temporal driving\n    # Using x and v together gives us a phase space representation\n    phase = params[4] * x + params[5] * v + params[6]\n    driving_force = params[7] * np.sin(phase)\n    \n    # Quadratic velocity damping (drag at high speeds)\n    quadratic_damping = -params[8] * v * np.abs(v)\n    \n    # Constant bias (external DC force)\n    bias = params[9]",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to identify the key physical components:\n\n1. **Restoring forces**: Linear (Hooke's law) and nonlinear (Duffing term)\n2. **Damping**: Linear (viscous) and potentially nonlinear\n3. **Driving force**: External periodic force\n\nThe key insight is that for a driven damped nonlinear oscillator, the equation typically takes the form:\nm·a = -k·x - k₃·x³ - γ·v + F₀·sin(ω·t)\n\nHowever, since we don't have time as an input (only position and velocity), I need to approximate the time-dependent driving force using the state variables. \n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: m*a = -k₁*x - k₃*x³ - γ*v - μ*x²*v + F₀*sin(ω*t)\n    where the driving force phase is approximated using the state variables\n    \"\"\"\n    \n    # Linear restoring force (Hooke's law): -k₁*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₃*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous): -γ*v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping proportional to x²*v (van der Pol type or amplitude-dependent)\n    # This captures energy-dependent damping\n    nonlinear_damping = -params[3] * x**2 * v\n    \n    # Driving force - periodic function of position and velocity\n    # The phase advances as the system oscillates, approximating temporal driving\n    # Using x and v together gives us a phase space representation\n    phase = params[4] * x + params[5] * v + params[6]\n    driving_force = params[7] * np.sin(phase)\n    \n    # Quadratic velocity damping (drag at high speeds)\n    quadratic_damping = -params[8] * v * np.abs(v)\n    \n    # Constant bias (external DC force)\n    bias = params[9]\n    \n    # Total acceleration (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.446818125899881,
+  "evaluate_time_seconds": 0.0792989730834961,
+  "usage": {
+    "prompt_tokens": 849,
+    "completion_tokens": 512,
+    "total_tokens": 1361,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 849
+  }
+}

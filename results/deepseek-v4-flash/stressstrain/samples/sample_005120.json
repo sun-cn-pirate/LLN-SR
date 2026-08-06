@@ -1,0 +1,22 @@
+{
+  "sample_order": 5120,
+  "round": 1280,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` with better temperature dependence and smooth transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield stress (also temperature dependent)\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Strain hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region\n    elastic_stress = E * strain\n    \n    # Plastic region with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using logistic function\n    transition_width = params[7]  # controls sharpness of transition\n    transition = 1.0 / (1.0 + np.exp(-(strain - yield_strain) / transition_width))\n    \n    # Combine elastic and plastic regions\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    # Ensure physical constraints\n    stress = np.maximum(0, stress)\n    \n    return stress",
+  "raw_response": "Looking at this problem, we need to model stress in an aluminum rod under both elastic and plastic deformation, considering temperature effects. The key physics involves:\n\n1. **Elastic region**: Linear relationship between stress and strain (Hooke's law)\n2. **Plastic region**: Nonlinear behavior after yield point\n3. **Temperature dependence**: Material properties change with temperature\n\nLet me design a more robust equation that captures these physical relationships:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` with better temperature dependence and smooth transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Yield stress (also temperature dependent)\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Elastic strain threshold\n    yield_strain = yield_stress / E\n    \n    # Strain hardening parameters\n    n = params[5]  # hardening exponent\n    K = params[6]  # hardening coefficient\n    \n    # Elastic region\n    elastic_stress = E * strain\n    \n    # Plastic region with power-law hardening\n    plastic_stress = yield_stress + K * np.maximum(0, strain - yield_strain)**n\n    \n    # Smooth transition using logistic function\n    transition_width = params[7]  # controls sharpness of transition\n    transition = 1.0 / (1.0 + np.exp(-(strain - yield_strain) / transition_width))\n    \n    # Combine elastic and plastic regions\n    stress = elastic_stress * (1 - transition) + plastic_stress * transition\n    \n    # Ensure physical constraints\n    stress = np.maximum(0, stress)\n    \n    return stress\n```\n\nHowever, let me think about this more carefully. The transition between elastic and plastic regions should be more physically motivated. Let me improve this:\n\n```python\ndef equation_v1(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` with better temperature dependence and smooth transition.\"\"\"\n    \n    # Temperature-dependent Young's modulus\n    E = params[0] * (1 - params[1] * (temp -",
+  "score": -0.025550488014886675,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.624950324650854,
+  "evaluate_time_seconds": 0.2344050407409668,
+  "usage": {
+    "prompt_tokens": 605,
+    "completion_tokens": 512,
+    "total_tokens": 1117,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 93
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 5840,
+  "round": 1460,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate (Ks)\n    monod_term = s / (params[0] + s)\n    \n    # Logistic growth for population density\n    # params[1] = carrying capacity (K)\n    # Limit growth as b approaches carrying capacity\n    logistic_term = np.maximum(1 - b/params[1], 0)\n    \n    # Temperature effect using asymmetric bell curve\n    # params[2] = optimal temperature (T_opt)\n    # params[3] = temperature range parameter (sigma_T)\n    temp_diff = temp - params[2]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[3]**2))\n    \n    # pH effect using asymmetric bell curve\n    # params[4] = optimal pH\n    # params[5] = pH range parameter (sigma_pH)\n    ph_diff = pH - params[4]\n    ph_effect = np.exp(-(ph_diff**2) / (2 * params[5]**2))\n    \n    # Combine all effects\n    # params[6] = maximum specific growth rate (mu_max)\n    # params[7] = base growth rate constant\n    growth_rate = params[7] + params[6] * monod_term * logistic_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe physical relationships are:\n1. **Population density (b)**: Growth should slow as population approaches carrying capacity (logistic growth)\n2. **Substrate concentration (s)**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Growth follows a bell curve with an optimal temperature\n4. **pH level (pH)**: Growth follows a bell curve with an optimal pH\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant for substrate (Ks)\n    monod_term = s / (params[0] + s)\n    \n    # Logistic growth for population density\n    # params[1] = carrying capacity (K)\n    # Limit growth as b approaches carrying capacity\n    logistic_term = np.maximum(1 - b/params[1], 0)\n    \n    # Temperature effect using asymmetric bell curve\n    # params[2] = optimal temperature (T_opt)\n    # params[3] = temperature range parameter (sigma_T)\n    temp_diff = temp - params[2]\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[3]**2))\n    \n    # pH effect using asymmetric bell curve\n    # params[4] = optimal pH\n    # params[5] = pH range parameter (sigma_pH)\n    ph_diff = pH - params[4]\n    ph_effect = np.exp(-(ph_diff**2) / (2 * params[5]**2))\n    \n    # Combine all effects\n    # params[6] = maximum specific growth rate (mu_max)\n    # params[7] = base growth rate constant\n    growth_rate = params[7] + params[6] * monod_term * logistic_term * temp_effect * ph_effect\n    \n    # Ensure non-negative growth\n    return np.maximum(growth_rate, 0)\n```\n\nThis improved version:\n1. Uses Monod kinetics for substrate limitation (substrate",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.798746115062386,
+  "evaluate_time_seconds": 0.07985901832580566,
+  "usage": {
+    "prompt_tokens": 990,
+    "completion_tokens": 512,
+    "total_tokens": 1502,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 478
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9268,
+  "round": 2317,
+  "island_id": 5,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters with better initial guesses for aluminum\n    E0 = params[0]      # Young's modulus at reference temperature (GPa) ~69 GPa\n    alpha = params[1]   # Temperature coefficient for modulus (1/K) ~0.0005\n    T_ref = params[2]   # Reference temperature (K) ~293 K\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa) ~276 MPa\n    n = params[4]       # Strain hardening exponent (typical 0.2-0.5)\n    beta = params[5]    # Temperature softening coefficient for yield strength (1/K)\n    \n    # Temperature-dependent properties\n    E = E0 * np.exp(-alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Handle numerical stability for very small strains\n    strain_safe = np.maximum(strain, 1e-12)\n    \n    # Calculate stress using Ramberg-Osgood relationship\n    # This provides smooth transition from elastic to plastic behavior\n    # stress = E*strain / (1 + (E*strain/sigma_y)^n)^(1/n)\n    \n    # Compute the ratio term carefully to avoid overflow\n    # Use log-space for numerical stability\n    log_ratio = n * (np.log(E) + np.log(strain_safe) - np.log(sigma_y))\n    \n    # Avoid overflow by clipping the exponent\n    log_ratio = np.clip(log_ratio, -50, 50)\n    \n    # Compute denominator in log space for stability\n    log_denominator",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law with temperature-dependent Young's modulus (E decreases with temperature)\n2. **Plastic region**: Yield strength decreases with temperature, and strain hardening occurs\n3. **Transition**: Smooth transition between elastic and plastic behavior\n\nThe Ramberg-Osgood model is a standard approach that naturally captures both elastic and plastic regions. Let me create an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters with better initial guesses for aluminum\n    E0 = params[0]      # Young's modulus at reference temperature (GPa) ~69 GPa\n    alpha = params[1]   # Temperature coefficient for modulus (1/K) ~0.0005\n    T_ref = params[2]   # Reference temperature (K) ~293 K\n    sigma_y0 = params[3] # Yield strength at reference temperature (MPa) ~276 MPa\n    n = params[4]       # Strain hardening exponent (typical 0.2-0.5)\n    beta = params[5]    # Temperature softening coefficient for yield strength (1/K)\n    \n    # Temperature-dependent properties\n    E = E0 * np.exp(-alpha * (temp - T_ref))\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Handle numerical stability for very small strains\n    strain_safe = np.maximum(strain, 1e-12)\n    \n    # Calculate stress using Ramberg-Osgood relationship\n    # This provides smooth transition from elastic to plastic behavior\n    # stress = E*strain / (1 + (E*strain/sigma_y)^n)^(1/n)\n    \n    # Compute the ratio term carefully to avoid overflow\n    # Use log-space for numerical stability\n    log_ratio = n * (np.log(E) + np.log(strain_safe) - np.log(sigma_y))\n    \n    # Avoid overflow by clipping the exponent\n    log_ratio = np.clip(log_ratio, -50, 50)\n    \n    # Compute denominator in log space for stability\n    log_denominator",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'log_denominator' is not defined",
+  "sample_time_seconds": 5.692031515296549,
+  "evaluate_time_seconds": 0.06901383399963379,
+  "usage": {
+    "prompt_tokens": 1055,
+    "completion_tokens": 512,
+    "total_tokens": 1567,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 31
+  }
+}

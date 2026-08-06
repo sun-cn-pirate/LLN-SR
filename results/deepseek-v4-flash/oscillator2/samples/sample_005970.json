@@ -1,0 +1,22 @@
+{
+  "sample_order": 5970,
+  "round": 1493,
+  "island_id": 0,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better numerical stability and physical constraints.\"\"\"\n    \n    # Extract parameters with physical meaning\n    omega_sq = params[0]  # Linear stiffness (ω²)\n    gamma = params[1]     # Damping coefficient\n    beta = params[2]      # Cubic nonlinearity\n    F0 = params[3]        # Driving force amplitude\n    omega_d = params[4]   # Driving frequency\n    phi = params[5]       # Phase offset\n    \n    # For physical stability, ensure stiffness is positive\n    # (can be enforced through parameter constraints during optimization)\n    \n    # Linear restoring force (spring term)\n    linear_restoring = -omega_sq * x\n    \n    # Linear damping (friction term) \n    damping = -gamma * v\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear = -beta * x**3\n    \n    # Driving force with phase\n    driving = F0 * np.cos(omega_d * t + phi)\n    \n    # Total acceleration\n    acceleration = linear_restoring + damping + nonlinear + driving\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for a damped nonlinear oscillator with driving force. The standard form for such a system is the forced Duffing oscillator:\n\na = -ω²x - γv - βx³ + F₀cos(ω_d·t + φ)\n\nWhere:\n- ω² is the linear stiffness\n- γ is the damping coefficient\n- β is the cubic nonlinearity\n- F₀ is the driving force amplitude\n- ω_d is the driving frequency\n- φ is the phase\n\nThe initial version `equation_v0` has the correct structure but lacks negative signs, which are physically important for a stable oscillator. The improved version `equation_v1` adds these negative signs and provides better physical interpretation.\n\nHowever, I notice that both versions use 6 parameters but MAX_NPARAMS is set to 10. We could potentially use additional parameters for more complex behaviors, but the standard Duffing oscillator only needs these 6 parameters.\n\nHere's my improved version that:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better numerical stability and physical constraints.\"\"\"\n    \n    # Extract parameters with physical meaning\n    omega_sq = params[0]  # Linear stiffness (ω²)\n    gamma = params[1]     # Damping coefficient\n    beta = params[2]      # Cubic nonlinearity\n    F0 = params[3]        # Driving force amplitude\n    omega_d = params[4]   # Driving frequency\n    phi = params[5]       # Phase offset\n    \n    # For physical stability, ensure stiffness is positive\n    # (can be enforced through parameter constraints during optimization)\n    \n    # Linear restoring force (spring term)\n    linear_restoring = -omega_sq * x\n    \n    # Linear damping (friction term) \n    damping = -gamma * v\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear = -beta * x**3\n    \n    # Driving force with phase\n    driving = F0 * np.cos(omega_d * t + phi)\n    \n    # Total acceleration\n    acceleration = linear_restoring + damping + nonlinear + driving\n    \n    return acceleration\n```\n\nThis version:\n1. Keeps the physically correct negative signs for restoring and damping forces\n2. Uses clear parameter names for",
+  "score": -0.0011793658728685415,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.801010406110436,
+  "evaluate_time_seconds": 0.26487016677856445,
+  "usage": {
+    "prompt_tokens": 853,
+    "completion_tokens": 512,
+    "total_tokens": 1365,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 469
+  }
+}

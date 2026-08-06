@@ -1,0 +1,22 @@
+{
+  "sample_order": 9331,
+  "round": 2333,
+  "island_id": 4,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` incorporating population density effects.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Substrate half-saturation constant\n    K_b = params[2]         # Population density constant (for logistic growth)\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate\n    monod = s / (K_s + s)\n    \n    # Logistic growth term for population density (carrying capacity effect)\n    logistic = 1 - (b / K_b)\n    \n    # Temperature factor (Gaussian response)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH factor (Gaussian response)\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    # Combine all factors\n    growth_rate = mu_max * monod * logistic * temp_factor * ph_factor\n    \n    # Ensure non-negative growth rate\n    return np.maximum(growth_rate, 0)",
+  "raw_response": "Looking at the problem, I need to find a mathematical function that describes E. Coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nThe equation_v0 already implements a reasonable biological model using Monod kinetics with temperature and pH inhibition factors. This is a well-known approach in microbiology where:\n\n1. **Monod kinetics** describes how growth rate depends on substrate concentration (s/(K_s + s))\n2. **Temperature** typically follows a Gaussian/optimal curve - bacteria grow best at optimal temperature\n3. **pH** also follows an optimal curve - bacteria have preferred pH ranges\n\nHowever, I notice that equation_v0 doesn't use the population density (b) input, which might be important for logistic growth effects. Let me improve this by incorporating population density effects.\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` incorporating population density effects.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Substrate half-saturation constant\n    K_b = params[2]         # Population density constant (for logistic growth)\n    T_opt = params[3]       # Optimal temperature\n    sigma_T = params[4]     # Temperature sensitivity\n    pH_opt = params[5]      # Optimal pH\n    sigma_pH = params[6]    # pH sensitivity\n    \n    # Monod kinetics for substrate\n    monod = s / (K_s + s)\n    \n    # Logistic growth term for population density (carrying capacity effect)\n    logistic = 1 - (b / K_b)\n    \n    # Temperature factor (Gaussian response)\n    temp_factor = np.exp(-((temp - T_opt)**2) / (2 * sigma_T**2))\n    \n    # pH factor (Gaussian response)\n    ph_factor = np.exp(-((pH - pH_opt)**2) / (2 * sigma_pH**2))\n    \n    # Combine all factors\n    growth_rate = mu_max * monod * logistic * temp_factor * ph_factor\n    \n    # Ensure non-negative growth rate\n    return np.maximum(growth_rate, 0)\n```\n\nThis improved version:\n1. **Incorporates population density",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.706309407018125,
+  "evaluate_time_seconds": 0.08655714988708496,
+  "usage": {
+    "prompt_tokens": 648,
+    "completion_tokens": 512,
+    "total_tokens": 1160,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 648
+  }
+}

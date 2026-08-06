@@ -1,0 +1,22 @@
+{
+  "sample_order": 7386,
+  "round": 1847,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Enhanced bacterial growth model with realistic biological interactions\"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μ_max, params[1]=Ks)\n    # Handle zero substrate to avoid division by zero\n    substrate_term = np.where(s > 0, s / (params[1] + s), 0)\n    \n    # Temperature effect - Cardinal Temperature Model with 3 cardinal points\n    # params[2]=T_min, params[3]=T_opt, params[4]=T_max\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature function (Ratkowsky type model)\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    if np.any(valid_temp):\n        temp_effect[valid_temp] = ((temp[valid_temp] - T_min) / (T_opt - T_min)) * \\\n                                  np.sqrt((T_max - temp[valid_temp]) / (T_max - T_opt))\n    \n    # pH effect - asymmetric Gaussian with separate lower and upper bounds\n    # params[5]=pH_opt, params[6]=pH_lower, params[7]=pH_upper, params[8]=pH_width\n    pH_opt, pH_lower, pH_upper, pH_width = params[5], params[6], params[7], params[8]\n    \n    ph_effect = np.zeros_like(pH)\n    valid_ph = (pH > pH_lower) & (pH < pH_upper)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key biological principles are:\n\n1. **Monod kinetics** for substrate limitation\n2. **Temperature optimum** - bacteria grow best at optimal temperature\n3. **pH optimum** - bacteria have preferred pH range\n4. **Population density** - logistic growth limitation\n5. **Interactions** between environmental factors\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Enhanced bacterial growth model with realistic biological interactions\"\"\"\n    \n    # Monod kinetics for substrate (params[0]=μ_max, params[1]=Ks)\n    # Handle zero substrate to avoid division by zero\n    substrate_term = np.where(s > 0, s / (params[1] + s), 0)\n    \n    # Temperature effect - Cardinal Temperature Model with 3 cardinal points\n    # params[2]=T_min, params[3]=T_opt, params[4]=T_max\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature function (Ratkowsky type model)\n    temp_effect = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    if np.any(valid_temp):\n        temp_effect[valid_temp] = ((temp[valid_temp] - T_min) / (T_opt - T_min)) * \\\n                                  np.sqrt((T_max - temp[valid_temp]) / (T_max - T_opt))\n    \n    # pH effect - asymmetric Gaussian with separate lower and upper bounds\n    # params[5]=pH_opt, params[6]=pH_lower, params[7]=pH_upper, params[8]=pH_width\n    pH_opt, pH_lower, pH_upper, pH_width = params[5], params[6], params[7], params[8]\n    \n    ph_effect = np.zeros_like(pH)\n    valid_ph = (pH > pH_lower) & (pH < pH_upper)\n    if np.any(valid_ph):\n        ph_effect[valid_ph] = np.exp(-((pH[valid_ph] -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.189292991999537,
+  "evaluate_time_seconds": 0.06684708595275879,
+  "usage": {
+    "prompt_tokens": 919,
+    "completion_tokens": 512,
+    "total_tokens": 1431,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 407
+  }
+}

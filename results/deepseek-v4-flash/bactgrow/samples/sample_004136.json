@@ -1,0 +1,22 @@
+{
+  "sample_order": 4136,
+  "round": 1034,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    # Unpack parameters\n    mu_max = params[0]       # maximum specific growth rate\n    Ks = params[1]           # half-saturation constant for substrate\n    K = params[2]            # carrying capacity\n    T_opt = params[3]        # optimal temperature\n    T_min = params[4]        # minimum temperature\n    T_max = params[5]        # maximum temperature\n    pH_opt = params[6]       # optimal pH\n    pH_min = params[7]       # minimum pH\n    pH_max = params[8]       # maximum pH\n    # params[9] can be used for scaling\n    \n    # Monod term for substrate\n    monod = s / (Ks + s)\n    \n    # Logistic growth term\n    logistic = b * (1 - b / K)\n    \n    # Temperature term (cardinal temperature model)\n    if T_max != T_min and T_opt != T_min:\n        temp_term = ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n    else:\n        temp_term = np.ones_like(temp)\n    \n    # pH term (Gaussian-like around optimum)\n    pH_term = np.exp(-((pH - pH_opt) / (pH_max - pH_min))**2)\n    \n    # Combine\n    growth_rate = mu_max * monod * logistic * temp_term * pH_term\n    \n    return np.maximum(growth_rate, 0)  # ensure non-negative",
+  "raw_response": "We need to model bacterial growth rate, which in microbiology typically follows a Monod equation for substrate limitation, modified by temperature and pH effects. The growth rate should depend on:\n\n- Population density (b) — logistic growth term (b * (1 - b/K))\n- Substrate concentration (s) — Monod kinetics (s / (Ks + s))\n- Temperature — typically an Arrhenius-type or cardinal temperature model\n- pH — typically a parabolic or Gaussian-type curve (optimal pH with decline on both sides)\n\nHere's a more biologically realistic skeleton:\n\n```python\ndef equation_v1(b, s, temp, pH, params):\n    # Unpack parameters\n    mu_max = params[0]       # maximum specific growth rate\n    Ks = params[1]           # half-saturation constant for substrate\n    K = params[2]            # carrying capacity\n    T_opt = params[3]        # optimal temperature\n    T_min = params[4]        # minimum temperature\n    T_max = params[5]        # maximum temperature\n    pH_opt = params[6]       # optimal pH\n    pH_min = params[7]       # minimum pH\n    pH_max = params[8]       # maximum pH\n    # params[9] can be used for scaling\n    \n    # Monod term for substrate\n    monod = s / (Ks + s)\n    \n    # Logistic growth term\n    logistic = b * (1 - b / K)\n    \n    # Temperature term (cardinal temperature model)\n    if T_max != T_min and T_opt != T_min:\n        temp_term = ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n    else:\n        temp_term = np.ones_like(temp)\n    \n    # pH term (Gaussian-like around optimum)\n    pH_term = np.exp(-((pH - pH_opt) / (pH_max - pH_min))**2)\n    \n    # Combine\n    growth_rate = mu_max * monod * logistic * temp_term * pH_term\n    \n    return np.maximum(growth_rate, 0)  # ensure non-negative\n```",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 4.661918445955962,
+  "evaluate_time_seconds": 0.11560869216918945,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 497,
+    "total_tokens": 825,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

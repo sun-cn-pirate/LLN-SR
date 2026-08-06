@@ -1,0 +1,22 @@
+{
+  "sample_order": 8417,
+  "round": 2105,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models elastic-plastic behavior with smooth transition and temperature dependence:\n    - Elastic: σ = E(T) * ε\n    - Plastic: σ = σ_y(T) + K(ε - ε_y)^n\n    - E(T) = E0 * (1 - α_E(T - T_ref))\n    - σ_y(T) = σ_y0 * (1 - α_σ(T - T_ref))\n    - Smooth transition using hyperbolic tangent\n    \"\"\"\n    \n    # Unpack parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    alpha_sy = params[4]     # Temperature coefficient for yield stress (1/K)\n    K = params[5]            # Hardening coefficient (MPa)\n    n = params[6]            # Hardening exponent\n    transition_width = params[7]  # Width of transition zone (strain units)\n    \n    # Calculate temperature-dependent properties\n    # Normalize temperature relative to reference\n    dT = temp - T_ref\n    \n    # Young's modulus decreases with temperature\n    E = E0 * (1 - alpha_E * dT)\n    # Yield stress decreases with temperature\n    sigma_y = sigma_y0 * (1 - alpha_sy * dT)\n    \n    # Ensure physical validity (positive values)\n    E = np.maximum(E, 1e-6)",
+  "raw_response": "Looking at the problem, this appears to be modeling the stress-strain behavior of an aluminum rod with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Linear relationship where stress = E(T) × strain\n2. **Plastic region**: Nonlinear hardening behavior after yield point\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe current versions have some issues:\n- `equation_v0` uses exponential transition which may not be physically accurate\n- `equation_v1` uses a sharp transition which may cause numerical issues\n\nHere's an improved version with better physical modeling:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Models elastic-plastic behavior with smooth transition and temperature dependence:\n    - Elastic: σ = E(T) * ε\n    - Plastic: σ = σ_y(T) + K(ε - ε_y)^n\n    - E(T) = E0 * (1 - α_E(T - T_ref))\n    - σ_y(T) = σ_y0 * (1 - α_σ(T - T_ref))\n    - Smooth transition using hyperbolic tangent\n    \"\"\"\n    \n    # Unpack parameters\n    E0 = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temperature (MPa)\n    alpha_sy = params[4]     # Temperature coefficient for yield stress (1/K)\n    K = params[5]            # Hardening coefficient (MPa)\n    n = params[6]            # Hardening exponent\n    transition_width = params[7]  # Width of transition zone (strain units)\n    \n    # Calculate temperature-dependent properties\n    # Normalize temperature relative to reference\n    dT = temp - T_ref\n    \n    # Young's modulus decreases with temperature\n    E = E0 * (1 - alpha_E * dT)\n    # Yield stress decreases with temperature\n    sigma_y = sigma_y0 * (1 - alpha_sy * dT)\n    \n    # Ensure physical validity (positive values)\n    E = np.maximum(E, 1e-6)\n   ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.456491436809301,
+  "evaluate_time_seconds": 0.07011294364929199,
+  "usage": {
+    "prompt_tokens": 1014,
+    "completion_tokens": 512,
+    "total_tokens": 1526,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 118
+  }
+}

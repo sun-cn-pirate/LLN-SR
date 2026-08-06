@@ -1,0 +1,22 @@
+{
+  "sample_order": 4593,
+  "round": 1149,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved bacterial growth model with:\n    - Monod kinetics with lag phase\n    - Gaussian temperature and pH responses with asymmetry\n    - Logistic density limitation with threshold\n    - Environmental interactions\n    - Minimum growth rate floor\n    \"\"\"\n    \n    # Monod kinetics with lag phase (params[0]=μmax, params[1]=Ks, params[2]=lag constant)\n    substrate_term = params[0] * (s**2) / (params[1]**2 + s**2) * (1 - np.exp(-params[2] * s))\n    \n    # Temperature effect with asymmetry (params[3]=optimal temp, params[4]=cold sensitivity, params[5]=hot sensitivity)\n    temp_diff = temp - params[3]\n    temp_sensitivity = np.where(temp_diff < 0, params[4], params[5])\n    temp_effect = np.exp(-0.5 * (temp_diff / temp_sensitivity)**2)\n    \n    # pH effect with optimal range (params[6]=optimal pH, params[7]=pH sensitivity)\n    ph_effect = np.exp(-0.5 * ((pH - params[6]) / params[7])**2)",
+  "raw_response": "Looking at this problem, I need to understand the physical relationships in bacterial growth:\n\n1. **Monod kinetics**: Bacterial growth typically follows Monod equation where growth rate depends on substrate concentration: μ = μmax * S/(Ks + S)\n2. **Temperature effect**: Bacteria have optimal temperature ranges with decreased growth at extremes\n3. **pH effect**: Similar to temperature, bacteria have optimal pH ranges\n4. **Population density**: Logistic growth limitation - as population increases, growth rate decreases\n5. **Environmental interactions**: Temperature and pH can interact\n\nThe `equation_v0` already captures these key biological relationships well. However, I can improve it by:\n\n- Adding a minimum growth rate offset\n- Making the density effect more realistic (using logistic form)\n- Adding cross-terms for temperature-substrate and pH-substrate interactions\n- Including a lag phase response to substrate\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved bacterial growth model with:\n    - Monod kinetics with lag phase\n    - Gaussian temperature and pH responses with asymmetry\n    - Logistic density limitation with threshold\n    - Environmental interactions\n    - Minimum growth rate floor\n    \"\"\"\n    \n    # Monod kinetics with lag phase (params[0]=μmax, params[1]=Ks, params[2]=lag constant)\n    substrate_term = params[0] * (s**2) / (params[1]**2 + s**2) * (1 - np.exp(-params[2] * s))\n    \n    # Temperature effect with asymmetry (params[3]=optimal temp, params[4]=cold sensitivity, params[5]=hot sensitivity)\n    temp_diff = temp - params[3]\n    temp_sensitivity = np.where(temp_diff < 0, params[4], params[5])\n    temp_effect = np.exp(-0.5 * (temp_diff / temp_sensitivity)**2)\n    \n    # pH effect with optimal range (params[6]=optimal pH, params[7]=pH sensitivity)\n    ph_effect = np.exp(-0.5 * ((pH - params[6]) / params[7])**2)\n    \n    # Density limitation with threshold (params[8]=carrying capacity, params[9]=threshold)\n    density_effect = 1.0 / (1",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.908820032142103,
+  "evaluate_time_seconds": 0.06910419464111328,
+  "usage": {
+    "prompt_tokens": 671,
+    "completion_tokens": 512,
+    "total_tokens": 1183,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 31
+  }
+}

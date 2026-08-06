@@ -1,0 +1,22 @@
+{
+  "sample_order": 5074,
+  "round": 1269,
+  "island_id": 7,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Physical parameters\n    k1 = params[0]      # Linear stiffness\n    k3 = params[1]      # Cubic nonlinearity (Duffing)\n    c1 = params[2]      # Linear damping coefficient\n    c2 = params[3]      # Nonlinear (quadratic) damping\n    F0 = params[4]      # Driving force amplitude\n    omega = params[5]   # Driving frequency\n    \n    # Restoring forces\n    F_linear = -k1 * x                    # Hooke's law\n    F_cubic = -k3 * x**3                  # Duffing nonlinearity\n    \n    # Damping forces  \n    F_damp_linear = -c1 * v               # Viscous damping\n    F_damp_quad = -c2 * np.sign(v) * v**2 # Quadratic drag\n    \n    # Driving force (using position as phase proxy)\n    # Since we don't have explicit time, use x for spatial periodicity\n    F_drive = F0 * np.sin(omega * x)\n    \n    # Total acceleration (F = ma, with m=1)\n    acceleration = F_linear + F_cubic + F_damp_linear + F_damp_quad + F_drive\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring force**: Linear (Hooke's law) + nonlinear (Duffing cubic term)\n2. **Damping**: Velocity-dependent friction\n3. **Driving force**: External periodic forcing\n\nSince we only have position and velocity (not time), I'll need to use position as a proxy for the driving force's phase.\n\nHere's my refined approach:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical modeling.\"\"\"\n    \n    # Physical parameters\n    k1 = params[0]      # Linear stiffness\n    k3 = params[1]      # Cubic nonlinearity (Duffing)\n    c1 = params[2]      # Linear damping coefficient\n    c2 = params[3]      # Nonlinear (quadratic) damping\n    F0 = params[4]      # Driving force amplitude\n    omega = params[5]   # Driving frequency\n    \n    # Restoring forces\n    F_linear = -k1 * x                    # Hooke's law\n    F_cubic = -k3 * x**3                  # Duffing nonlinearity\n    \n    # Damping forces  \n    F_damp_linear = -c1 * v               # Viscous damping\n    F_damp_quad = -c2 * np.sign(v) * v**2 # Quadratic drag\n    \n    # Driving force (using position as phase proxy)\n    # Since we don't have explicit time, use x for spatial periodicity\n    F_drive = F0 * np.sin(omega * x)\n    \n    # Total acceleration (F = ma, with m=1)\n    acceleration = F_linear + F_cubic + F_damp_linear + F_damp_quad + F_drive\n    \n    return acceleration\n```\n\nThis model captures:\n- **Linear restoring force**: `-k1*x` (spring-like behavior)\n- **Cubic nonlinearity**: `-k3*x³` (Duffing oscillator, models hardening/softening springs)\n- **Linear damping**: `-c1*v` (viscous friction)\n- **Quadratic damping**: `-c2*sign(v)*v²` (aerodynamic drag at higher velocities",
+  "score": -0.0004005673121009538,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.221781546715647,
+  "evaluate_time_seconds": 0.24541401863098145,
+  "usage": {
+    "prompt_tokens": 944,
+    "completion_tokens": 512,
+    "total_tokens": 1456,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 944
+  }
+}

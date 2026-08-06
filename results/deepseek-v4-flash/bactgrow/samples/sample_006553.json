@@ -1,0 +1,22 @@
+{
+  "sample_order": 6553,
+  "round": 1639,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with realistic biophysical models.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model (asymmetric)\n    - Logistic growth for population density effects\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = Ks (half-saturation constant for substrate)\n    monod = s / (params[0] + s)\n    \n    # Temperature effect using asymmetric bell curve (Cardinal Temperature Model)\n    # params[1] = T_min, params[2] = T_max, params[3] = T_opt\n    T_min = params[1]\n    T_max = params[2]\n    T_opt = params[3]\n    \n    # Ensure temperature is within bounds\n    temp_safe = np.clip(temp, T_min + 0.01, T_max - 0.01)\n    \n    # Cardinal temperature model (Ratkowsky et al., 1983)\n    temp_effect = ((temp_safe - T_max) * (temp_safe - T_min)**2) / \\\n                  ((T_opt - T_min) * ((T_opt - T_min) * (temp_safe - T_opt) - \n                   (T_opt - T_max) * (T_opt + T_min - 2 * temp_safe)))\n    \n    # Clip to prevent negative values\n    temp_",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nBased on known biological models for bacterial growth:\n\n1. **Monod kinetics** for substrate limitation: μ = μmax * s/(Ks + s)\n2. **Temperature effect**: Cardinal temperature model (asymmetric bell curve)\n3. **pH effect**: Similar asymmetric bell curve\n4. **Population density**: Growth rate is proportional to biomass\n\nThe key improvement for the final version should be:\n- More realistic temperature and pH profiles (asymmetric, not symmetric Gaussian)\n- Proper handling of multiple limiting factors\n- Inclusion of maintenance energy term\n- Physical constraints (no negative growth)\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with realistic biophysical models.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - Cardinal pH model (asymmetric)\n    - Logistic growth for population density effects\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = Ks (half-saturation constant for substrate)\n    monod = s / (params[0] + s)\n    \n    # Temperature effect using asymmetric bell curve (Cardinal Temperature Model)\n    # params[1] = T_min, params[2] = T_max, params[3] = T_opt\n    T_min = params[1]\n    T_max = params[2]\n    T_opt = params[3]\n    \n    # Ensure temperature is within bounds\n    temp_safe = np.clip(temp, T_min + 0.01, T_max - 0.01)\n    \n    # Cardinal temperature model (Ratkowsky et al., 1983)\n    temp_effect = ((temp_safe - T_max) * (temp_safe - T_min)**2) / \\\n                  ((T_opt - T_min) * ((T_opt - T_min) * (temp_safe - T_opt) - \n                   (T_opt - T_max) * (T_opt + T_min - 2 * temp_safe)))\n    \n    # Clip to prevent negative values\n    temp_",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'temp_' is not defined",
+  "sample_time_seconds": 5.647481170017272,
+  "evaluate_time_seconds": 0.06885266304016113,
+  "usage": {
+    "prompt_tokens": 784,
+    "completion_tokens": 512,
+    "total_tokens": 1296,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 272
+  }
+}

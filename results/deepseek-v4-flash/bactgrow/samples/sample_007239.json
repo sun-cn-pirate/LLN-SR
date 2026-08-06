@@ -1,0 +1,22 @@
+{
+  "sample_order": 7239,
+  "round": 1810,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Temperature effect (asymmetric Arrhenius-type)\n    - pH effect (Gaussian)\n    - Population density inhibition (logistic)\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (typically 20-45°C for E. coli)\n        pH: pH level (typically 5-9 for E. coli)\n        params: [μmax, Ks, T_opt, T_width, T_asym, pH_opt, pH_width, K_density, n_density]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s/(Ks + s)\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric bell curve\n    # E. coli grows optimally at ~37°C, tolerates higher temps better than lower\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-(temp_diff**2) / (2 * params[3]**2)) * (1 + params[4] * np.tanh(temp_diff/params[3]))\n    \n    # pH effect - symmetric Gaussian centered at optimal pH (~7)\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Population density effect - logistic inhibition\n    # Growth decreases as population approaches carrying capacity\n    density",
+  "raw_response": "Looking at the problem, I need to model E. coli bacterial growth rate considering:\n- Population density (b) - affects growth through competition/inhibition\n- Substrate concentration (s) - follows Monod kinetics\n- Temperature (temp) - has optimal range with decline at extremes\n- pH level - has optimal range with decline at extremes\n\nThe key biological relationships are:\n1. **Monod kinetics** for substrate: μ = μmax * s/(Ks + s)\n2. **Temperature effect**: Asymmetric bell curve (E. coli grows better slightly above optimal than below)\n3. **pH effect**: Symmetric bell curve around optimal pH (~7)\n4. **Density dependence**: Logistic-type inhibition as population increases\n\nHere's my implementation:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Temperature effect (asymmetric Arrhenius-type)\n    - pH effect (Gaussian)\n    - Population density inhibition (logistic)\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (typically 20-45°C for E. coli)\n        pH: pH level (typically 5-9 for E. coli)\n        params: [μmax, Ks, T_opt, T_width, T_asym, pH_opt, pH_width, K_density, n_density]\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μmax * s/(Ks + s)\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect - asymmetric bell curve\n    # E. coli grows optimally at ~37°C, tolerates higher temps better than lower\n    temp_diff = temp - params[2]\n    temp_term = np.exp(-(temp_diff**2) / (2 * params[3]**2)) * (1 + params[4] * np.tanh(temp_diff/params[3]))\n    \n    # pH effect - symmetric Gaussian centered at optimal pH (~7)\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    # Population density effect - logistic inhibition\n    # Growth decreases as population approaches carrying capacity\n    density",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'density' is not defined",
+  "sample_time_seconds": 6.078022901900113,
+  "evaluate_time_seconds": 0.06865310668945312,
+  "usage": {
+    "prompt_tokens": 899,
+    "completion_tokens": 512,
+    "total_tokens": 1411,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 387
+  }
+}

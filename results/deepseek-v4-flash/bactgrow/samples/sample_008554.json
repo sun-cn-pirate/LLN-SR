@@ -1,0 +1,22 @@
+{
+  "sample_order": 8554,
+  "round": 2139,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological models.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    T_opt = params[5]       # Optimal temperature\n    pH_opt = params[6]      # Optimal pH\n    pH_width = params[7]    # pH tolerance width\n    b_threshold = params[8] # Minimum density for Allee effect\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (s + K_s)\n    \n    # Logistic growth with Allee effect\n    # At very low densities, growth is reduced\n    allee_term = np.maximum(b / (b + b_threshold), 0.1)  # Floor at 0.1\n    density_term = (1 - b / K_b) * allee_term\n    \n    # Temperature effect using Ratkowsky square-root model\n    # This better captures the sharp decline at temperature extremes\n    temp_normalized = np.maximum(temp - T_min, 0) * np.maximum(T_max - temp, 0)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate using biological knowledge:\n\n1. **Monod kinetics** for substrate limitation (saturation curve)\n2. **Logistic growth** for population density effects\n3. **Temperature response** - typically bell-shaped with optimal temperature\n4. **pH response** - also bell-shaped with an optimal pH\n\nThe key improvements I can make:\n\n- **Better temperature model**: Use the Ratkowsky square-root model which is more biologically accurate for bacterial growth\n- **Combined pH-temperature interaction**: These often interact in real systems\n- **More realistic density dependence**: Allee effects (low density can also limit growth)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological models.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Carrying capacity\n    T_min = params[3]       # Minimum temperature for growth\n    T_max = params[4]       # Maximum temperature for growth\n    T_opt = params[5]       # Optimal temperature\n    pH_opt = params[6]      # Optimal pH\n    pH_width = params[7]    # pH tolerance width\n    b_threshold = params[8] # Minimum density for Allee effect\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (s + K_s)\n    \n    # Logistic growth with Allee effect\n    # At very low densities, growth is reduced\n    allee_term = np.maximum(b / (b + b_threshold), 0.1)  # Floor at 0.1\n    density_term = (1 - b / K_b) * allee_term\n    \n    # Temperature effect using Ratkowsky square-root model\n    # This better captures the sharp decline at temperature extremes\n    temp_normalized = np.maximum(temp - T_min, 0) * np.maximum(T_max - temp, 0)\n    temp_term = np.sqrt(temp_normalized) / np.sqrt((T_opt - T_min) * (T_max - T_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.2760356911458075,
+  "evaluate_time_seconds": 0.06952142715454102,
+  "usage": {
+    "prompt_tokens": 934,
+    "completion_tokens": 512,
+    "total_tokens": 1446,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 38
+  }
+}

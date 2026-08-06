@@ -1,0 +1,22 @@
+{
+  "sample_order": 4784,
+  "round": 1196,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (optimal ~37°C)\n    - Asymmetric pH response (optimal ~7)\n    \n    Uses physically meaningful parameters with appropriate scaling.\n    \"\"\"\n    \n    # Logistic growth term: r*b*(1 - b/K)\n    # params[0] = intrinsic growth rate (r) \n    # params[1] = carrying capacity (K)\n    K = max(params[1], 1e-6)  # Avoid division by zero\n    logistic = params[0] * b * np.maximum(1 - b / K, 0)\n    \n    # Monod kinetics: s/(Ks + s)\n    # params[2] = half-saturation constant (Ks)\n    Ks = max(params[2], 1e-6)\n    monod = s / (Ks + s)\n    \n    # Temperature response using beta function (asymmetric Gaussian)\n    # params[3] = temperature sensitivity below optimum\n    # params[4] = temperature sensitivity above optimum\n    T_opt = 37.0\n    temp_resp = np.exp(-((temp - T_opt) ** 2) / (2 * params[3] ** 2)) * (temp <= T_opt) + \\\n                np.exp(-((temp - T_opt) ** 2) / (2 * params[4] ** 2)) * (temp > T_opt)\n    \n    # pH response using beta function (asymmetric Gaussian)\n    # params[5] = pH sensitivity below optimum\n    # params[6] = pH sensitivity above optimum\n    pH_opt = 7.0",
+  "raw_response": "Looking at the physical relationships in E. coli bacterial growth:\n- Population density affects growth through logistic dynamics (carrying capacity)\n- Substrate concentration follows Monod kinetics (limiting nutrient)\n- Temperature has optimal range (~37°C for E. coli)\n- pH has optimal range (~7 for E. coli)\n\nThe factors should combine multiplicatively since they represent independent constraints. Here's the implementation:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth with carrying capacity\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response (optimal ~37°C)\n    - Asymmetric pH response (optimal ~7)\n    \n    Uses physically meaningful parameters with appropriate scaling.\n    \"\"\"\n    \n    # Logistic growth term: r*b*(1 - b/K)\n    # params[0] = intrinsic growth rate (r) \n    # params[1] = carrying capacity (K)\n    K = max(params[1], 1e-6)  # Avoid division by zero\n    logistic = params[0] * b * np.maximum(1 - b / K, 0)\n    \n    # Monod kinetics: s/(Ks + s)\n    # params[2] = half-saturation constant (Ks)\n    Ks = max(params[2], 1e-6)\n    monod = s / (Ks + s)\n    \n    # Temperature response using beta function (asymmetric Gaussian)\n    # params[3] = temperature sensitivity below optimum\n    # params[4] = temperature sensitivity above optimum\n    T_opt = 37.0\n    temp_resp = np.exp(-((temp - T_opt) ** 2) / (2 * params[3] ** 2)) * (temp <= T_opt) + \\\n                np.exp(-((temp - T_opt) ** 2) / (2 * params[4] ** 2)) * (temp > T_opt)\n    \n    # pH response using beta function (asymmetric Gaussian)\n    # params[5] = pH sensitivity below optimum\n    # params[6] = pH sensitivity above optimum\n    pH_opt = 7.0\n    pH_resp = np.exp(-((pH -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.049774122890085,
+  "evaluate_time_seconds": 0.06945347785949707,
+  "usage": {
+    "prompt_tokens": 642,
+    "completion_tokens": 512,
+    "total_tokens": 1154,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 2
+  }
+}

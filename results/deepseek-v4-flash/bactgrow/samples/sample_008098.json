@@ -1,0 +1,22 @@
+{
+  "sample_order": 8098,
+  "round": 2025,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Complete bacterial growth rate model based on Monod kinetics and environmental factors.\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, Kd, b_max]\n        \n    Returns:\n        Growth rate array\n    \"\"\"\n    \n    # Monod kinetics: substrate limitation (saturating)\n    # μ = μmax * s / (Ks + s)\n    substrate_term = s / (params[1] + np.maximum(s, 1e-10))\n    \n    # Temperature effect: cardinal temperature model (asymmetric)\n    # Below optimal: Arrhenius-like increase\n    # Above optimal: rapid decrease\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # Asymmetric temperature response\n    temp_low = (temp < T_opt)\n    temp_high = (temp >= T_opt)\n    \n    temp_term = np.zeros_like(temp)\n    temp_term[temp_low] = np.exp(-((temp[temp_low] - T_opt)**2) / (2 * T_width**2))\n    temp_term[temp_high] = np.exp(-((temp[temp_high] - T_opt)**2) / (T_width**2))\n    \n    # pH effect: optimal pH with symmetric Gaussian response\n    ph_diff = pH - params[4]\n    ph_term = np.exp(-(ph_diff**2) / (2 * params[5]**2))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on biological principles. The key factors affecting E. coli growth are:\n\n1. **Substrate concentration** - follows Monod kinetics (saturation curve)\n2. **Temperature** - has optimal range, decreases at extremes (Gaussian-like)\n3. **pH** - has optimal range, decreases at extremes (Gaussian-like)  \n4. **Population density** - logistic growth limitation (carrying capacity)\n\nThe original `equation_v0` already captures these effects well. Let me provide an improved version that's more physically accurate:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Complete bacterial growth rate model based on Monod kinetics and environmental factors.\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μmax, Ks, T_opt, T_width, pH_opt, pH_width, Kd, b_max]\n        \n    Returns:\n        Growth rate array\n    \"\"\"\n    \n    # Monod kinetics: substrate limitation (saturating)\n    # μ = μmax * s / (Ks + s)\n    substrate_term = s / (params[1] + np.maximum(s, 1e-10))\n    \n    # Temperature effect: cardinal temperature model (asymmetric)\n    # Below optimal: Arrhenius-like increase\n    # Above optimal: rapid decrease\n    T_opt = params[2]\n    T_width = params[3]\n    \n    # Asymmetric temperature response\n    temp_low = (temp < T_opt)\n    temp_high = (temp >= T_opt)\n    \n    temp_term = np.zeros_like(temp)\n    temp_term[temp_low] = np.exp(-((temp[temp_low] - T_opt)**2) / (2 * T_width**2))\n    temp_term[temp_high] = np.exp(-((temp[temp_high] - T_opt)**2) / (T_width**2))\n    \n    # pH effect: optimal pH with symmetric Gaussian response\n    ph_diff = pH - params[4]\n    ph_term = np.exp(-(ph_diff**2) / (2 * params[5]**2))\n    \n    # Logistic growth limitation with carrying capacity\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.260915188118815,
+  "evaluate_time_seconds": 0.06971526145935059,
+  "usage": {
+    "prompt_tokens": 688,
+    "completion_tokens": 512,
+    "total_tokens": 1200,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 176
+  }
+}

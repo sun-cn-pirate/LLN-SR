@@ -1,0 +1,22 @@
+{
+  "sample_order": 5777,
+  "round": 1445,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv - δv|v| + F₀·sin(ωt + φ)\n    where the driving force is expressed through state variables\n    \"\"\"\n    \n    # Linear restoring force (spring force): -ω₀²·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag): -δ·v·|v|\n    # This captures velocity-dependent damping that's not purely linear\n    quadratic_damping = -params[6] * v * np.abs(v)\n    \n    # Driving force: F₀·sin(ωt + φ)\n    # Since we don't have explicit time, we use a phase that depends on the state\n    # The combination of position and velocity captures the phase of the oscillation\n    # This is an approximation that works well for a single-frequency driving force\n    phase = params[4] * x + params[5] * v\n    driving_force = params[3] * np.sin(phase)",
+  "raw_response": "Looking at the problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator with driving force. The system has:\n\n1. **Linear restoring force** (spring force): -ω₀²x\n2. **Nonlinear restoring force** (Duffing term): -βx³\n3. **Damping**: -γv (linear) and possibly nonlinear terms\n4. **Driving force**: periodic external force\n\nThe key insight is that for a driven oscillator, we need to capture both the state dependencies (position and velocity) and the time-dependent forcing. Since we only have access to x and v, I'll need to express the driving force in terms of these state variables.\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - βx³ - γv - δv|v| + F₀·sin(ωt + φ)\n    where the driving force is expressed through state variables\n    \"\"\"\n    \n    # Linear restoring force (spring force): -ω₀²·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -β·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic drag): -δ·v·|v|\n    # This captures velocity-dependent damping that's not purely linear\n    quadratic_damping = -params[6] * v * np.abs(v)\n    \n    # Driving force: F₀·sin(ωt + φ)\n    # Since we don't have explicit time, we use a phase that depends on the state\n    # The combination of position and velocity captures the phase of the oscillation\n    # This is an approximation that works well for a single-frequency driving force\n    phase = params[4] * x + params[5] * v\n    driving_force = params[3] * np.sin(phase)\n    \n    # Additional higher-order nonlinearity (quintic term) for stronger nonlinearity\n    # -ε·x",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.361448273994029,
+  "evaluate_time_seconds": 0.07322525978088379,
+  "usage": {
+    "prompt_tokens": 851,
+    "completion_tokens": 512,
+    "total_tokens": 1363,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 851
+  }
+}

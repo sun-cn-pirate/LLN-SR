@@ -1,0 +1,22 @@
+{
+  "sample_order": 8897,
+  "round": 2225,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved E. coli growth rate model with more realistic biological relationships\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [mu_max, K_s, K_b, T_opt, T_width, pH_opt, pH_width, n, m, interaction]\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth with carrying capacity\n    K_b = params[2]\n    population_term = np.maximum(0.001, (1 - b / K_b))\n    \n    # Temperature effect - asymmetric response (cardinal temperature model)\n    T_opt = params[3]\n    T_min = T_opt - 3*params[4]  # minimum growth temperature\n    T_max = T_opt + 2*params[4]  # maximum growth temperature\n    \n    # Asymmetric temperature response\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = ((temp[mask] - T_min) * (T_max - temp[mask])) / ((T_opt - T_min) * (T_max - T_opt))\n    temp_term = np.maximum(0, temp_term)\n    \n    # pH effect - using a sharper response curve\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 4) / (2 * pH_width ** 4))",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n1. Population density (logistic growth)\n2. Substrate concentration (Monod kinetics)\n3. Temperature (optimal ~37°C)\n4. pH level (optimal ~7)\n\nThe current equations already capture these key biological relationships. Let me improve upon them by:\n\n1. Adding more flexibility to the temperature and pH responses\n2. Including potential synergistic effects\n3. Making the logistic term more realistic\n\nHere's an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved E. coli growth rate model with more realistic biological relationships\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [mu_max, K_s, K_b, T_opt, T_width, pH_opt, pH_width, n, m, interaction]\n    \"\"\"\n    mu_max = params[0]\n    K_s = params[1]\n    \n    # Monod term for substrate limitation\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth with carrying capacity\n    K_b = params[2]\n    population_term = np.maximum(0.001, (1 - b / K_b))\n    \n    # Temperature effect - asymmetric response (cardinal temperature model)\n    T_opt = params[3]\n    T_min = T_opt - 3*params[4]  # minimum growth temperature\n    T_max = T_opt + 2*params[4]  # maximum growth temperature\n    \n    # Asymmetric temperature response\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_term[mask] = ((temp[mask] - T_min) * (T_max - temp[mask])) / ((T_opt - T_min) * (T_max - T_opt))\n    temp_term = np.maximum(0, temp_term)\n    \n    # pH effect - using a sharper response curve\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 4) / (2 * pH_width ** 4))\n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.397167107090354,
+  "evaluate_time_seconds": 0.06999397277832031,
+  "usage": {
+    "prompt_tokens": 826,
+    "completion_tokens": 512,
+    "total_tokens": 1338,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 314
+  }
+}

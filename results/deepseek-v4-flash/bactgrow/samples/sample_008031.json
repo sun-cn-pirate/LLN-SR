@@ -1,0 +1,22 @@
+{
+  "sample_order": 8031,
+  "round": 2008,
+  "island_id": 6,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μ_max * s / (Ks + s)\n    # params[0] = maximum specific growth rate (μ_max) \n    # params[1] = half-saturation constant (Ks)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using asymmetric Gaussian model\n    # params[2] = optimal temperature (~37°C for E. coli)\n    # params[3] = temperature sensitivity below optimum\n    # params[4] = temperature sensitivity above optimum  \n    temp_diff = temp - params[2]\n    temp_effect = np.where(temp_diff < 0, \n                          np.exp(-(temp_diff ** 2) / (2 * params[3] ** 2)),\n                          np.exp(-(temp_diff ** 2) / (2 * params[4] ** 2)))\n    \n    # pH effect using modified Gaussian with wider tolerance\n    # params[5] = optimal pH (~7.0 for E. coli)\n    # params[6] = pH sensitivity\n    # Using a smoother response curve that doesn't drop to zero too quickly\n    ph_effect = np.exp(-((pH - params[5]) ** 2) / (2 * params[6] ** 2))",
+  "raw_response": "Looking at the problem, we need to model E. coli bacterial growth rate considering:\n1. Population density (b) - logistic growth limitation\n2. Substrate concentration (s) - Monod kinetics\n3. Temperature (temp) - optimal temperature with Gaussian response\n4. pH level - optimal pH with Gaussian response\n\nThe current equations (v0, v1) have similar structures but can be improved:\n\n**Key improvements for v2:**\n1. Temperature should have a more realistic asymmetric response (growth drops faster above optimum)\n2. pH response should account for the fact that E. coli prefers slightly basic conditions\n3. The interaction between temperature and pH could be multiplicative but with proper scaling\n4. The density effect should be more gradual at low densities\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # μ = μ_max * s / (Ks + s)\n    # params[0] = maximum specific growth rate (μ_max) \n    # params[1] = half-saturation constant (Ks)\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using asymmetric Gaussian model\n    # params[2] = optimal temperature (~37°C for E. coli)\n    # params[3] = temperature sensitivity below optimum\n    # params[4] = temperature sensitivity above optimum  \n    temp_diff = temp - params[2]\n    temp_effect = np.where(temp_diff < 0, \n                          np.exp(-(temp_diff ** 2) / (2 * params[3] ** 2)),\n                          np.exp(-(temp_diff ** 2) / (2 * params[4] ** 2)))\n    \n    # pH effect using modified Gaussian with wider tolerance\n    # params[5] = optimal pH (~7.0 for E. coli)\n    # params[6] = pH sensitivity\n    # Using a smoother response curve that doesn't drop to zero too quickly\n    ph_effect = np.exp(-((pH - params[5]) ** 2) / (2 * params[6] ** 2))\n    \n    # Population density limitation using logistic growth\n    # params[7] = carrying capacity (",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.919543066062033,
+  "evaluate_time_seconds": 0.07134819030761719,
+  "usage": {
+    "prompt_tokens": 1016,
+    "completion_tokens": 512,
+    "total_tokens": 1528,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 120
+  }
+}

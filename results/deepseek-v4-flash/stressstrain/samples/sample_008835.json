@@ -1,0 +1,22 @@
+{
+  "sample_order": 8835,
+  "round": 2209,
+  "island_id": 2,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Improved stress model for aluminum rod considering:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield stress\n    - Smooth elastic-plastic transition\n    - Strain hardening in plastic region\n    \n    Physical model:\n    σ = E(T)·ε  for ε ≤ ε_y(T)  (elastic)\n    σ = σ_y(T) + K(T)·(ε-ε_y)^n  for ε > ε_y(T)  (plastic)\n    \n    Where:\n    E(T) = E₀·(1 - α·ΔT)\n    σ_y(T) = σ_y₀·(1 - β·ΔT)\n    K(T) = K₀·(1 - γ·ΔT)\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temp (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temp (MPa)\n    beta = params[4]         # Temperature coefficient for yield stress (1/K)\n    K0 = params[5]           # Strength coefficient at reference temp (MPa)\n    n = params[6]            # Strain hardening exponent\n    gamma = params[7]        # Temperature coefficient for strength coefficient (1/K)\n    \n    # Temperature difference from reference\n    delta_T = temp - T_ref\n    \n    # Temperature-dependent properties (linear degradation)\n    E = E0 * (1 - alpha_E * delta_T)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod under both elastic and plastic deformation, with temperature dependence. The key physical relationships are:\n\n1. **Elastic region**: Hooke's law (σ = Eε) where E depends on temperature\n2. **Plastic region**: Material hardening behavior (power law: σ = Kεⁿ)\n3. **Temperature effects**: Material properties typically degrade with increasing temperature\n\nThe current versions have some issues:\n- v0 is too simplistic (linear in both variables)\n- v1 has a decent structure but the transition might not be smooth enough\n\nLet me create an improved version with better physical modeling:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Improved stress model for aluminum rod considering:\n    - Temperature-dependent elastic modulus\n    - Temperature-dependent yield stress\n    - Smooth elastic-plastic transition\n    - Strain hardening in plastic region\n    \n    Physical model:\n    σ = E(T)·ε  for ε ≤ ε_y(T)  (elastic)\n    σ = σ_y(T) + K(T)·(ε-ε_y)^n  for ε > ε_y(T)  (plastic)\n    \n    Where:\n    E(T) = E₀·(1 - α·ΔT)\n    σ_y(T) = σ_y₀·(1 - β·ΔT)\n    K(T) = K₀·(1 - γ·ΔT)\n    \"\"\"\n    \n    # Physical parameters\n    E0 = params[0]           # Young's modulus at reference temp (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temp (MPa)\n    beta = params[4]         # Temperature coefficient for yield stress (1/K)\n    K0 = params[5]           # Strength coefficient at reference temp (MPa)\n    n = params[6]            # Strain hardening exponent\n    gamma = params[7]        # Temperature coefficient for strength coefficient (1/K)\n    \n    # Temperature difference from reference\n    delta_T = temp - T_ref\n    \n    # Temperature-dependent properties (linear degradation)\n    E = E0 * (1 - alpha_E * delta_T)\n    sigma_y = sigma_y0 *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 8.560912881046534,
+  "evaluate_time_seconds": 0.06506061553955078,
+  "usage": {
+    "prompt_tokens": 655,
+    "completion_tokens": 512,
+    "total_tokens": 1167,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 399
+  }
+}

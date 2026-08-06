@@ -1,0 +1,22 @@
+{
+  "sample_order": 4146,
+  "round": 1037,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved E. coli growth rate model with more realistic biological constraints\"\"\"\n    \n    # Logistic growth term: specific growth rate decreases linearly with population\n    # params[0] = maximum specific growth rate (1/hr)\n    # params[1] = carrying capacity\n    logistic = params[0] * (1 - b / params[1])\n    \n    # Monod kinetics: substrate limitation with saturation\n    # params[2] = half-saturation constant\n    monod = s / (params[2] + s)\n    \n    # Asymmetric temperature response (Cardinal Temperature Model)\n    # params[3] = T_min (minimum growth temperature ~8°C)\n    # params[4] = T_max (maximum growth temperature ~48°C)\n    T_min = params[3]\n    T_max = params[4]\n    T_opt = 37.0\n    \n    # Cardinal temperature model with inflection\n    temp_resp = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)",
+  "raw_response": "We need to think carefully about what makes biological sense for E. coli growth. \n\nThe key insight is that E. coli growth typically follows:\n1. **Logistic growth** for population density (self-limiting)\n2. **Monod kinetics** for substrate (nutrient limitation)\n3. **Temperature response** - E. coli has a sharp optimum around 37°C, but it's not perfectly symmetric - growth drops faster at high temps than low temps\n4. **pH response** - E. coli prefers neutral pH (6.5-7.5) but can tolerate a range\n\nHowever, the original equation_v0 has some issues:\n- The logistic term `b * (1 - b/K)` gives growth that's proportional to b, but typically we want growth *rate* per unit biomass, so we should have `r * (1 - b/K)` instead\n- The temperature response should be asymmetric (arrhenius-type at low temps, denaturation at high temps)\n- The pH response should be broader\n\nLet me create an improved version:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved E. coli growth rate model with more realistic biological constraints\"\"\"\n    \n    # Logistic growth term: specific growth rate decreases linearly with population\n    # params[0] = maximum specific growth rate (1/hr)\n    # params[1] = carrying capacity\n    logistic = params[0] * (1 - b / params[1])\n    \n    # Monod kinetics: substrate limitation with saturation\n    # params[2] = half-saturation constant\n    monod = s / (params[2] + s)\n    \n    # Asymmetric temperature response (Cardinal Temperature Model)\n    # params[3] = T_min (minimum growth temperature ~8°C)\n    # params[4] = T_max (maximum growth temperature ~48°C)\n    T_min = params[3]\n    T_max = params[4]\n    T_opt = 37.0\n    \n    # Cardinal temperature model with inflection\n    temp_resp = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    temp_resp[mask] = ((temp[mask] - T_max) * (temp[mask] - T_min)**2) / \\\n                     ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.7831372688524425,
+  "evaluate_time_seconds": 0.1135566234588623,
+  "usage": {
+    "prompt_tokens": 625,
+    "completion_tokens": 512,
+    "total_tokens": 1137,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 113
+  }
+}

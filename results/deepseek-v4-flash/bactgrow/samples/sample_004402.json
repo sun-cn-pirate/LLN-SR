@@ -1,0 +1,22 @@
+{
+  "sample_order": 4402,
+  "round": 1101,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with logistic population term\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Population density term (logistic growth)\n    K_b = params[2]  # carrying capacity\n    population_term = (1 - b / K_b)\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    return mu_max * monod_term * population_term * temp_term * ph_term",
+  "raw_response": "Looking at this problem, I need to find a mathematical function that represents bacterial growth rate with inputs of population density (b), substrate concentration (s), temperature, and pH level.\n\nThe physical relationships are:\n- Growth rate typically follows Monod kinetics with substrate concentration\n- Population density can inhibit growth at high densities (logistic growth)\n- Temperature and pH typically have optimal ranges with decreased growth away from optima\n\nThe current versions use Monod kinetics with Gaussian temperature and pH effects, but they don't include the population density term. Let me improve this by adding a logistic term for population density:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with logistic population term\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Population density term (logistic growth)\n    K_b = params[2]  # carrying capacity\n    population_term = (1 - b / K_b)\n    \n    # Temperature effect (Gaussian)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    return mu_max * monod_term * population_term * temp_term * ph_term\n```\n\nThis improved version:\n1. **Monod kinetics** for substrate concentration - captures how growth increases with substrate but saturates\n2. **Logistic population term** - captures how high population density inhibits growth\n3. **Gaussian temperature** - captures optimal temperature with decreased growth at temperature extremes\n4. **Gaussian pH effect** - captures optimal pH with decreased growth at pH extremes\n\nThe function multiplies these effects together, which is physically reasonable since they represent independent factors affecting growth rate.",
+  "score": -0.020907818292879982,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.066461201291531,
+  "evaluate_time_seconds": 0.10248923301696777,
+  "usage": {
+    "prompt_tokens": 708,
+    "completion_tokens": 477,
+    "total_tokens": 1185,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 324
+  }
+}

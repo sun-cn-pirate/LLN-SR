@@ -1,0 +1,22 @@
+{
+  "sample_order": 6417,
+  "round": 1605,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Bacterial growth rate model combining multiple environmental factors.\n    \n    Args:\n        b: Population density\n        s: Substrate concentration  \n        temp: Temperature\n        pH: pH level\n        params: [mu_max, Ks, T_opt, T_width, pH_opt, pH_width, K_capacity, T_min, T_max]\n    \n    Returns:\n        Growth rate array\n    \"\"\"\n    # Monod kinetics for substrate limitation\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model (more realistic than Gaussian)\n    # This creates a curve that rises to optimum then falls to zero at T_max\n    T_opt = params[2]\n    T_width = params[3]\n    T_min = params[7] if len(params) > 7 else 5.0\n    T_max = params[8] if len(params) > 8 else 50.0\n    \n    # Using a modified Gaussian that goes to zero at T_min and T_max\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    # Multiply by a function that ensures zero at T_min and T_max\n    temp_term *= (temp > T_min) * (temp < T_max)\n    # Sharpen the edges\n    temp_term *= np.minimum(1, (temp - T_min) / 2) * np.minimum(1, (T_max - temp) / 2)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. Population density (b) - affects growth through logistic/carrying capacity\n2. Substrate concentration (s) - Monod kinetics for substrate limitation\n3. Temperature (temp) - optimal temperature range\n4. pH level (pH) - optimal pH range\n\nThe physical relationships suggest:\n- **Substrate**: Monod kinetics (Michaelis-Menten type): s/(Ks + s)\n- **Population density**: Logistic growth limiting: (1 - b/K)\n- **Temperature**: Optimal curve (Gaussian or cardinal temperature model)\n- **pH**: Optimal curve (Gaussian around optimal pH)\n\nHere's my improved equation:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Bacterial growth rate model combining multiple environmental factors.\n    \n    Args:\n        b: Population density\n        s: Substrate concentration  \n        temp: Temperature\n        pH: pH level\n        params: [mu_max, Ks, T_opt, T_width, pH_opt, pH_width, K_capacity, T_min, T_max]\n    \n    Returns:\n        Growth rate array\n    \"\"\"\n    # Monod kinetics for substrate limitation\n    substrate_term = s / (params[1] + s)\n    \n    # Temperature effect using cardinal temperature model (more realistic than Gaussian)\n    # This creates a curve that rises to optimum then falls to zero at T_max\n    T_opt = params[2]\n    T_width = params[3]\n    T_min = params[7] if len(params) > 7 else 5.0\n    T_max = params[8] if len(params) > 8 else 50.0\n    \n    # Using a modified Gaussian that goes to zero at T_min and T_max\n    temp_term = np.exp(-((temp - T_opt)**2) / (2 * T_width**2))\n    # Multiply by a function that ensures zero at T_min and T_max\n    temp_term *= (temp > T_min) * (temp < T_max)\n    # Sharpen the edges\n    temp_term *= np.minimum(1, (temp - T_min) / 2) * np.minimum(1, (T_max - temp) / 2)\n    \n    # pH effect (Gaussian centered",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.002322542015463,
+  "evaluate_time_seconds": 0.07263803482055664,
+  "usage": {
+    "prompt_tokens": 648,
+    "completion_tokens": 512,
+    "total_tokens": 1160,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 392
+  }
+}

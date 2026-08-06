@@ -1,0 +1,22 @@
+{
+  "sample_order": 4113,
+  "round": 1029,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v0` incorporating biological growth kinetics.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    Ks = params[0]  # half-saturation constant\n    substrate_term = s / (Ks + s)\n    \n    # Logistic growth term for population density effects\n    K_capacity = params[1]  # carrying capacity\n    density_term = (1 - b / K_capacity)\n    \n    # Temperature effect (cardinal temperature model)\n    T_min = params[2]  # minimum growth temperature\n    T_max = params[3]  # maximum growth temperature\n    T_opt = params[4]  # optimal growth temperature\n    temp_term = ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n    \n    # pH effect (bell-shaped curve)\n    pH_opt = params[5]  # optimal pH\n    pH_range = params[6]  # pH tolerance range\n    pH_term = np.exp(-0.5 * ((pH - pH_opt) / pH_range)**2)\n    \n    # Maximum growth rate\n    mu_max = params[7]\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * np.maximum(density_term, 0) * np.maximum(temp_term, 0) * pH_term\n    \n    return growth_rate",
+  "raw_response": "I'll approach this systematically by considering the biological principles of bacterial growth.\n\nThe key physical relationships for E. coli growth rate are:\n\n1. **Monod kinetics**: Growth rate depends on substrate concentration as μ = μmax * s/(Ks + s) (saturating relationship)\n2. **Population density effects**: Logistic growth - growth rate decreases at high densities due to resource limitation\n3. **Temperature**: Arrhenius-like relationship with optimal temperature (typically ~37°C for E. coli)\n4. **pH**: Optimal pH around 7.0 with decline at extremes\n\nHere's my improved equation:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v0` incorporating biological growth kinetics.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    Ks = params[0]  # half-saturation constant\n    substrate_term = s / (Ks + s)\n    \n    # Logistic growth term for population density effects\n    K_capacity = params[1]  # carrying capacity\n    density_term = (1 - b / K_capacity)\n    \n    # Temperature effect (cardinal temperature model)\n    T_min = params[2]  # minimum growth temperature\n    T_max = params[3]  # maximum growth temperature\n    T_opt = params[4]  # optimal growth temperature\n    temp_term = ((temp - T_max) * (temp - T_min)**2) / ((T_opt - T_min) * ((T_opt - T_min) * (temp - T_opt) - (T_opt - T_max) * (T_opt + T_min - 2*temp)))\n    \n    # pH effect (bell-shaped curve)\n    pH_opt = params[5]  # optimal pH\n    pH_range = params[6]  # pH tolerance range\n    pH_term = np.exp(-0.5 * ((pH - pH_opt) / pH_range)**2)\n    \n    # Maximum growth rate\n    mu_max = params[7]\n    \n    # Combine all factors\n    growth_rate = mu_max * substrate_term * np.maximum(density_term, 0) * np.maximum(temp_term, 0) * pH_term\n    \n    return growth_rate\n```\n\nThis model captures:\n- **Monod kinetics**",
+  "score": null,
+  "valid": false,
+  "error_reason": "score_is_not_numeric",
+  "sample_time_seconds": 4.886505029164255,
+  "evaluate_time_seconds": 0.0699317455291748,
+  "usage": {
+    "prompt_tokens": 328,
+    "completion_tokens": 512,
+    "total_tokens": 840,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 72
+  }
+}

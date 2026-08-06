@@ -1,0 +1,22 @@
+{
+  "sample_order": 4492,
+  "round": 1123,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic environmental effects.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity (width of optimal range)\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_density = params[6]   # Carrying capacity (density inhibition)\n    n = params[7]           # Hill coefficient for sharper transitions\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect - asymmetric Gaussian (sharper drop at high temps)\n    temp_diff = temp - T_opt\n    temp_term = np.exp(-(temp_diff**2) / (2 * T_width**2))\n    # Additional penalty for very high temperatures (protein denaturation)\n    temp_term *= np.where(temp > T_opt + T_width, np.exp(-((temp - T_opt - T_width)**2) / (T_width**2)), 1.0)\n    \n    # pH effect - Gaussian with width parameter\n    pH_diff = pH - pH_opt",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering the physical relationships:\n\n1. **Population density (b)**: Higher density typically reduces growth rate (logistic/carrying capacity effect)\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal range with decreased growth at extremes (Gaussian-like)\n4. **pH level**: Also has an optimal range with decreased growth at extremes (Gaussian-like)\n\nThe key physical relationships:\n- Monod equation: μ = μ_max * s/(K_s + s) for substrate limitation\n- Temperature and pH follow optimum curves (not monotonic)\n- Density-dependent inhibition\n\nLet me create an improved version that captures these relationships more accurately:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic environmental effects.\"\"\"\n    \n    # Extract parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    T_opt = params[2]       # Optimal temperature\n    T_width = params[3]     # Temperature sensitivity (width of optimal range)\n    pH_opt = params[4]      # Optimal pH\n    pH_width = params[5]    # pH sensitivity\n    K_density = params[6]   # Carrying capacity (density inhibition)\n    n = params[7]           # Hill coefficient for sharper transitions\n    \n    # Monod kinetics for substrate limitation\n    substrate_term = s / (K_s + s)\n    \n    # Temperature effect - asymmetric Gaussian (sharper drop at high temps)\n    temp_diff = temp - T_opt\n    temp_term = np.exp(-(temp_diff**2) / (2 * T_width**2))\n    # Additional penalty for very high temperatures (protein denaturation)\n    temp_term *= np.where(temp > T_opt + T_width, np.exp(-((temp - T_opt - T_width)**2) / (T_width**2)), 1.0)\n    \n    # pH effect - Gaussian with width parameter\n    pH_diff = pH - pH_opt\n    pH_term = np.exp(-(pH_diff**2",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.288278100080788,
+  "evaluate_time_seconds": 0.06766748428344727,
+  "usage": {
+    "prompt_tokens": 829,
+    "completion_tokens": 512,
+    "total_tokens": 1341,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 61
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 8281,
+  "round": 2071,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved Ramberg-Osgood model with explicit elastic-plastic transition\"\"\"\n    \n    # Extract parameters\n    E_ref = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]      # Reference temperature (K)\n    sigma_y_ref = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4]    # Temperature coefficient for yield stress (1/K)\n    n = params[5]          # Strain hardening exponent\n    beta = params[6]       # Transition sharpness parameter\n    \n    # Temperature-dependent properties\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y_ref * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.1)\n    sigma_y = np.maximum(sigma_y, 0.1)\n    \n    # Handle sign of strain for compression/tension\n    strain_sign = np.sign(strain)\n    abs_strain = np.abs(strain)\n    \n    # Calculate elastic strain limit\n    eps_y = sigma_y / E\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a hyperbolic tangent for smooth transition\n    transition = 0.5 * (1 + np.tanh(beta * (abs_strain - eps_y) / eps_y))\n    \n    # Elastic stress (linear)\n    stress_elastic = E * abs_strain",
+  "raw_response": "Looking at the problem, I need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. The Ramberg-Osgood model is a good starting point, but let me think about improvements:\n\n1. The current model assumes smooth transition, but real materials have a distinct yield point\n2. We might need separate elastic and plastic formulations\n3. Temperature effects on material properties need careful handling\n\nLet me create an improved version that better captures the physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved Ramberg-Osgood model with explicit elastic-plastic transition\"\"\"\n    \n    # Extract parameters\n    E_ref = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]      # Reference temperature (K)\n    sigma_y_ref = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4]    # Temperature coefficient for yield stress (1/K)\n    n = params[5]          # Strain hardening exponent\n    beta = params[6]       # Transition sharpness parameter\n    \n    # Temperature-dependent properties\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y_ref * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.1)\n    sigma_y = np.maximum(sigma_y, 0.1)\n    \n    # Handle sign of strain for compression/tension\n    strain_sign = np.sign(strain)\n    abs_strain = np.abs(strain)\n    \n    # Calculate elastic strain limit\n    eps_y = sigma_y / E\n    \n    # Smooth transition between elastic and plastic regions\n    # Using a hyperbolic tangent for smooth transition\n    transition = 0.5 * (1 + np.tanh(beta * (abs_strain - eps_y) / eps_y))\n    \n    # Elastic stress (linear)\n    stress_elastic = E * abs_strain\n    \n    # Plastic stress (using Ramberg-Osgood in plastic region)\n    # Modified to ensure continuity at yield point\n    stress_plastic = sigma_y * (1 + (n * (abs_strain - eps_y) / eps_y",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.2185374572873116,
+  "evaluate_time_seconds": 0.06474184989929199,
+  "usage": {
+    "prompt_tokens": 883,
+    "completion_tokens": 512,
+    "total_tokens": 1395,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 115
+  }
+}

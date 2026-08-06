@@ -1,0 +1,22 @@
+{
+  "sample_order": 8334,
+  "round": 2084,
+  "island_id": 2,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with realistic E. coli growth kinetics.\n    \n    Structure combines:\n    - Logistic growth with carrying capacity (population density)\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal at 37°C)\n    - Gaussian pH response (optimal at 7.0)\n    - All factors multiply together\n    \n    Parameters:\n    params[0]: Maximum growth rate (mu_max)\n    params[1]: Carrying capacity (K)\n    params[2]: Half-saturation constant for substrate (Ks)\n    params[3]: Temperature sensitivity width (sigma_temp)\n    params[4]: pH sensitivity width (sigma_pH)\n    \"\"\"\n    \n    # Extract parameters with defaults\n    mu_max = params[0] if len(params) > 0 else 1.0\n    K = params[1] if len(params) > 1 else 10.0\n    Ks = params[2] if len(params) > 2 else 0.5\n    sigma_temp = params[3] if len(params) > 3 else 5.0\n    sigma_pH = params[4] if len(params) > 4 else 0.5\n    \n    # Logistic growth term (normalized to avoid negative values)\n    # b > 0, K > 0 ensures this term is bounded\n    logistic_term = b * (1 - np.minimum(b / K, 1.0)) / K\n    \n    # Monod kinetics for substrate (s >= 0, Ks > 0)\n    monod_term = s / (Ks + np.maximum(s, 0))",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. Let me analyze the key relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics with carrying capacity\n2. **Substrate concentration (s)**: Monod kinetics describes substrate-limited growth\n3. **Temperature (temp)**: E. coli has optimal growth near 37°C with decline at extremes\n4. **pH level**: Optimal near 7.0 with decline at acidic/alkaline extremes\n\nThe structure should combine these factors multiplicatively since they're independent environmental constraints:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with realistic E. coli growth kinetics.\n    \n    Structure combines:\n    - Logistic growth with carrying capacity (population density)\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal at 37°C)\n    - Gaussian pH response (optimal at 7.0)\n    - All factors multiply together\n    \n    Parameters:\n    params[0]: Maximum growth rate (mu_max)\n    params[1]: Carrying capacity (K)\n    params[2]: Half-saturation constant for substrate (Ks)\n    params[3]: Temperature sensitivity width (sigma_temp)\n    params[4]: pH sensitivity width (sigma_pH)\n    \"\"\"\n    \n    # Extract parameters with defaults\n    mu_max = params[0] if len(params) > 0 else 1.0\n    K = params[1] if len(params) > 1 else 10.0\n    Ks = params[2] if len(params) > 2 else 0.5\n    sigma_temp = params[3] if len(params) > 3 else 5.0\n    sigma_pH = params[4] if len(params) > 4 else 0.5\n    \n    # Logistic growth term (normalized to avoid negative values)\n    # b > 0, K > 0 ensures this term is bounded\n    logistic_term = b * (1 - np.minimum(b / K, 1.0)) / K\n    \n    # Monod kinetics for substrate (s >= 0, Ks > 0)\n    monod_term = s / (Ks + np.maximum(s, 0))\n    \n    # Temperature response -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.88780700834468,
+  "evaluate_time_seconds": 0.06958770751953125,
+  "usage": {
+    "prompt_tokens": 974,
+    "completion_tokens": 512,
+    "total_tokens": 1486,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 974
+  }
+}

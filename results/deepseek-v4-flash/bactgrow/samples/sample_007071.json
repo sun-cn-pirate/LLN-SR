@@ -1,0 +1,22 @@
+{
+  "sample_order": 7071,
+  "round": 1768,
+  "island_id": 1,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. coli growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - pH inhibition (Gaussian)\n    - Logistic density dependence\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (°C)\n        pH: pH level\n        params: [mu_max, K_s, T_min, T_opt, T_max, pH_opt, pH_sigma, K_density]\n    \"\"\"\n    \n    # Monod substrate limitation\n    # K_s is typically small (~0.01-0.1 g/L) for E. coli\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # More accurate than simple Gaussian for E. coli\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature effect using cardinal model\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    if np.any(valid_temp):\n        temp_valid = temp[valid_temp]\n        # Asymmetric bell shape\n        temp_term[valid_temp] = np.exp(-((temp_valid - T_opt)**2) / \n                                      (2 * (T_max - T_opt)**2 * 0.25)) * \\\n                               (temp_valid - T_min) / (T_opt - T_min)",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. The most biologically accurate model would combine:\n\n1. **Monod kinetics** for substrate limitation (growth increases with substrate but saturates)\n2. **Temperature effects** (E. coli has optimal growth ~37°C, with sharp decline at extremes)\n3. **pH effects** (optimal around 7.0, with decrease at acidic/alkaline extremes)\n4. **Population density effects** (logistic inhibition at high densities)\n\nThe `equation_v0` already captures these biological relationships well. Let me refine it to be more physiologically accurate:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. coli growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (asymmetric)\n    - pH inhibition (Gaussian)\n    - Logistic density dependence\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature (°C)\n        pH: pH level\n        params: [mu_max, K_s, T_min, T_opt, T_max, pH_opt, pH_sigma, K_density]\n    \"\"\"\n    \n    # Monod substrate limitation\n    # K_s is typically small (~0.01-0.1 g/L) for E. coli\n    substrate_term = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # More accurate than simple Gaussian for E. coli\n    T_min, T_opt, T_max = params[2], params[3], params[4]\n    \n    # Temperature effect using cardinal model\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    if np.any(valid_temp):\n        temp_valid = temp[valid_temp]\n        # Asymmetric bell shape\n        temp_term[valid_temp] = np.exp(-((temp_valid - T_opt)**2) / \n                                      (2 * (T_max - T_opt)**2 * 0.25)) * \\\n                               (temp_valid - T_min) / (T_opt - T_min)\n    \n    # pH effect - Gaussian with optimal around 7.0 for E. coli",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.299647483043373,
+  "evaluate_time_seconds": 0.06617140769958496,
+  "usage": {
+    "prompt_tokens": 618,
+    "completion_tokens": 512,
+    "total_tokens": 1130,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 106
+  }
+}

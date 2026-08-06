@@ -1,0 +1,22 @@
+{
+  "sample_order": 7817,
+  "round": 1955,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks) - typically 0.01-0.1 for E. coli\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect using asymmetric bell curve (Cardinal Temperature Model)\n    # params[1] = minimum temperature\n    # params[2] = optimal temperature  \n    # params[3] = maximum temperature\n    # Equation: (T-Tmin)*(1-exp(T-Tmax))/(Topt-Tmin)*(1-exp(Topt-Tmax))\n    temp_term = ((temp - params[1]) / (params[2] - params[1])) * \\\n                (1 - np.exp((temp - params[3]) / (params[2] - params[3])))\n    temp_term = np.maximum(temp_term, 0)  # Only positive above Tmin\n    \n    # pH effect using Gaussian\n    # params[4] = optimal pH (typically 6.5-7.5 for E. coli)\n    # params[5] = pH tolerance width\n    ph_term = np.exp(-0.5 * ((pH - params[4]) / params[5])**2)\n    \n    # Density-dependent growth (logistic model)\n    # params[6] = carrying capacity\n    # params[7] = maximum specific growth rate\n    density_term = (1 - b / params[6])\n    density_term = np.maximum(density_term, 1e-6)  # Prevent negative\n    \n    # Combine all factors\n    growth_rate = params[7] * b * substrate_term * temp_term * ph",
+  "raw_response": "Looking at the problem, I need to model E. coli bacterial growth rate considering:\n1. Population density (b) - typically shows logistic growth with carrying capacity\n2. Substrate concentration (s) - follows Monod kinetics\n3. Temperature (temp) - has optimal range, Gaussian or asymmetric bell curve\n4. pH level - has optimal range, Gaussian response\n\nThe growth rate should be a multiplicative combination of these effects, representing that all conditions must be favorable for optimal growth.\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks) - typically 0.01-0.1 for E. coli\n    substrate_term = s / (params[0] + s)\n    \n    # Temperature effect using asymmetric bell curve (Cardinal Temperature Model)\n    # params[1] = minimum temperature\n    # params[2] = optimal temperature  \n    # params[3] = maximum temperature\n    # Equation: (T-Tmin)*(1-exp(T-Tmax))/(Topt-Tmin)*(1-exp(Topt-Tmax))\n    temp_term = ((temp - params[1]) / (params[2] - params[1])) * \\\n                (1 - np.exp((temp - params[3]) / (params[2] - params[3])))\n    temp_term = np.maximum(temp_term, 0)  # Only positive above Tmin\n    \n    # pH effect using Gaussian\n    # params[4] = optimal pH (typically 6.5-7.5 for E. coli)\n    # params[5] = pH tolerance width\n    ph_term = np.exp(-0.5 * ((pH - params[4]) / params[5])**2)\n    \n    # Density-dependent growth (logistic model)\n    # params[6] = carrying capacity\n    # params[7] = maximum specific growth rate\n    density_term = (1 - b / params[6])\n    density_term = np.maximum(density_term, 1e-6)  # Prevent negative\n    \n    # Combine all factors\n    growth_rate = params[7] * b * substrate_term * temp_term * ph",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'ph' is not defined",
+  "sample_time_seconds": 5.560669525992125,
+  "evaluate_time_seconds": 0.07251095771789551,
+  "usage": {
+    "prompt_tokens": 1001,
+    "completion_tokens": 512,
+    "total_tokens": 1513,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 105
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 7636,
+  "round": 1909,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring constant) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term) - F = -αx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous) - F = -bv\n    damping_linear = -params[2] * v\n    \n    # Driving force - periodic forcing\n    # For a damped oscillator, the phase can be estimated using the angle in phase space\n    # For undamped harmonic motion: x = A*cos(ωt), v = -Aω*sin(ωt)\n    # So the phase angle φ = ωt satisfies: tan(φ) = -v/(ω*x)\n    # Using arctan2 with proper scaling captures this relationship\n    \n    # Estimate the natural frequency from parameters (if needed)\n    omega = np.sqrt(params[0])  # natural frequency from spring constant\n    \n    # Phase angle in the oscillator's phase space\n    # Normalize velocity by omega to get proper phase\n    phase = np.arctan2(v/omega, x)",
+  "raw_response": "Looking at this task, I need to find the mathematical function structure for acceleration in a damped nonlinear oscillator system with driving force. The system should include:\n\n1. Linear restoring force (spring constant)\n2. Nonlinear restoring force (Duffing term)\n3. Linear damping\n4. External driving force\n\nThe key challenge is representing the driving force using only position and velocity observations, since we don't have explicit time information.\n\nLet me think about the physical relationships:\n\n- For a damped harmonic oscillator with driving force: F = -kx - αx³ - bv + F₀cos(ωt)\n- The driving force is periodic in time, so I need to extract phase information from x and v\n- For harmonic motion, the phase can be estimated as ωt ≈ arctan2(v, x) when appropriately scaled\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring constant) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term) - F = -αx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous) - F = -bv\n    damping_linear = -params[2] * v\n    \n    # Driving force - periodic forcing\n    # For a damped oscillator, the phase can be estimated using the angle in phase space\n    # For undamped harmonic motion: x = A*cos(ωt), v = -Aω*sin(ωt)\n    # So the phase angle φ = ωt satisfies: tan(φ) = -v/(ω*x)\n    # Using arctan2 with proper scaling captures this relationship\n    \n    # Estimate the natural frequency from parameters (if needed)\n    omega = np.sqrt(params[0])  # natural frequency from spring constant\n    \n    # Phase angle in the oscillator's phase space\n    # Normalize velocity by omega to get proper phase\n    phase = np.arctan2(v/omega, x)\n    \n    # Driving force: F₀*cos(ω_d*t) where ω_d*t ≈ phase\n    # The driving frequency parameter can be related to the phase\n    drive_amp = params[3",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.973169679753482,
+  "evaluate_time_seconds": 0.07274770736694336,
+  "usage": {
+    "prompt_tokens": 787,
+    "completion_tokens": 512,
+    "total_tokens": 1299,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 787
+  }
+}

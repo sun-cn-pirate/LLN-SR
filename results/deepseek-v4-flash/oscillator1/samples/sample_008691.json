@@ -1,0 +1,22 @@
+{
+  "sample_order": 8691,
+  "round": 2173,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - αx³ - γv + F₀cos(ωt)\n    \n    Where:\n    - params[0]: ω₀² (linear spring constant)\n    - params[1]: α (cubic nonlinearity coefficient)  \n    - params[2]: γ (damping coefficient)\n    - params[3]: F₀ (driving force amplitude)\n    - params[4]: ω (driving frequency)\n    - params[5]: φ₀ (initial phase offset)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Parameters [ω₀², α, γ, F₀, ω, φ₀]\n    \n    Return:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring constant)\n    spring_linear = -params[0] * x",
+  "raw_response": "Looking at this problem, I need to find the mathematical function that represents acceleration in a damped nonlinear oscillator system with driving force. The standard form for such a system is the Duffing equation with damping and driving:\n\na = -ω₀²x - αx³ - γv + F₀cos(ωt)\n\nHowever, we only have access to x and v, not time directly. The key insight is that for a harmonic oscillator, we can reconstruct the phase from position and velocity.\n\nThe current implementation attempts this but has some issues:\n1. The phase reconstruction using arctan2 might not be optimal\n2. The driving force frequency should be constant, not dependent on the oscillator's phase\n\nLet me think about this more carefully. For a damped driven oscillator, the acceleration at any point depends on:\n- Position (restoring force)\n- Velocity (damping)\n- Time (driving force)\n\nSince we don't have time as a direct input, we need to estimate it. For a harmonic oscillator, the phase φ satisfies:\n- x = A·cos(ωt + φ)\n- v = -A·ω·sin(ωt + φ)\n\nSo we can estimate the phase as:\n- ωt + φ = arctan2(-v/ω, x)\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -ω₀²x - αx³ - γv + F₀cos(ωt)\n    \n    Where:\n    - params[0]: ω₀² (linear spring constant)\n    - params[1]: α (cubic nonlinearity coefficient)  \n    - params[2]: γ (damping coefficient)\n    - params[3]: F₀ (driving force amplitude)\n    - params[4]: ω (driving frequency)\n    - params[5]: φ₀ (initial phase offset)\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Parameters [ω₀², α, γ, F₀, ω, φ₀]\n    \n    Return:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring constant)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.579255236778408,
+  "evaluate_time_seconds": 0.07539725303649902,
+  "usage": {
+    "prompt_tokens": 700,
+    "completion_tokens": 512,
+    "total_tokens": 1212,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 700
+  }
+}

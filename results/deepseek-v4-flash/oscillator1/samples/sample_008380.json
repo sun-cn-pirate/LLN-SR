@@ -1,0 +1,22 @@
+{
+  "sample_order": 8380,
+  "round": 2095,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring constant)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping = -params[2] * v\n    \n    # Nonlinear damping term (velocity-dependent)\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - modeled as state-dependent periodic function\n    # Using both position and velocity to capture phase information\n    drive_amplitude = params[4]\n    drive_frequency = params[5]\n    drive_phase = params[6]\n    \n    # Approximate the driving force phase using a combination of x and v\n    # This captures the essential physics without explicit time dependence\n    drive_phase_state = drive_frequency * x + drive_phase * v\n    drive = drive_amplitude * np.sin(drive_phase_state)\n    \n    # Combine all forces (unit mass system)\n    acceleration = spring_linear + spring_cubic + damping + nonlinear_damping + drive\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force based on position and velocity observations.\n\nThe general form of such a system is:\n- **Restoring force**: Linear term (-k·x) plus nonlinear terms (like cubic -α·x³)\n- **Damping**: Usually proportional to velocity (-c·v)\n- **Driving force**: Can be constant, periodic, or state-dependent\n\nSince we only have access to position and velocity (no explicit time), I'll need to express the driving force in terms of these state variables.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    # Linear restoring force (spring constant)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction)\n    damping = -params[2] * v\n    \n    # Nonlinear damping term (velocity-dependent)\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - modeled as state-dependent periodic function\n    # Using both position and velocity to capture phase information\n    drive_amplitude = params[4]\n    drive_frequency = params[5]\n    drive_phase = params[6]\n    \n    # Approximate the driving force phase using a combination of x and v\n    # This captures the essential physics without explicit time dependence\n    drive_phase_state = drive_frequency * x + drive_phase * v\n    drive = drive_amplitude * np.sin(drive_phase_state)\n    \n    # Combine all forces (unit mass system)\n    acceleration = spring_linear + spring_cubic + damping + nonlinear_damping + drive\n    \n    return acceleration\n```\n\nThis improved version:\n1. **Retains the core physics**: linear spring force, cubic nonlinearity, and velocity damping\n2. **Adds nonlinear damping**: The |v|·v term captures velocity-squared damping common in fluid resistance\n3. **Improves driving force modeling**: Uses state-dependent phase that can capture the periodic nature of external forcing without explicit time\n4. **Uses more parameters** to give the optimization more flexibility in fitting the data\n\nThe key insight is that",
+  "score": -0.0003058145801860155,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 6.27220995305106,
+  "evaluate_time_seconds": 0.47249555587768555,
+  "usage": {
+    "prompt_tokens": 764,
+    "completion_tokens": 512,
+    "total_tokens": 1276,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 380
+  }
+}

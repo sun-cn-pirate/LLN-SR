@@ -1,0 +1,22 @@
+{
+  "sample_order": 6332,
+  "round": 1583,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod with smooth elastic-plastic transition.\"\"\"\n    \n    # Physical parameters for aluminum\n    E_ref = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]         # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]           # Reference temperature (K)\n    sigma_y0 = params[3]        # Yield stress at reference temperature (MPa)\n    alpha_sy = params[4]        # Temperature coefficient for yield stress (1/K)\n    K = params[5]               # Hardening coefficient (MPa)\n    n = params[6]               # Hardening exponent\n    beta = params[7]            # Transition smoothness parameter\n    \n    # Ensure physical constraints on parameters\n    E_ref = np.maximum(E_ref, 10)  # Minimum 10 GPa\n    sigma_y0 = np.maximum(sigma_y0, 1)  # Minimum 1 MPa\n    \n    # Temperature-dependent properties (linear decrease with temperature)\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_sy * (temp - T_ref))\n    \n    # Ensure positivity\n    E = np.maximum(E, 0.1)  # Minimum 0.1 GPa\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum 0.1 MPa\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (linear region)\n    elastic_stress = E * strain",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. Let me analyze the physical relationships:\n\n1. **Elastic region**: Hooke's law applies - stress = E × strain, where E is Young's modulus (temperature-dependent)\n2. **Plastic region**: Beyond yield point, stress follows a hardening law\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod with smooth elastic-plastic transition.\"\"\"\n    \n    # Physical parameters for aluminum\n    E_ref = params[0]           # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]         # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]           # Reference temperature (K)\n    sigma_y0 = params[3]        # Yield stress at reference temperature (MPa)\n    alpha_sy = params[4]        # Temperature coefficient for yield stress (1/K)\n    K = params[5]               # Hardening coefficient (MPa)\n    n = params[6]               # Hardening exponent\n    beta = params[7]            # Transition smoothness parameter\n    \n    # Ensure physical constraints on parameters\n    E_ref = np.maximum(E_ref, 10)  # Minimum 10 GPa\n    sigma_y0 = np.maximum(sigma_y0, 1)  # Minimum 1 MPa\n    \n    # Temperature-dependent properties (linear decrease with temperature)\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_sy * (temp - T_ref))\n    \n    # Ensure positivity\n    E = np.maximum(E, 0.1)  # Minimum 0.1 GPa\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum 0.1 MPa\n    \n    # Yield strain (temperature-dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (linear region)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # σ = σ_y + K(ε - ε_y)^n for ε",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.1087533151730895,
+  "evaluate_time_seconds": 0.07393002510070801,
+  "usage": {
+    "prompt_tokens": 1006,
+    "completion_tokens": 512,
+    "total_tokens": 1518,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 494
+  }
+}

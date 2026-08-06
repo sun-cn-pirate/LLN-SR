@@ -1,0 +1,22 @@
+{
+  "sample_order": 8440,
+  "round": 2110,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Models: m·a = -kx - αx³ - bv - δv³ + F₀·sin(ωt)\n    where the driving phase is reconstructed from position/velocity state.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k, α, b, δ, F₀, ω] - physical parameters\n    \"\"\"\n    \n    # Physical parameters\n    k = params[0]      # Linear spring constant\n    alpha = params[1]  # Cubic nonlinearity coefficient\n    b = params[2]      # Linear damping coefficient\n    delta = params[3]  # Cubic damping coefficient\n    F0 = params[4]     # Driving force amplitude\n    omega = params[5]  # Driving frequency\n    \n    # Guard against numerical issues\n    eps = 1e-10\n    \n    # Restoring forces (spring forces)\n    spring_linear = -k * x\n    spring_cubic = -alpha * x**3\n    \n    # Damping forces\n    damping_linear = -b * v\n    damping_cubic = -delta * np.abs(v)**3 * np.sign(v)  # Ensure proper direction\n    \n    # Reconstruct driving phase from state variables\n    # For a harmonic oscillator, phase = arctan(v/(ω·x))\n    # Using this to approximate the time-dependent driving\n    phase = np.arctan2(v, np.maximum(np.abs(x), eps) * omega)\n    \n    # Driving force with reconstructed phase\n    driving",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Linear restoring force**: -kx (Hooke's law)\n2. **Nonlinear restoring force**: -αx³ (Duffing nonlinearity)\n3. **Linear damping**: -bv (viscous damping)\n4. **Nonlinear damping**: -δv³ (velocity-dependent damping)\n5. **Driving force**: Could be periodic or constant\n\nThe main challenge is handling the driving force without explicit time information. Since we only have position and velocity, I'll need to reconstruct the phase using the state variables.\n\nHere's my improved approach:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Models: m·a = -kx - αx³ - bv - δv³ + F₀·sin(ωt)\n    where the driving phase is reconstructed from position/velocity state.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: [k, α, b, δ, F₀, ω] - physical parameters\n    \"\"\"\n    \n    # Physical parameters\n    k = params[0]      # Linear spring constant\n    alpha = params[1]  # Cubic nonlinearity coefficient\n    b = params[2]      # Linear damping coefficient\n    delta = params[3]  # Cubic damping coefficient\n    F0 = params[4]     # Driving force amplitude\n    omega = params[5]  # Driving frequency\n    \n    # Guard against numerical issues\n    eps = 1e-10\n    \n    # Restoring forces (spring forces)\n    spring_linear = -k * x\n    spring_cubic = -alpha * x**3\n    \n    # Damping forces\n    damping_linear = -b * v\n    damping_cubic = -delta * np.abs(v)**3 * np.sign(v)  # Ensure proper direction\n    \n    # Reconstruct driving phase from state variables\n    # For a harmonic oscillator, phase = arctan(v/(ω·x))\n    # Using this to approximate the time-dependent driving\n    phase = np.arctan2(v, np.maximum(np.abs(x), eps) * omega)\n    \n    # Driving force with reconstructed phase\n    driving",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'driving' is not defined",
+  "sample_time_seconds": 6.090056670829654,
+  "evaluate_time_seconds": 0.07199645042419434,
+  "usage": {
+    "prompt_tokens": 755,
+    "completion_tokens": 512,
+    "total_tokens": 1267,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 499
+  }
+}

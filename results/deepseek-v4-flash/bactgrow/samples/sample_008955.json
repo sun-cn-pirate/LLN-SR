@@ -1,0 +1,22 @@
+{
+  "sample_order": 8955,
+  "round": 2239,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Parameters:\n    # params[0] = μ_max (maximum specific growth rate, 1/hour)\n    # params[1] = K_s (half-saturation constant for substrate, mg/L)\n    # params[2] = K (carrying capacity, cells/mL)\n    # params[3] = T_opt (optimal temperature, °C, ~37 for E. coli)\n    # params[4] = T_width (temperature sensitivity, °C)\n    # params[5] = pH_opt (optimal pH, ~7.0)\n    # params[6] = pH_width (pH sensitivity)\n    \n    # Logistic growth term with population density\n    # Use smooth logistic function to avoid negative growth\n    logistic_term = 1.0 / (1.0 + np.exp((b - params[2]) / (0.1 * params[2])))\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using asymmetric curve (Cardinal Temperature Model)\n    # E. coli has different growth rates above and below optimal temperature\n    temp_ratio = (temp - params[3]) / params[4]\n    temp_term = np.exp(-temp_ratio**2)\n    \n    # pH effect with broader tolerance for basic conditions\n    ph_diff = pH - params[5]\n    ph_term = np.exp(-(ph_diff / params[6])**2)",
+  "raw_response": "Looking at this problem, I need to create a mathematical function that models E. coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s) \n- Temperature (temp)\n- pH level (pH)\n\nThe key biological relationships to consider:\n1. **Population density**: Logistic growth - growth slows as population approaches carrying capacity\n2. **Substrate concentration**: Monod kinetics - growth increases with substrate but saturates\n3. **Temperature**: Optimal growth around 37°C with decline at extremes\n4. **pH**: Optimal growth around pH 7 with decline at extremes\n\nLet me develop an improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Parameters:\n    # params[0] = μ_max (maximum specific growth rate, 1/hour)\n    # params[1] = K_s (half-saturation constant for substrate, mg/L)\n    # params[2] = K (carrying capacity, cells/mL)\n    # params[3] = T_opt (optimal temperature, °C, ~37 for E. coli)\n    # params[4] = T_width (temperature sensitivity, °C)\n    # params[5] = pH_opt (optimal pH, ~7.0)\n    # params[6] = pH_width (pH sensitivity)\n    \n    # Logistic growth term with population density\n    # Use smooth logistic function to avoid negative growth\n    logistic_term = 1.0 / (1.0 + np.exp((b - params[2]) / (0.1 * params[2])))\n    \n    # Monod kinetics for substrate limitation\n    monod_term = s / (params[1] + s)\n    \n    # Temperature effect using asymmetric curve (Cardinal Temperature Model)\n    # E. coli has different growth rates above and below optimal temperature\n    temp_ratio = (temp - params[3]) / params[4]\n    temp_term = np.exp(-temp_ratio**2)\n    \n    # pH effect with broader tolerance for basic conditions\n    ph_diff = pH - params[5]\n    ph_term = np.exp(-(ph_diff / params[6])**2)\n    \n    # Combine all factors - ensure non-negative growth",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.732329992111772,
+  "evaluate_time_seconds": 0.07280611991882324,
+  "usage": {
+    "prompt_tokens": 983,
+    "completion_tokens": 512,
+    "total_tokens": 1495,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 983
+  }
+}

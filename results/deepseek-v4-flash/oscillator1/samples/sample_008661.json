@@ -1,0 +1,22 @@
+{
+  "sample_order": 8661,
+  "round": 2166,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    The general form represents the equation of motion:\n    m*a = -k*x - β*x³ - c*v + F₀*cos(ω*t) + F₁\n    \n    For unit mass (m=1), this becomes:\n    a = -k*x - β*x³ - c*v + F₀*cos(ω*t) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of 10 parameters [k, β, c, F₀, ω, F₁, γ, δ, ε, ζ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant k) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing/cubic term) - F = -βx³\n    # This captures nonlinear stiffness in the oscillator\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - F = -cv\n    # This represents energy dissipation proportional to velocity\n    damping_linear = -params[2] * v\n    \n    # Periodic driving force - F = F₀*cos(ω*x)\n    # Using position as a proxy for time since we don't have explicit time\n    # This creates a position-dependent periodic forcing\n    drive_periodic = params[3] * np.cos(params[4] * x)\n    \n    # Constant driving force (DC offset)\n    drive_constant = params[5] * np.ones_like(x)\n    \n    # Nonlinear damping terms (capturing various dissipation mechanisms)\n    # Quadratic damping (air resistance at high velocities)\n    damping_quadratic = -params[6] * v * np.abs",
+  "raw_response": "Looking at this problem, I need to think about the physical meaning of a damped nonlinear oscillator with driving force. The key components are:\n\n1. **Restoring force**: Linear (Hooke's law) and nonlinear (Duffing term)\n2. **Damping**: Linear (viscous) and possibly nonlinear\n3. **Driving force**: Could be constant or periodic\n\nLet me create a more physically motivated and robust version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    The general form represents the equation of motion:\n    m*a = -k*x - β*x³ - c*v + F₀*cos(ω*t) + F₁\n    \n    For unit mass (m=1), this becomes:\n    a = -k*x - β*x³ - c*v + F₀*cos(ω*t) + F₁\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of 10 parameters [k, β, c, F₀, ω, F₁, γ, δ, ε, ζ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant k) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing/cubic term) - F = -βx³\n    # This captures nonlinear stiffness in the oscillator\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction) - F = -cv\n    # This represents energy dissipation proportional to velocity\n    damping_linear = -params[2] * v\n    \n    # Periodic driving force - F = F₀*cos(ω*x)\n    # Using position as a proxy for time since we don't have explicit time\n    # This creates a position-dependent periodic forcing\n    drive_periodic = params[3] * np.cos(params[4] * x)\n    \n    # Constant driving force (DC offset)\n    drive_constant = params[5] * np.ones_like(x)\n    \n    # Nonlinear damping terms (capturing various dissipation mechanisms)\n    # Quadratic damping (air resistance at high velocities)\n    damping_quadratic = -params[6] * v * np.abs",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for *: 'float' and 'numpy.ufunc'",
+  "sample_time_seconds": 5.822673659771681,
+  "evaluate_time_seconds": 0.07171821594238281,
+  "usage": {
+    "prompt_tokens": 878,
+    "completion_tokens": 512,
+    "total_tokens": 1390,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 878
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9373,
+  "round": 2344,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic air resistance)\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Reconstruct phase from state variables\n    # For harmonic oscillator: x = A·sin(ωt), v = A·ω·cos(ωt)\n    # Phase = ωt can be recovered from arctan2(v/ω, x)\n    # This gives us a time-like variable from position and velocity\n    phase = np.arctan2(v, x * params[4])  # params[4] approximates ω\n    \n    # Driving force with tunable amplitude, frequency, and phase\n    # Using the reconstructed phase as our time variable\n    driving_force = params[5] * np.sin(params[6] * phase + params[7])\n    \n    # Additional nonlinear coupling (position-velocity interaction)\n    # This captures effects like velocity-dependent stiffness\n    coupling = params[8] * x * v**2\n    \n    # Total acceleration from all physical contributions\n    acceleration",
+  "raw_response": "Looking at the physical system described, this is a damped nonlinear oscillator with driving force. The key physical relationships are:\n\n1. **Restoring forces** (depend on position):\n   - Linear (Hooke's law): -ω₀²x\n   - Nonlinear (Duffing): -βx³\n\n2. **Damping forces** (depend on velocity):\n   - Linear viscous: -γv\n   - Nonlinear (quadratic): -δv|v|\n\n3. **Driving force** (external periodic forcing):\n   - Typically sinusoidal in time, but we need to express it in terms of state variables\n\nThe challenge is that we don't have time as an input, only position and velocity. For a harmonic oscillator, we can reconstruct the phase using the relationship between position and velocity.\n\nHere's my improved version that better captures the physics:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term)\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic air resistance)\n    nonlinear_damping = -params[3] * v * np.abs(v)\n    \n    # Reconstruct phase from state variables\n    # For harmonic oscillator: x = A·sin(ωt), v = A·ω·cos(ωt)\n    # Phase = ωt can be recovered from arctan2(v/ω, x)\n    # This gives us a time-like variable from position and velocity\n    phase = np.arctan2(v, x * params[4])  # params[4] approximates ω\n    \n    # Driving force with tunable amplitude, frequency, and phase\n    # Using the reconstructed phase as our time variable\n    driving_force = params[5] * np.sin(params[6] * phase + params[7])\n    \n    # Additional nonlinear coupling (position-velocity interaction)\n    # This captures effects like velocity-dependent stiffness\n    coupling = params[8] * x * v**2\n    \n    # Total acceleration from all physical contributions\n    acceleration",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'acceleration' is not defined",
+  "sample_time_seconds": 5.959446249064058,
+  "evaluate_time_seconds": 0.07888245582580566,
+  "usage": {
+    "prompt_tokens": 820,
+    "completion_tokens": 512,
+    "total_tokens": 1332,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 436
+  }
+}

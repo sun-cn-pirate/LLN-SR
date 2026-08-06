@@ -1,0 +1,22 @@
+{
+  "sample_order": 6947,
+  "round": 1737,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -α*x - β*x³ - γ*v + δ*sin(ε*x + ζ)\n    \n    Where:\n    - α: linear stiffness coefficient (spring constant/mass)\n    - β: cubic nonlinearity coefficient (Duffing term)\n    - γ: linear damping coefficient\n    - δ: driving force amplitude\n    - ε: spatial frequency of driving force (approximates temporal frequency)\n    - ζ: phase offset\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of 6 parameters [α, β, γ, δ, ε, ζ]\n    \n    Return:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring force): -α*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ*v\n    linear_damping = -params[2] * v\n    \n    # Driving force: δ*sin(ε*x + ζ)\n    # Using position to approximate time dependence for periodic forcing\n    driving_force = params[3] * np.sin(params[4] * x + params[5])",
+  "raw_response": "Looking at this damped nonlinear oscillator system, I need to think about the standard physical model. The most common form is the Duffing oscillator with damping and driving force:\n\nm*ẍ + c*ẋ + k*x + k₃*x³ = F₀*cos(ω*t)\n\nThis gives us:\nẍ = -(c/m)*v - (k/m)*x - (k₃/m)*x³ + (F₀/m)*cos(ω*t)\n\nHowever, since we don't have time as a direct input, I need to be careful with the driving force term. The driving force depends on time explicitly, which is problematic given only x and v are provided.\n\nLooking at the original equation_v0, it seems to approximate the time dependence through the position variable, which is a reasonable approach for capturing oscillatory behavior.\n\nLet me provide a cleaner version that captures the key physics:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: a = -α*x - β*x³ - γ*v + δ*sin(ε*x + ζ)\n    \n    Where:\n    - α: linear stiffness coefficient (spring constant/mass)\n    - β: cubic nonlinearity coefficient (Duffing term)\n    - γ: linear damping coefficient\n    - δ: driving force amplitude\n    - ε: spatial frequency of driving force (approximates temporal frequency)\n    - ζ: phase offset\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: Array of 6 parameters [α, β, γ, δ, ε, ζ]\n    \n    Return:\n        Acceleration values\n    \"\"\"\n    \n    # Linear restoring force (spring force): -α*x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -β*x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ*v\n    linear_damping = -params[2] * v\n    \n    # Driving force: δ*sin(ε*x + ζ)\n    # Using position to approximate time dependence for periodic forcing\n    driving_force = params[3] * np.sin(params[4] * x + params[5])\n    \n    # Total acceleration",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.952308684121817,
+  "evaluate_time_seconds": 0.06982922554016113,
+  "usage": {
+    "prompt_tokens": 936,
+    "completion_tokens": 512,
+    "total_tokens": 1448,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 552
+  }
+}

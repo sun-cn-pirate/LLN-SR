@@ -1,0 +1,22 @@
+{
+  "sample_order": 9200,
+  "round": 2300,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with more accurate biological modeling and parameter interpretation.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate (h^-1)\n    K_s = params[1]         # Half-saturation constant for substrate (mM)\n    T_opt = params[2]       # Optimal temperature (°C) ~37 for E.coli\n    T_width = params[3]     # Temperature tolerance width (°C)\n    pH_opt = params[4]      # Optimal pH ~7.0 for E.coli\n    pH_width = params[5]    # pH tolerance width\n    K_carry = params[6]     # Carrying capacity (cells/mL)\n    \n    # Monod kinetics for substrate limitation\n    # As s → ∞, monod → 1; as s → 0, monod → 0\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth term for population density\n    # As b → K_carry, this → 0; as b → 0, this → 1\n    # Using (1 - b/K_carry) which is the standard logistic equation\n    logistic_term = np.maximum(0, 1 - b / K_carry)\n    \n    # Temperature effect using cardinal temperature model\n    # More realistic than simple Gaussian - allows asymmetric response\n    # Using Sharpe-Schoolfield type model with Arrhenius terms\n    temp_diff = temp - T_opt\n    temp_effect = np.exp(-(temp_diff**2) / (2 * T_width**2))",
+  "raw_response": "Looking at the physical system of E. Coli bacterial growth, I need to consider the key biological relationships:\n\n1. **Substrate limitation**: Monod kinetics (substrate concentration controls growth rate)\n2. **Population density**: Logistic growth (carrying capacity limits growth)\n3. **Temperature**: Optimal range around 37°C with inhibitory effects outside\n4. **pH**: Optimal around 7.0 with inhibitory effects outside\n5. **Combined effects**: These factors interact multiplicatively\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with more accurate biological modeling and parameter interpretation.\"\"\"\n    \n    # Extract parameters with physical meaning\n    mu_max = params[0]      # Maximum specific growth rate (h^-1)\n    K_s = params[1]         # Half-saturation constant for substrate (mM)\n    T_opt = params[2]       # Optimal temperature (°C) ~37 for E.coli\n    T_width = params[3]     # Temperature tolerance width (°C)\n    pH_opt = params[4]      # Optimal pH ~7.0 for E.coli\n    pH_width = params[5]    # pH tolerance width\n    K_carry = params[6]     # Carrying capacity (cells/mL)\n    \n    # Monod kinetics for substrate limitation\n    # As s → ∞, monod → 1; as s → 0, monod → 0\n    monod_term = s / (K_s + s)\n    \n    # Logistic growth term for population density\n    # As b → K_carry, this → 0; as b → 0, this → 1\n    # Using (1 - b/K_carry) which is the standard logistic equation\n    logistic_term = np.maximum(0, 1 - b / K_carry)\n    \n    # Temperature effect using cardinal temperature model\n    # More realistic than simple Gaussian - allows asymmetric response\n    # Using Sharpe-Schoolfield type model with Arrhenius terms\n    temp_diff = temp - T_opt\n    temp_effect = np.exp(-(temp_diff**2) / (2 * T_width**2))\n    # Add low-temperature cut-off\n    temp_effect[temp < 0] =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.820738089736551,
+  "evaluate_time_seconds": 0.07053089141845703,
+  "usage": {
+    "prompt_tokens": 1051,
+    "completion_tokens": 512,
+    "total_tokens": 1563,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 411
+  }
+}

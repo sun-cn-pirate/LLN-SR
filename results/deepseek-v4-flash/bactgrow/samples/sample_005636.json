@@ -1,0 +1,22 @@
+{
+  "sample_order": 5636,
+  "round": 1409,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Cardinal temperature model with asymmetric response\n    - pH inhibition with optimal range\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation (params[0] = half-saturation constant)\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density (params[1] = carrying capacity)\n    logistic = np.maximum(0, 1 - b / params[1])\n    \n    # Temperature effect using asymmetric cardinal model\n    # params[2] = minimum temperature\n    # params[3] = optimal temperature  \n    # params[4] = maximum temperature\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    temp_effect = np.zeros_like(temp)\n    \n    # Below optimal temperature\n    mask_below = temp < Topt\n    temp_effect[mask_below] = ((temp[mask_below] - Tmax) * (temp[mask_below] - Topt)**2) / \\\n                               ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask_below] - Topt) - \n                                (Topt - Tmax) * (Topt + Tmin - 2*temp[mask_below])))\n    \n    # At or above optimal temperature\n    mask_above = temp >= Topt",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n\n1. **Population density (b)** - Logistic growth limitation\n2. **Substrate concentration (s)** - Monod kinetics for nutrient limitation\n3. **Temperature (temp)** - Optimal temperature range with thermal inhibition\n4. **pH level (pH)** - Optimal pH range with inhibition\n\nThe growth rate should combine these factors multiplicatively since they independently limit growth.\n\nI'll implement a comprehensive model:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Bacterial growth rate model combining:\n    - Monod kinetics for substrate limitation\n    - Logistic growth for population density\n    - Cardinal temperature model with asymmetric response\n    - pH inhibition with optimal range\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation (params[0] = half-saturation constant)\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density (params[1] = carrying capacity)\n    logistic = np.maximum(0, 1 - b / params[1])\n    \n    # Temperature effect using asymmetric cardinal model\n    # params[2] = minimum temperature\n    # params[3] = optimal temperature  \n    # params[4] = maximum temperature\n    Tmin, Topt, Tmax = params[2], params[3], params[4]\n    temp_effect = np.zeros_like(temp)\n    \n    # Below optimal temperature\n    mask_below = temp < Topt\n    temp_effect[mask_below] = ((temp[mask_below] - Tmax) * (temp[mask_below] - Topt)**2) / \\\n                               ((Topt - Tmin) * ((Topt - Tmin) * (temp[mask_below] - Topt) - \n                                (Topt - Tmax) * (Topt + Tmin - 2*temp[mask_below])))\n    \n    # At or above optimal temperature\n    mask_above = temp >= Topt\n    temp_effect[mask_above] = ((temp[mask_above] - Tmax) * (temp[mask_above] - Topt)**2) / \\\n                               ((Tmax - Topt) * ((Tmax - Topt) * (temp[mask_above",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.076741456985474,
+  "evaluate_time_seconds": 0.12547039985656738,
+  "usage": {
+    "prompt_tokens": 673,
+    "completion_tokens": 512,
+    "total_tokens": 1185,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 417
+  }
+}

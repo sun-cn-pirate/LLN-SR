@@ -1,0 +1,22 @@
+{
+  "sample_order": 8283,
+  "round": 2071,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\n    \n    Uses temperature-dependent Ramberg-Osgood with improved numerical stability\n    and better physical constraints.\n    \"\"\"\n    \n    # Extract parameters\n    E_ref = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]      # Reference temperature (K)\n    sigma_y_ref = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4]    # Temperature coefficient for yield stress (1/K)\n    n = params[5]          # Strain hardening exponent\n    beta = params[6]       # Secondary hardening parameter\n    \n    # Temperature-dependent properties (more realistic for aluminum)\n    # Aluminum typically shows exponential-like degradation with temperature\n    T_scale = np.maximum(temp - T_ref, 0)  # Only consider above reference\n    E = E_ref * np.exp(-alpha_E * T_scale)\n    sigma_y = sigma_y_ref * np.exp(-alpha_y * T_scale)\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.1)  # Minimum modulus (GPa)\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum yield stress (MPa)",
+  "raw_response": "Looking at this problem, I need to model stress in an aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. The Ramberg-Osgood model is a good starting point, but let me think about improvements:\n\n1. **Physical considerations**: \n   - In the elastic region, stress should be linear (Hooke's law)\n   - In the plastic region, stress should show work hardening\n   - Temperature affects both Young's modulus and yield strength\n   - The transition should be smooth\n\n2. **Key improvements to consider**:\n   - Better temperature dependence (Aluminum typically shows a more complex relationship)\n   - The original formula has issues with very small strains\n   - Could use a piecewise approach for better accuracy\n\nLet me create an improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\n    \n    Uses temperature-dependent Ramberg-Osgood with improved numerical stability\n    and better physical constraints.\n    \"\"\"\n    \n    # Extract parameters\n    E_ref = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]      # Reference temperature (K)\n    sigma_y_ref = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4]    # Temperature coefficient for yield stress (1/K)\n    n = params[5]          # Strain hardening exponent\n    beta = params[6]       # Secondary hardening parameter\n    \n    # Temperature-dependent properties (more realistic for aluminum)\n    # Aluminum typically shows exponential-like degradation with temperature\n    T_scale = np.maximum(temp - T_ref, 0)  # Only consider above reference\n    E = E_ref * np.exp(-alpha_E * T_scale)\n    sigma_y = sigma_y_ref * np.exp(-alpha_y * T_scale)\n    \n    # Ensure physical constraints\n    E = np.maximum(E, 0.1)  # Minimum modulus (GPa)\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum yield stress (MPa)\n    \n    # Improved Ramberg-Osgood with better numerical stability\n    # Use small strain offset to avoid division by zero\n    eps_0 = 1e",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.564009464811534,
+  "evaluate_time_seconds": 0.06831789016723633,
+  "usage": {
+    "prompt_tokens": 883,
+    "completion_tokens": 512,
+    "total_tokens": 1395,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 115
+  }
+}

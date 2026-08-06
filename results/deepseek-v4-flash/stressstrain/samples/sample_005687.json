@@ -1,0 +1,22 @@
+{
+  "sample_order": 5687,
+  "round": 1422,
+  "island_id": 9,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with smoother transitions and better physics.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at 0°C (GPa) ~ 70 for aluminum\n    alpha = params[1]       # Temperature coefficient for modulus (1/°C) ~ 0.0005\n    T_melt = params[2]      # Melting temperature of aluminum (°C) ~ 660\n    K = params[3]           # Strength coefficient for plastic region (MPa)\n    n = params[4]           # Strain hardening exponent (~0.2 for aluminum)\n    sigma_y0 = params[5]    # Yield stress at 0°C (MPa) ~ 250\n    beta = params[6]        # Temperature sensitivity for yield stress\n    \n    # More realistic temperature-dependent Young's modulus (non-linear)\n    # Using a normalized temperature ratio\n    T_ratio = np.clip((temp - 20) / (T_melt - 20), -0.2, 1.0)\n    E = E0 * (1 - alpha * T_ratio * T_melt / 100)  # Scale appropriately\n    E = np.maximum(E, 0.05 * E0)  # Ensure E stays positive\n    \n    # Temperature-dependent yield stress with exponential decay\n    # More realistic than linear for aluminum\n    sigma_y = sigma_y0 * np.exp(-beta * np.maximum(temp - 20, 0) / 100)",
+  "raw_response": "Looking at this problem, I need to understand the physical behavior of aluminum under stress-strain-temperature relationships. Let me analyze the key aspects:\n\n1. **Elastic region**: Follows Hooke's law (σ = E·ε), where E is temperature-dependent\n2. **Plastic region**: Shows strain hardening behavior\n3. **Temperature effects**: Young's modulus decreases with temperature, yield strength decreases with temperature\n\nThe current versions have some issues:\n- They use a single yield point for all temperatures\n- The transition between elastic and plastic regions may be too abrupt\n- The temperature dependence could be more realistic\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with smoother transitions and better physics.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at 0°C (GPa) ~ 70 for aluminum\n    alpha = params[1]       # Temperature coefficient for modulus (1/°C) ~ 0.0005\n    T_melt = params[2]      # Melting temperature of aluminum (°C) ~ 660\n    K = params[3]           # Strength coefficient for plastic region (MPa)\n    n = params[4]           # Strain hardening exponent (~0.2 for aluminum)\n    sigma_y0 = params[5]    # Yield stress at 0°C (MPa) ~ 250\n    beta = params[6]        # Temperature sensitivity for yield stress\n    \n    # More realistic temperature-dependent Young's modulus (non-linear)\n    # Using a normalized temperature ratio\n    T_ratio = np.clip((temp - 20) / (T_melt - 20), -0.2, 1.0)\n    E = E0 * (1 - alpha * T_ratio * T_melt / 100)  # Scale appropriately\n    E = np.maximum(E, 0.05 * E0)  # Ensure E stays positive\n    \n    # Temperature-dependent yield stress with exponential decay\n    # More realistic than linear for aluminum\n    sigma_y = sigma_y0 * np.exp(-beta * np.maximum(temp - 20, 0) / 100)\n    sigma_y = np.maximum(sigma_y, 0.01 * sigma",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.19684477802366,
+  "evaluate_time_seconds": 0.11243128776550293,
+  "usage": {
+    "prompt_tokens": 1072,
+    "completion_tokens": 512,
+    "total_tokens": 1584,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 48
+  }
+}

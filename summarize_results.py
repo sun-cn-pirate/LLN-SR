@@ -31,6 +31,13 @@ def build_summary(results_root: Path, data_root: Path) -> list[dict]:
         accounting = results.usage_and_cost(records)
         trajectory = results.trajectory(records)
         results.write_trajectory(directory / 'trajectory.csv', trajectory)
+        mse_at_1000 = next(
+            (row['best_train_mse'] for row in trajectory if row['round'] == 1000), None)
+        final_mse = trajectory[-1]['best_train_mse']
+        improvement_after_1000 = None
+        if mse_at_1000 is not None and final_mse is not None:
+            improvement_after_1000 = (
+                mse_at_1000 - final_mse) / max(abs(mse_at_1000), 1e-12)
         state_path = directory / 'final_state.json'
         if not state_path.exists():
             state_path = directory / 'checkpoints' / 'state.json'
@@ -46,6 +53,9 @@ def build_summary(results_root: Path, data_root: Path) -> list[dict]:
             'elapsed_seconds': state['elapsed_seconds'],
             'best_sample_order': best['sample_order'],
             'best_function': best['function'],
+            'best_train_mse_at_round_1000': mse_at_1000,
+            'best_train_mse_final': final_mse,
+            'relative_train_improvement_after_round_1000': improvement_after_1000,
             **evaluation,
             'usage': accounting,
             'paper': PAPER_RESULTS[problem],
@@ -63,7 +73,7 @@ def write_combined_csv(path: Path, summaries: list[dict]) -> None:
         'prompt_tokens', 'completion_tokens', 'estimated_cost_usd',
     ]
     with path.open('w', newline='', encoding='utf-8') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator='\n')
         writer.writeheader()
         for item in summaries:
             writer.writerow({
@@ -106,23 +116,27 @@ def write_report(path: Path, summaries: list[dict]) -> None:
     lines = [
         '# LLM-SR × DeepSeek 初步趋势复现报告', '',
         '本实验为单次随机运行，不代表统计显著结果，也不构成论文严格数值复现。',
+        '四项均从原有 1000 轮检查点继续搜索到 2500 轮；短暂 API 故障均通过检查点恢复。',
         'NMSE 定义为 `MSE / Var(y)`；最佳方程仅在训练集拟合参数，ID/OOD 使用冻结参数。', '',
         '## 汇总', '',
-        '| Benchmark | 轮数 | 合法率 | Train NMSE | ID NMSE | OOD NMSE | 估算费用(USD) |',
-        '|---|---:|---:|---:|---:|---:|---:|',
+        '| Benchmark | 轮数 | 合法率 | 1000→2500 Train MSE 改善 | Train NMSE | ID NMSE | OOD NMSE | 估算费用(USD) |',
+        '|---|---:|---:|---:|---:|---:|---:|---:|',
     ]
     for item in summaries:
         lines.append(
             f"| {item['problem']} | {item['rounds']} | {item['valid_ratio']:.2%} | "
+            f"{item['relative_train_improvement_after_round_1000']:.2%} | "
             f"{item['metrics']['train']['nmse']:.6g} | {item['metrics']['id']['nmse']:.6g} | "
             f"{item['metrics']['ood']['nmse']:.6g} | {item['usage']['estimated_cost_usd']:.4f} |"
         )
     lines.extend(['', f'总估算费用：`${total_cost:.4f}` USD。', '', '## 最佳方程', ''])
     for item in summaries:
+        function = '\n'.join(
+            line.rstrip() for line in item['best_function'].splitlines())
         lines.extend([
             f"### {item['problem']}", '',
             f"自适应判断：`{item['extension_reason']}`", '',
-            '```python', item['best_function'], '```', '',
+            '```python', function, '```', '',
             f"优化参数：`{item['optimized_params']}`", '',
             f"论文非严格对照：Mixtral ID/OOD = "
             f"{item['paper']['mixtral_id']}/{item['paper']['mixtral_ood']}；"

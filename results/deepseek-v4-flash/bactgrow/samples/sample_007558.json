@@ -1,0 +1,22 @@
+{
+  "sample_order": 7558,
+  "round": 1890,
+  "island_id": 3,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Modified Monod kinetics with inhibition\n    - Asymmetric temperature response (Cardinal Temperature Model)\n    - Broader pH tolerance curve\n    - Density-dependent regulation with threshold effects\n    - Interaction terms between environmental factors\n    \n    Args:\n        b: Population density\n        s: Substrate concentration\n        temp: Temperature\n        pH: pH level\n        params: [umax, Ks, T_min, T_opt, T_max, pH_low, pH_high, K_density, n, interaction]\n    \"\"\"\n    # Unpack parameters\n    umax = params[0]\n    Ks = params[1]\n    T_min = params[2]\n    T_opt = params[3]\n    T_max = params[4]\n    pH_low = params[5]\n    pH_high = params[6]\n    K_density = params[7]\n    n = params[8]  # Hill coefficient for substrate\n    interaction = params[9]\n    \n    # Monod kinetics with Hill coefficient for cooperativity\n    substrate_term = (s**n) / (Ks**n + s**n)\n    \n    # Cardinal Temperature Model (asymmetric bell curve)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        temp_val = temp[mask]",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering multiple environmental factors. The key physical relationships are:\n\n1. **Substrate concentration**: Monod kinetics (saturation curve)\n2. **Temperature**: Bell-shaped response (optimal temperature)\n3. **pH**: Bell-shaped response (optimal pH)\n4. **Population density**: Logistic growth limitation\n\nThe current versions use multiplicative combinations of these factors. Let me create an improved version that might capture more complex interactions:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Enhanced bacterial growth rate model with:\n    - Modified Monod kinetics with inhibition\n    - Asymmetric temperature response (Cardinal Temperature Model)\n    - Broader pH tolerance curve\n    - Density-dependent regulation with threshold effects\n    - Interaction terms between environmental factors\n    \n    Args:\n        b: Population density\n        s: Substrate concentration\n        temp: Temperature\n        pH: pH level\n        params: [umax, Ks, T_min, T_opt, T_max, pH_low, pH_high, K_density, n, interaction]\n    \"\"\"\n    # Unpack parameters\n    umax = params[0]\n    Ks = params[1]\n    T_min = params[2]\n    T_opt = params[3]\n    T_max = params[4]\n    pH_low = params[5]\n    pH_high = params[6]\n    K_density = params[7]\n    n = params[8]  # Hill coefficient for substrate\n    interaction = params[9]\n    \n    # Monod kinetics with Hill coefficient for cooperativity\n    substrate_term = (s**n) / (Ks**n + s**n)\n    \n    # Cardinal Temperature Model (asymmetric bell curve)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > T_min) & (temp < T_max)\n    if np.any(mask):\n        temp_val = temp[mask]\n        temp_term[mask] = ((temp_val - T_max) * (temp_val - T_min)**2) / \\\n                          ((T_opt - T_min) * ((T_opt - T_min) * (temp_val - T_opt) - \\\n                           (T_opt - T_max) * (T_opt + T_min -",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 9.085455138701946,
+  "evaluate_time_seconds": 0.06897759437561035,
+  "usage": {
+    "prompt_tokens": 1050,
+    "completion_tokens": 512,
+    "total_tokens": 1562,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 794
+  }
+}

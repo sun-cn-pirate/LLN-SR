@@ -1,0 +1,22 @@
+{
+  "sample_order": 4329,
+  "round": 1083,
+  "island_id": 5,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved mathematical function for E. coli bacterial growth rate\n    \n    Key improvements over v0:\n    - Cardinal temperature model (more realistic than Gaussian)\n    - Asymmetric pH response\n    - Substrate inhibition at high concentrations\n    - Better parameter initialization\n    \"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum specific growth rate (1/h)\n    # params[1] = carrying capacity (population density)\n    # params[2] = initial population offset\n    logistic = params[0] * b * (1 - b / params[1]) + params[2]\n    \n    # Monod kinetics with substrate inhibition\n    # params[3] = half-saturation constant\n    # params[4] = inhibition constant (high substrate can inhibit)\n    monod = s / (params[3] + s + s**2 / params[4])\n    \n    # Cardinal temperature model (Ratkowsky equation)\n    # T_min ≈ 8°C, T_max ≈ 48°C, T_opt ≈ 37°C\n    # params[5] = temperature range parameter\n    T_min, T_max, T_opt = 8.0, 48.0, 37.0\n    temp_resp = np.zeros_like(temp)",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n1. Population density (b) - affects growth through carrying capacity\n2. Substrate concentration (s) - nutrient limitation\n3. Temperature (temp) - optimal at ~37°C\n4. pH level - optimal at ~7\n\nThe `equation_v0` function already provides a good baseline with:\n- Logistic growth for population density\n- Monod kinetics for substrate\n- Gaussian responses for temperature and pH\n\nHowever, I can improve this by considering:\n- More realistic temperature response (E. coli has a narrower optimal range)\n- pH response that's asymmetric (more sensitive to acidic conditions)\n- Possible interaction effects between factors\n- Better parameter initialization for typical E. coli growth\n\nLet me create an improved version:\n\n```python\ndef equation_v1(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved mathematical function for E. coli bacterial growth rate\n    \n    Key improvements over v0:\n    - Cardinal temperature model (more realistic than Gaussian)\n    - Asymmetric pH response\n    - Substrate inhibition at high concentrations\n    - Better parameter initialization\n    \"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum specific growth rate (1/h)\n    # params[1] = carrying capacity (population density)\n    # params[2] = initial population offset\n    logistic = params[0] * b * (1 - b / params[1]) + params[2]\n    \n    # Monod kinetics with substrate inhibition\n    # params[3] = half-saturation constant\n    # params[4] = inhibition constant (high substrate can inhibit)\n    monod = s / (params[3] + s + s**2 / params[4])\n    \n    # Cardinal temperature model (Ratkowsky equation)\n    # T_min ≈ 8°C, T_max ≈ 48°C, T_opt ≈ 37°C\n    # params[5] = temperature range parameter\n    T_min, T_max, T_opt = 8.0, 48.0, 37.0\n    temp_resp = np.zeros_like(temp)\n    \n    # Quadratic temperature response\n    temp_resp = ((temp - T_max) * (temp - T_min)**2) / ((T_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.187722976785153,
+  "evaluate_time_seconds": 0.07094621658325195,
+  "usage": {
+    "prompt_tokens": 625,
+    "completion_tokens": 512,
+    "total_tokens": 1137,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 113
+  }
+}

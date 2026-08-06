@@ -1,0 +1,22 @@
+{
+  "sample_order": 7541,
+  "round": 1886,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"\n    E. coli growth rate with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type) \n    - pH inhibition with optimal range\n    - Density-dependent logistic inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μ_max, K_s, T_min, T_max, pH_min, pH_max, K_d]\n    \n    Returns:\n        Bacterial growth rate\n    \"\"\"\n    # Monod term for substrate limitation\n    # μ = μ_max * s / (K_s + s)\n    monod = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth increases with temp until optimal, then decreases\n    T_min, T_max = params[2], params[3]\n    temp_term = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_min) * (T_max - temp)) / ((T_max - T_min)**2 / 4),\n        0.0\n    )\n    \n    # pH inhibition model (similar to cardinal pH model)\n    pH_min, pH_max = params[4], params[5]\n    pH_term = np.where(\n        (pH > pH_min) & (pH < pH_max),\n        ((pH - pH_min) * (pH_max - pH)) / ((pH_max - pH_min)**2 / 4),\n        0.0\n    )",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering multiple environmental factors. Let me analyze the physical relationships:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: Has an optimal range - too hot or too cold inhibits growth (Gaussian-like response)\n3. **pH level**: Also has an optimal range (Gaussian-like response)\n4. **Population density (b)**: Creates density-dependent inhibition (logistic-like term)\n\nHere's my improved equation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"\n    E. coli growth rate with:\n    - Monod kinetics for substrate limitation\n    - Cardinal temperature model (Ratkowsky-type) \n    - pH inhibition with optimal range\n    - Density-dependent logistic inhibition\n    \n    Args:\n        b: population density\n        s: substrate concentration  \n        temp: temperature\n        pH: pH level\n        params: [μ_max, K_s, T_min, T_max, pH_min, pH_max, K_d]\n    \n    Returns:\n        Bacterial growth rate\n    \"\"\"\n    # Monod term for substrate limitation\n    # μ = μ_max * s / (K_s + s)\n    monod = s / (params[1] + s)\n    \n    # Cardinal temperature model (Ratkowsky-type)\n    # Growth increases with temp until optimal, then decreases\n    T_min, T_max = params[2], params[3]\n    temp_term = np.where(\n        (temp > T_min) & (temp < T_max),\n        ((temp - T_min) * (T_max - temp)) / ((T_max - T_min)**2 / 4),\n        0.0\n    )\n    \n    # pH inhibition model (similar to cardinal pH model)\n    pH_min, pH_max = params[4], params[5]\n    pH_term = np.where(\n        (pH > pH_min) & (pH < pH_max),\n        ((pH - pH_min) * (pH_max - pH)) / ((pH_max - pH_min)**2 / 4),\n        0.0\n    )\n    \n    # Density-dependent inhibition (logistic-like)\n    # Growth decreases as population approaches carrying capacity\n    K_d =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.863869263790548,
+  "evaluate_time_seconds": 0.07013535499572754,
+  "usage": {
+    "prompt_tokens": 964,
+    "completion_tokens": 512,
+    "total_tokens": 1476,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 452
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 5157,
+  "round": 1290,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Population density inhibition constant\n    T_opt = params[3]       # Optimal temperature\n    T_min = params[4]       # Minimum temperature for growth\n    T_max = params[5]       # Maximum temperature for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_min = params[7]      # Minimum pH for growth\n    pH_max = params[8]      # Maximum pH for growth\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Population density effect (logistic-type with carrying capacity)\n    # At low density, growth is proportional to density; at high density, it saturates\n    density_term = b / (K_b + b)\n    \n    # Cardinal temperature model (more realistic than Gaussian)\n    # Uses Ratkowsky-type equation with T_min and T_max\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n1. Population density (b)\n2. Substrate concentration (s) \n3. Temperature (temp)\n4. pH level (pH)\n\nThe physical relationships suggest:\n- **Substrate**: Monod kinetics (hyperbolic saturation)\n- **Temperature**: Optimal temperature with decline on both sides (Gaussian or cardinal model)\n- **pH**: Optimal pH range with decline on both sides (Gaussian)\n- **Population density**: Could have logistic effects (density-dependent growth)\n\nLet me create an improved version that captures these key biological relationships:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better biological realism.\"\"\"\n    \n    # Unpack parameters\n    mu_max = params[0]      # Maximum specific growth rate\n    K_s = params[1]         # Half-saturation constant for substrate\n    K_b = params[2]         # Population density inhibition constant\n    T_opt = params[3]       # Optimal temperature\n    T_min = params[4]       # Minimum temperature for growth\n    T_max = params[5]       # Maximum temperature for growth\n    pH_opt = params[6]      # Optimal pH\n    pH_min = params[7]      # Minimum pH for growth\n    pH_max = params[8]      # Maximum pH for growth\n    \n    # Substrate limitation (Monod kinetics)\n    substrate_term = s / (K_s + s)\n    \n    # Population density effect (logistic-type with carrying capacity)\n    # At low density, growth is proportional to density; at high density, it saturates\n    density_term = b / (K_b + b)\n    \n    # Cardinal temperature model (more realistic than Gaussian)\n    # Uses Ratkowsky-type equation with T_min and T_max\n    temp_term = np.zeros_like(temp)\n    valid_temp = (temp > T_min) & (temp < T_max)\n    temp_term[valid_temp] = ((temp[valid_temp] - T_min) * \n                            (1 - (temp[valid_temp] - T_opt) / (T_opt - T_min)) * \n                            (1 - (temp[valid_temp] - T_opt) /",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.246789878234267,
+  "evaluate_time_seconds": 0.07252168655395508,
+  "usage": {
+    "prompt_tokens": 1017,
+    "completion_tokens": 512,
+    "total_tokens": 1529,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 121
+  }
+}

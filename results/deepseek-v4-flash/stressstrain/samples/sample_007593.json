@@ -1,0 +1,22 @@
+{
+  "sample_order": 7593,
+  "round": 1899,
+  "island_id": 4,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Ramberg-Osgood model with temperature-dependent properties\"\"\"\n    \n    # Extract parameters\n    E_ref = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]      # Reference temperature (K)\n    sigma_y_ref = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4]    # Temperature coefficient for yield stress (1/K)\n    n = params[5]          # Strain hardening exponent\n    \n    # Temperature-dependent properties\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y_ref * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure physical constraints (no negative values)\n    E = np.maximum(E, 0.1)  # Minimum modulus\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum yield stress\n    \n    # Ramberg-Osgood model\n    # σ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n    stress = E * strain / (1 + (E * np.abs(strain) / sigma_y)**n)**(1/n)\n    \n    # Preserve sign for compressive loading\n    stress = stress * np.sign(strain)\n    \n    return stress",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod considering:\n\n1. **Elastic region**: Linear relationship where σ = E(T) × ε\n2. **Plastic region**: Nonlinear behavior with strain hardening\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe Ramberg-Osgood model is a classic approach that handles both regions smoothly:\n\nσ = E(T) × ε / (1 + (E(T) × ε / σ_y(T))^n)^(1/n)\n\nThis unified equation provides:\n- Linear elastic behavior at low strains\n- Smooth transition to plastic region\n- Power-law hardening in plastic region\n- Temperature dependence through E(T) and σ_y(T)\n\nHere's my implementation:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Ramberg-Osgood model with temperature-dependent properties\"\"\"\n    \n    # Extract parameters\n    E_ref = params[0]      # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]    # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]      # Reference temperature (K)\n    sigma_y_ref = params[3] # Yield stress at reference temperature (MPa)\n    alpha_y = params[4]    # Temperature coefficient for yield stress (1/K)\n    n = params[5]          # Strain hardening exponent\n    \n    # Temperature-dependent properties\n    E = E_ref * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y_ref * (1 - alpha_y * (temp - T_ref))\n    \n    # Ensure physical constraints (no negative values)\n    E = np.maximum(E, 0.1)  # Minimum modulus\n    sigma_y = np.maximum(sigma_y, 0.1)  # Minimum yield stress\n    \n    # Ramberg-Osgood model\n    # σ = E*ε / (1 + (E*ε/σ_y)^n)^(1/n)\n    stress = E * strain / (1 + (E * np.abs(strain) / sigma_y)**n)**(1/n)\n    \n    # Preserve sign for compressive loading\n    stress = stress * np.sign(strain)\n    \n    return stress\n```\n\nThis implementation:\n- Uses the Ramberg-Osgood equation which naturally handles both elastic and plastic regions",
+  "score": -0.0059158302407605985,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.528532868716866,
+  "evaluate_time_seconds": 0.683462381362915,
+  "usage": {
+    "prompt_tokens": 1028,
+    "completion_tokens": 512,
+    "total_tokens": 1540,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 4
+  }
+}

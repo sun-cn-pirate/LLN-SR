@@ -1,0 +1,22 @@
+{
+  "sample_order": 9431,
+  "round": 2358,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with nonlinear damping and driving force\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀·sin(ωt + φ)\n    \n    Since we don't have explicit time, we approximate the driving force using\n    the system's state variables. The phase of the oscillator can be estimated\n    from position and velocity, which captures the essential periodic behavior.\n    \"\"\"\n    \n    # Linear restoring force (spring): -ω₀²x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γv\n    linear_damping = -params[2] * v\n    \n    # Nonlinear (quadratic) damping: -δv|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - using phase from state variables to approximate time dependence\n    # The natural frequency gives us the oscillation scale\n    omega0 = np.sqrt(params[0])  # Natural frequency\n    \n    # Estimate phase from x and v (like a harmonic oscillator phase)\n    # For small oscillations: phase ≈ arctan2(v/ω₀, x)\n    phase = np.arctan2(v / omega0, x)",
+  "raw_response": "Looking at this damped nonlinear oscillator problem, I need to think about the physical relationships:\n\n1. **Restoring force**: For a nonlinear oscillator, this typically includes linear (-kx) and cubic (-βx³) terms\n2. **Damping**: Usually linear (-γv) and possibly quadratic (-δv|v|) terms  \n3. **Driving force**: Periodic forcing that depends on time, but we only have x and v\n\nSince we don't have explicit time, I need to think about how to represent the driving force using only x and v. The key insight is that for a driven oscillator, the driving force creates a phase relationship with the oscillator's motion.\n\nHere's my refined version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with nonlinear damping and driving force\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀·sin(ωt + φ)\n    \n    Since we don't have explicit time, we approximate the driving force using\n    the system's state variables. The phase of the oscillator can be estimated\n    from position and velocity, which captures the essential periodic behavior.\n    \"\"\"\n    \n    # Linear restoring force (spring): -ω₀²x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -βx³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear viscous damping: -γv\n    linear_damping = -params[2] * v\n    \n    # Nonlinear (quadratic) damping: -δv|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force - using phase from state variables to approximate time dependence\n    # The natural frequency gives us the oscillation scale\n    omega0 = np.sqrt(params[0])  # Natural frequency\n    \n    # Estimate phase from x and v (like a harmonic oscillator phase)\n    # For small oscillations: phase ≈ arctan2(v/ω₀, x)\n    phase = np.arctan2(v / omega0, x)\n    \n    # Driving force: F₀·sin(Ωt + φ",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.11975933983922,
+  "evaluate_time_seconds": 0.07585740089416504,
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 512,
+    "total_tokens": 1412,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 516
+  }
+}

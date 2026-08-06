@@ -1,0 +1,22 @@
+{
+  "sample_order": 8352,
+  "round": 2088,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with better physical accuracy.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E0 = params[0]  # Young's modulus at reference temperature\n    alpha_E = params[1]  # temperature coefficient for modulus\n    T_ref = params[2]  # reference temperature\n    \n    # Ensure physically valid parameters\n    E0 = np.maximum(E0, 1e-10)\n    alpha_E = np.maximum(alpha_E, 1e-10)\n    \n    # Temperature-dependent Young's modulus\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 1e-10)  # Prevent negative/zero modulus\n    \n    # Yield stress (temperature dependent)\n    sigma_y0 = params[3]  # yield stress at reference temperature\n    alpha_sigma = params[4]  # temperature coefficient for yield stress\n    \n    sigma_y0 = np.maximum(sigma_y0, 1e-10)\n    alpha_sigma = np.maximum(alpha_sigma, 1e-10)\n    \n    # Temperature-dependent yield stress\n    sigma_y = sigma_y0 * (1 - alpha_sigma * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 1e-10)  # Prevent negative yield stress\n    \n    # Elastic strain threshold (strain at yield point)\n    eps_y = sigma_y / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-",
+  "raw_response": "Looking at this problem, I need to model the stress-strain relationship of an aluminum rod considering temperature effects in both elastic and plastic regions. Let me analyze the physics:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E·ε\n2. **Plastic region**: Stress shows strain hardening behavior\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n\nThe key improvements I can make:\n- More physically accurate temperature dependence\n- Better transition between elastic and plastic regions\n- Proper handling of the yield point\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with better physical accuracy.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E0 = params[0]  # Young's modulus at reference temperature\n    alpha_E = params[1]  # temperature coefficient for modulus\n    T_ref = params[2]  # reference temperature\n    \n    # Ensure physically valid parameters\n    E0 = np.maximum(E0, 1e-10)\n    alpha_E = np.maximum(alpha_E, 1e-10)\n    \n    # Temperature-dependent Young's modulus\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 1e-10)  # Prevent negative/zero modulus\n    \n    # Yield stress (temperature dependent)\n    sigma_y0 = params[3]  # yield stress at reference temperature\n    alpha_sigma = params[4]  # temperature coefficient for yield stress\n    \n    sigma_y0 = np.maximum(sigma_y0, 1e-10)\n    alpha_sigma = np.maximum(alpha_sigma, 1e-10)\n    \n    # Temperature-dependent yield stress\n    sigma_y = sigma_y0 * (1 - alpha_sigma * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 1e-10)  # Prevent negative yield stress\n    \n    # Elastic strain threshold (strain at yield point)\n    eps_y = sigma_y / E\n    \n    # Plastic hardening parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.388188999146223,
+  "evaluate_time_seconds": 0.07041239738464355,
+  "usage": {
+    "prompt_tokens": 975,
+    "completion_tokens": 512,
+    "total_tokens": 1487,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 79
+  }
+}

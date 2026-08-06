@@ -1,0 +1,22 @@
+{
+  "sample_order": 6487,
+  "round": 1622,
+  "island_id": 1,
+  "function": "def equation(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        t: A numpy array representing time.\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more flexible nonlinear dynamics.\"\"\"\n    \n    # Damping terms: linear + nonlinear (quadratic velocity damping)\n    linear_damping = -params[0] * v\n    nonlinear_damping = -params[1] * v * np.abs(v)  # Rayleigh-type damping\n    \n    # Restoring force: linear + cubic nonlinearity\n    linear_restoring = -params[2] * x\n    nonlinear_restoring = -params[3] * x**3\n    \n    # Cross-coupling term (position-velocity interaction)\n    coupling = -params[4] * x * v\n    \n    # Driving force: combination of sinusoidal and polynomial time dependence\n    # Allows for both periodic and non-periodic forcing\n    driving_sin = params[5] * np.sin(params[6] * t + params[7])\n    driving_poly = params[8] * t\n    \n    # Constant offset\n    offset = params[9] * np.ones_like(t)\n    \n    # Total acceleration\n    return (linear_damping + nonlinear_damping + \n            linear_restoring + nonlinear_restoring + \n            coupling + driving_sin + driving_poly + offset)",
+  "raw_response": "Looking at the physical system, I need to refine the model to capture the essential dynamics of a damped nonlinear oscillator with driving force. \n\nThe key improvements for `equation_v2` over `equation_v1`:\n\n1. **More flexible driving force**: Instead of just sinusoidal, I'll use a combination that can capture various periodic driving patterns\n2. **Include velocity-dependent nonlinear damping** for better realism\n3. **Add coupling terms** between position and velocity that might appear in nonlinear systems\n4. **Make the structure more general** to fit various physical scenarios\n\nHere's my implementation:\n\n```python\ndef equation_v2(t: np.ndarray, x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more flexible nonlinear dynamics.\"\"\"\n    \n    # Damping terms: linear + nonlinear (quadratic velocity damping)\n    linear_damping = -params[0] * v\n    nonlinear_damping = -params[1] * v * np.abs(v)  # Rayleigh-type damping\n    \n    # Restoring force: linear + cubic nonlinearity\n    linear_restoring = -params[2] * x\n    nonlinear_restoring = -params[3] * x**3\n    \n    # Cross-coupling term (position-velocity interaction)\n    coupling = -params[4] * x * v\n    \n    # Driving force: combination of sinusoidal and polynomial time dependence\n    # Allows for both periodic and non-periodic forcing\n    driving_sin = params[5] * np.sin(params[6] * t + params[7])\n    driving_poly = params[8] * t\n    \n    # Constant offset\n    offset = params[9] * np.ones_like(t)\n    \n    # Total acceleration\n    return (linear_damping + nonlinear_damping + \n            linear_restoring + nonlinear_restoring + \n            coupling + driving_sin + driving_poly + offset)\n```\n\nThis version provides:\n- **Linear and nonlinear damping** (captures both viscous and turbulent-like resistance)\n- **Linear and cubic restoring forces** (captures both harmonic and anharmonic behavior)\n- **Cross-coupling term** (captures energy transfer between position and velocity)\n- **Flexible driving** (can represent both periodic and aperiodic forcing)\n- **Constant offset** for systematic biases\n\nThe structure is general enough to fit many real-world damped nonlinear oscillator",
+  "score": -0.00046643235817514137,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.843204419128597,
+  "evaluate_time_seconds": 0.43283748626708984,
+  "usage": {
+    "prompt_tokens": 845,
+    "completion_tokens": 512,
+    "total_tokens": 1357,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 461
+  }
+}

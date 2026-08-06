@@ -1,0 +1,22 @@
+{
+  "sample_order": 6598,
+  "round": 1650,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and driving force\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀sin(ωt)\n    \n    Since we don't have explicit time, we approximate the driving force\n    using the oscillator's natural phase to capture periodic behavior.\n    \"\"\"\n    \n    # Restoring forces (spring-like)\n    linear_restoring = -params[0] * x          # -ω₀²x (linear spring)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces (friction-like)\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force - using oscillator phase as proxy for time\n    # This captures periodic forcing that depends on oscillator state\n    phase = np.arctan2(v, x)  # Natural oscillator phase\n    driving_force = params[4] * np.sin(params[5] * phase + params[6])\n    \n    # Combine all forces\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + quadratic_damping + driving_force)\n    \n    return acceleration",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The key physical components are:\n\n1. **Restoring forces**: Linear spring term (-ω₀²x) and nonlinear terms\n2. **Damping forces**: Linear viscous damping (-γv) and nonlinear damping\n3. **Driving force**: Periodic forcing term\n\nSince we don't have explicit time, I need to think about how to represent the driving force using only position and velocity. \n\nThe most physically meaningful approach would be to use the natural oscillator phase (arctan2(v, x)) to represent the driving force, as this captures the periodic nature without requiring explicit time.\n\nLet me provide a refined version that balances physical accuracy with the available inputs:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    Physical model: Duffing oscillator with damping and driving force\n    a = -ω₀²x - βx³ - γv - δv|v| + F₀sin(ωt)\n    \n    Since we don't have explicit time, we approximate the driving force\n    using the oscillator's natural phase to capture periodic behavior.\n    \"\"\"\n    \n    # Restoring forces (spring-like)\n    linear_restoring = -params[0] * x          # -ω₀²x (linear spring)\n    nonlinear_restoring = -params[1] * x**3    # -βx³ (Duffing nonlinearity)\n    \n    # Damping forces (friction-like)\n    linear_damping = -params[2] * v            # -γv (viscous damping)\n    quadratic_damping = -params[3] * v * np.abs(v)  # -δv|v| (quadratic drag)\n    \n    # Driving force - using oscillator phase as proxy for time\n    # This captures periodic forcing that depends on oscillator state\n    phase = np.arctan2(v, x)  # Natural oscillator phase\n    driving_force = params[4] * np.sin(params[5] * phase + params[6])\n    \n    # Combine all forces\n    acceleration = (linear_restoring + nonlinear_restoring + \n                   linear_damping + quadratic_damping + driving_force)\n    \n    return acceleration\n```\n\nThis equation captures:\n-",
+  "score": -0.0001788980526431455,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.441661050077528,
+  "evaluate_time_seconds": 0.8065621852874756,
+  "usage": {
+    "prompt_tokens": 890,
+    "completion_tokens": 512,
+    "total_tokens": 1402,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 890
+  }
+}

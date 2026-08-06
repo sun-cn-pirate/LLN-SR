@@ -1,0 +1,22 @@
+{
+  "sample_order": 8296,
+  "round": 2074,
+  "island_id": 8,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better temperature scaling and smoother transitions.\"\"\"\n    \n    # Unpack parameters\n    E0 = params[0]           # Young's modulus at reference temp (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temp (MPa)\n    alpha_sy = params[4]     # Temperature coefficient for yield stress (1/K)\n    K = params[5]            # Hardening coefficient (MPa)\n    n = params[6]            # Hardening exponent\n    smoothness = params[7]   # Transition smoothness parameter\n    \n    # Temperature-dependent material properties\n    # For metals, both E and sigma_y decrease with temperature\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_sy * (temp - T_ref))\n    \n    # Ensure physical validity (positive values)\n    E = np.maximum(E, 1e-6)\n    sigma_y",
+  "raw_response": "Looking at the problem, we need to model stress in an Aluminum rod as a function of strain and temperature, covering both elastic and plastic regions. Let me think about the physics:\n\n1. **Elastic region**: Stress follows Hooke's law: σ = E·ε, where E is Young's modulus\n2. **Plastic region**: Stress follows hardening behavior after yielding\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature in metals\n\nThe key physical relationships:\n- **Young's modulus**: E(T) = E₀·(1 - α·(T - T_ref))\n- **Yield stress**: σ_y(T) = σ_y₀·(1 - β·(T - T_ref))\n- **Yield strain**: ε_y = σ_y/E\n- **Elastic stress**: σ_elastic = E·ε\n- **Plastic stress**: σ_plastic = σ_y + K·(ε - ε_y)^n\n\nFor a smooth transition between elastic and plastic regions, we need a continuous function. The Ramberg-Osgood model or a smoothed bilinear model would work well.\n\nHere's my improved version:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better temperature scaling and smoother transitions.\"\"\"\n    \n    # Unpack parameters\n    E0 = params[0]           # Young's modulus at reference temp (GPa)\n    alpha_E = params[1]      # Temperature coefficient for modulus (1/K)\n    T_ref = params[2]        # Reference temperature (K)\n    sigma_y0 = params[3]     # Yield stress at reference temp (MPa)\n    alpha_sy = params[4]     # Temperature coefficient for yield stress (1/K)\n    K = params[5]            # Hardening coefficient (MPa)\n    n = params[6]            # Hardening exponent\n    smoothness = params[7]   # Transition smoothness parameter\n    \n    # Temperature-dependent material properties\n    # For metals, both E and sigma_y decrease with temperature\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    sigma_y = sigma_y0 * (1 - alpha_sy * (temp - T_ref))\n    \n    # Ensure physical validity (positive values)\n    E = np.maximum(E, 1e-6)\n    sigma_y",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.367857696954161,
+  "evaluate_time_seconds": 0.0687258243560791,
+  "usage": {
+    "prompt_tokens": 1011,
+    "completion_tokens": 512,
+    "total_tokens": 1523,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 115
+  }
+}

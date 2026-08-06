@@ -1,0 +1,22 @@
+{
+  "sample_order": 4451,
+  "round": 1113,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version incorporating cardinal temperature model and pH inhibition\"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum specific growth rate at optimal conditions\n    # params[1] = carrying capacity\n    logistic_term = b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant for substrate\n    monod_term = s / (params[2] + s)\n    \n    # Cardinal Temperature Model (CTM) - more accurate than Gaussian\n    # params[3] = minimum temperature (Tmin)\n    # params[4] = optimal temperature (Topt)  \n    # params[5] = maximum temperature (Tmax)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[5])\n    temp_term[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[5])) / \\\n                     ((params[4] - params[3]) * (params[4] - params[5]) * \\\n                      (temp[mask] - params[4]) - (temp[mask] - params[3]) * (temp[mask] - params[5]))",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate based on biological principles:\n\n1. **Population density** - Logistic growth (Verhulst equation) is standard\n2. **Substrate concentration** - Monod kinetics describes substrate limitation\n3. **Temperature** - Cardinal temperature model (growth increases then decreases with temperature)\n4. **pH** - Similar bell-shaped curve with optimal pH\n\nThe key improvements I can make:\n\n- Use the **Cardinal Temperature Model** instead of Gaussian for temperature (more biologically accurate)\n- Use a **Ratkowsky-type** or **square-root model** for temperature dependence\n- Consider that high density might have a different effect than pure logistic\n- Use **Arrhenius-type** temperature dependence with denaturation at high temps\n\nHere's my improved version:\n\n```python\nimport numpy as np\n\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version incorporating cardinal temperature model and pH inhibition\"\"\"\n    \n    # Logistic growth with carrying capacity\n    # params[0] = maximum specific growth rate at optimal conditions\n    # params[1] = carrying capacity\n    logistic_term = b * (1 - b / params[1])\n    \n    # Monod kinetics for substrate limitation\n    # params[2] = half-saturation constant for substrate\n    monod_term = s / (params[2] + s)\n    \n    # Cardinal Temperature Model (CTM) - more accurate than Gaussian\n    # params[3] = minimum temperature (Tmin)\n    # params[4] = optimal temperature (Topt)  \n    # params[5] = maximum temperature (Tmax)\n    temp_term = np.zeros_like(temp)\n    mask = (temp > params[3]) & (temp < params[5])\n    temp_term[mask] = ((temp[mask] - params[3]) * (temp[mask] - params[5])) / \\\n                     ((params[4] - params[3]) * (params[4] - params[5]) * \\\n                      (temp[mask] - params[4]) - (temp[mask] - params[3]) * (temp[mask] - params[5]))\n    \n    # pH inhibition using a modified Gaussian with asymmetry\n    # params[6] = optimal pH\n    # params[7] =",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.833430556114763,
+  "evaluate_time_seconds": 0.0686347484588623,
+  "usage": {
+    "prompt_tokens": 886,
+    "completion_tokens": 512,
+    "total_tokens": 1398,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 374
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 9712,
+  "round": 2428,
+  "island_id": 6,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with proper Ramberg-Osgood model and temperature effects.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress (also decreases with temperature)\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure positive values for material properties\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Ramberg-Osgood parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-0.5 for aluminum)\n    alpha = params[6]  # material constant (typically 0.1-1.0)\n    \n    # Ensure positive exponent for numerical stability\n    n = np.maximum(n, 0.01)\n    \n    # Ramberg-Osgood model: ε = σ/E + α(σ/σ_y)^(1/n)\n    # Solve for σ iteratively or use approximation\n    # For simplicity, use the inverse form (common approximation)\n    \n    # Elastic stress component\n    elastic_stress = E * strain",
+  "raw_response": "Looking at the physical problem, we need to model stress in an aluminum rod considering both elastic and plastic regions with temperature dependence. Aluminum typically shows:\n\n1. Linear elastic behavior at low strains (Hooke's law: σ = Eε)\n2. Plastic deformation with strain hardening at higher strains\n3. Temperature dependence of mechanical properties (E and yield stress decrease with temperature)\n\nThe most common and physically accurate model for this is the **Ramberg-Osgood equation** which smoothly connects elastic and plastic regions:\n\nσ = Eε for elastic region\nσ = σ_y(1 + K(ε/ε_y)^n) for plastic region\n\nLet me create an improved version that properly handles this physics:\n\n```python\ndef equation_v3(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with proper Ramberg-Osgood model and temperature effects.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E = E0 * (1 - alpha * (T - T_ref))\n    E = params[0] * (1 - params[1] * (temp - params[2]))\n    \n    # Temperature-dependent yield stress (also decreases with temperature)\n    yield_stress = params[3] * (1 - params[4] * (temp - params[2]))\n    \n    # Ensure positive values for material properties\n    E = np.maximum(E, 1e-6)\n    yield_stress = np.maximum(yield_stress, 1e-6)\n    \n    # Strain at yield point\n    yield_strain = yield_stress / E\n    \n    # Ramberg-Osgood parameters\n    n = params[5]  # strain hardening exponent (typically 0.1-0.5 for aluminum)\n    alpha = params[6]  # material constant (typically 0.1-1.0)\n    \n    # Ensure positive exponent for numerical stability\n    n = np.maximum(n, 0.01)\n    \n    # Ramberg-Osgood model: ε = σ/E + α(σ/σ_y)^(1/n)\n    # Solve for σ iteratively or use approximation\n    # For simplicity, use the inverse form (common approximation)\n    \n    # Elastic stress component\n    elastic_stress = E * strain\n    \n    # Plastic stress component using power law\n    plastic_stress = yield_stress * (1 + alpha *",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.134263652842492,
+  "evaluate_time_seconds": 0.06831789016723633,
+  "usage": {
+    "prompt_tokens": 1015,
+    "completion_tokens": 512,
+    "total_tokens": 1527,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 503
+  }
+}

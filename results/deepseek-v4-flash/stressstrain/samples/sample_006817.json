@@ -1,0 +1,22 @@
+{
+  "sample_order": 6817,
+  "round": 1705,
+  "island_id": 0,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling and numerical stability.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - α_E * (T - T_ref))\n    E0 = params[0]  # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]  # temperature coefficient for modulus (1/K)\n    T_ref = params[2]  # reference temperature (K)\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 1e-6)  # prevent division by zero\n    \n    # Temperature-dependent yield stress (linear decrease with temperature)\n    sigma_y0 = params[3]  # yield stress at reference temperature (MPa)\n    alpha_y = params[4]  # temperature coefficient for yield stress (1/K)\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 0.01)  # prevent negative yield stress\n    \n    # Strain hardening parameters (Ramberg-Osgood type)\n    K = params[5]  # hardening coefficient (MPa)\n    n = params[6]  # hardening exponent (typically 0.1-0.5)\n    \n    # Smooth transition parameter\n    m = params[7]  # transition sharpness (higher = sharper transition)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's Law)\n    elastic_stress = E * strain",
+  "raw_response": "Looking at the problem, we need to find a mathematical function that models stress in an aluminum rod considering both elastic and plastic regions, with temperature dependence. \n\nKey physical considerations:\n1. **Elastic region**: Linear relationship where stress = E(T) × strain (Hooke's Law)\n2. **Plastic region**: Non-linear relationship with strain hardening\n3. **Temperature effects**: Both Young's modulus and yield stress decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me create an improved equation that captures these physics:\n\n```python\ndef equation_v2(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling and numerical stability.\"\"\"\n    \n    # Temperature-dependent Young's modulus (linear decrease with temperature)\n    # E(T) = E0 * (1 - α_E * (T - T_ref))\n    E0 = params[0]  # Young's modulus at reference temperature (GPa)\n    alpha_E = params[1]  # temperature coefficient for modulus (1/K)\n    T_ref = params[2]  # reference temperature (K)\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 1e-6)  # prevent division by zero\n    \n    # Temperature-dependent yield stress (linear decrease with temperature)\n    sigma_y0 = params[3]  # yield stress at reference temperature (MPa)\n    alpha_y = params[4]  # temperature coefficient for yield stress (1/K)\n    sigma_y = sigma_y0 * (1 - alpha_y * (temp - T_ref))\n    sigma_y = np.maximum(sigma_y, 0.01)  # prevent negative yield stress\n    \n    # Strain hardening parameters (Ramberg-Osgood type)\n    K = params[5]  # hardening coefficient (MPa)\n    n = params[6]  # hardening exponent (typically 0.1-0.5)\n    \n    # Smooth transition parameter\n    m = params[7]  # transition sharpness (higher = sharper transition)\n    \n    # Yield strain (temperature dependent)\n    epsilon_y = sigma_y / E\n    \n    # Elastic stress (Hooke's Law)\n    elastic_stress = E * strain\n    \n    # Plastic stress with power-law hardening\n    # Using Ramberg-Osgood form: ε = σ/E + K",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.395011469721794,
+  "evaluate_time_seconds": 0.06914424896240234,
+  "usage": {
+    "prompt_tokens": 1007,
+    "completion_tokens": 512,
+    "total_tokens": 1519,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 111
+  }
+}

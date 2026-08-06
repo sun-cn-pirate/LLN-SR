@@ -1,0 +1,22 @@
+{
+  "sample_order": 6543,
+  "round": 1636,
+  "island_id": 9,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved bacterial growth model with biological constraints\"\"\"\n    \n    # Unpack parameters (using biologically meaningful ranges)\n    mu_max = params[0]           # Maximum specific growth rate (typically 0.5-2 hr^-1 for E. coli)\n    K_s = params[1]              # Half-saturation constant (typically 10-100 mg/L)\n    T_opt = params[2]            # Optimal temperature (~37°C for E. coli)\n    T_width = params[3]          # Temperature tolerance range\n    pH_opt = params[4]           # Optimal pH (~7.0 for E. coli)\n    pH_width = params[5]         # pH tolerance range\n    K_density = params[6]        # Carrying capacity\n    m = params[7]                # Density inhibition exponent\n    \n    # Substrate term - Monod kinetics with saturating behavior\n    # Chemical kinetics: rate increases with substrate but saturates\n    substrate_term = s / (K_s + s)\n    \n    # Temperature term - Gaussian-like response centered at optimum\n    # E. coli has sharp decline above ~40°C and below ~20°C\n    temp_term = 1 / (1 + np.exp(-(temp - (T_opt - T_width))) * (1 + np.exp((temp - (T_opt + T_width)))))",
+  "raw_response": "Looking at this problem, I need to model E. coli bacterial growth rate considering:\n1. Population density (b) - affects growth through crowding/limiting factors\n2. Substrate concentration (s) - Monod kinetics typically describe this\n3. Temperature (temp) - E. coli has optimal growth temperature around 37°C with sharp decline at extremes\n4. pH (pH) - E. coli grows best near neutral pH (7.0-7.5)\n\nThe key relationships:\n- Substrate: Monod/saturation kinetics (substrate limited growth)\n- Temperature: Optimal curve, sharply decreasing away from optimum\n- pH: Optimal range, decreasing at both low and high pH\n- Density: Logistic growth inhibition\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved bacterial growth model with biological constraints\"\"\"\n    \n    # Unpack parameters (using biologically meaningful ranges)\n    mu_max = params[0]           # Maximum specific growth rate (typically 0.5-2 hr^-1 for E. coli)\n    K_s = params[1]              # Half-saturation constant (typically 10-100 mg/L)\n    T_opt = params[2]            # Optimal temperature (~37°C for E. coli)\n    T_width = params[3]          # Temperature tolerance range\n    pH_opt = params[4]           # Optimal pH (~7.0 for E. coli)\n    pH_width = params[5]         # pH tolerance range\n    K_density = params[6]        # Carrying capacity\n    m = params[7]                # Density inhibition exponent\n    \n    # Substrate term - Monod kinetics with saturating behavior\n    # Chemical kinetics: rate increases with substrate but saturates\n    substrate_term = s / (K_s + s)\n    \n    # Temperature term - Gaussian-like response centered at optimum\n    # E. coli has sharp decline above ~40°C and below ~20°C\n    temp_term = 1 / (1 + np.exp(-(temp - (T_opt - T_width))) * (1 + np.exp((temp - (T_opt + T_width)))))\n    # Alternative: use asymmetric Gaussian\n    temp_term = np.exp(-((temp - T_opt)**",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.925564027857035,
+  "evaluate_time_seconds": 0.06960463523864746,
+  "usage": {
+    "prompt_tokens": 894,
+    "completion_tokens": 512,
+    "total_tokens": 1406,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 510
+  }
+}

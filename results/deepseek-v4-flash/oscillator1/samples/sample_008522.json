@@ -1,0 +1,22 @@
+{
+  "sample_order": 8522,
+  "round": 2131,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters\n    omega0_sq = params[0]  # Linear spring constant (ω₀²)\n    k3 = params[1]         # Cubic nonlinearity coefficient\n    c = params[2]          # Linear damping coefficient\n    delta = params[3]      # Nonlinear damping coefficient\n    F0 = params[4]         # Driving force amplitude\n    omega = params[5]      # Driving frequency\n    \n    # Linear restoring force\n    spring_linear = -omega0_sq * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -k3 * x**3\n    \n    # Linear damping\n    damping_linear = -c * v\n    \n    # Nonlinear damping (quadratic drag - physically more accurate than cubic)\n    damping_nonlinear = -delta * v * np.abs(v)\n    \n    # Phase reconstruction for driving force\n    # For a harmonic oscillator, phase ≈ arctan2(v/ω₀, x)\n    # This gives us the instantaneous phase of oscillation\n    phase = np.arctan2(v, omega0_sq * x + 1e-10)  # Add small epsilon for numerical stability\n    \n    # Driving force using reconstructed phase\n    drive_force = F0 * np.sin(omega * phase)",
+  "raw_response": "Looking at the physics of a damped nonlinear oscillator with driving force, I need to identify the key physical relationships:\n\n1. **Linear restoring force**: F = -kx (Hooke's law)\n2. **Nonlinear restoring force**: F = -k₃x³ (Duffing nonlinearity)\n3. **Linear damping**: F = -cv (viscous damping)\n4. **Nonlinear damping**: F = -δv|v| or -δv³ (quadratic/cubic drag)\n5. **Driving force**: F = F₀sin(ωt + φ) (periodic forcing)\n\nSince we don't have explicit time, I'll need to reconstruct phase information from position and velocity. The phase of a harmonic oscillator can be estimated from the state variables.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1`.\"\"\"\n    \n    # Physical parameters\n    omega0_sq = params[0]  # Linear spring constant (ω₀²)\n    k3 = params[1]         # Cubic nonlinearity coefficient\n    c = params[2]          # Linear damping coefficient\n    delta = params[3]      # Nonlinear damping coefficient\n    F0 = params[4]         # Driving force amplitude\n    omega = params[5]      # Driving frequency\n    \n    # Linear restoring force\n    spring_linear = -omega0_sq * x\n    \n    # Cubic nonlinearity (Duffing term)\n    spring_cubic = -k3 * x**3\n    \n    # Linear damping\n    damping_linear = -c * v\n    \n    # Nonlinear damping (quadratic drag - physically more accurate than cubic)\n    damping_nonlinear = -delta * v * np.abs(v)\n    \n    # Phase reconstruction for driving force\n    # For a harmonic oscillator, phase ≈ arctan2(v/ω₀, x)\n    # This gives us the instantaneous phase of oscillation\n    phase = np.arctan2(v, omega0_sq * x + 1e-10)  # Add small epsilon for numerical stability\n    \n    # Driving force using reconstructed phase\n    drive_force = F0 * np.sin(omega * phase)\n    \n    # Combine all physical terms\n    acceleration = (spring_linear + spring_cubic + \n                   damping_",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.7322312369942665,
+  "evaluate_time_seconds": 0.0723257064819336,
+  "usage": {
+    "prompt_tokens": 881,
+    "completion_tokens": 512,
+    "total_tokens": 1393,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 881
+  }
+}

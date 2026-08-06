@@ -1,0 +1,22 @@
+{
+  "sample_order": 4908,
+  "round": 1227,
+  "island_id": 2,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more physically accurate terms.\"\"\"\n    # Linear restoring force (spring force): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₁·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic velocity): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)",
+  "raw_response": "Looking at this damped nonlinear oscillator system with driving force, I need to consider the physical relationships:\n\n1. **Restoring forces**: Linear (-k·x) and nonlinear (-k₁·x³) terms\n2. **Damping**: Linear (-γ·v) and potentially nonlinear damping terms\n3. **Driving force**: External periodic forcing\n\nThe key improvement for v2 would be to make the driving force more physically accurate. In a driven oscillator, the driving force should depend on time, not on position or velocity. However, since we only have x and v as inputs, we need to think about how to represent this.\n\nActually, looking at this more carefully, a common form for a driven damped nonlinear oscillator is:\n\n**m·ẍ = -k·x - k₁·x³ - γ·v + F₀·cos(ω·t)**\n\nSince we don't have time explicitly, a better approach might be to use the fact that in a driven system, the acceleration pattern will show characteristic frequency components. The driving force term could be better represented using combinations of x and v that capture oscillatory behavior.\n\nLet me create an improved version that:\n- Keeps the physical meaningful terms\n- Makes the driving force more physically realistic\n- Adds velocity-dependent nonlinear damping (which is common in real systems)\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more physically accurate terms.\"\"\"\n    # Linear restoring force (spring force): -k·x\n    linear_restoring = -params[0] * x\n    \n    # Cubic nonlinear restoring force (Duffing term): -k₁·x³\n    nonlinear_restoring = -params[1] * x**3\n    \n    # Linear damping (viscous friction): -γ·v\n    linear_damping = -params[2] * v\n    \n    # Nonlinear damping (quadratic velocity): -δ·v·|v|\n    quadratic_damping = -params[3] * v * np.abs(v)\n    \n    # Driving force: F₀·sin(ω·t)\n    # In the absence of explicit time, we can use the phase from the state space\n    # A common trick is to use arctan2(v, x) to get the phase angle\n    phase = np.arctan2(v, x",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.607454139273614,
+  "evaluate_time_seconds": 0.07248306274414062,
+  "usage": {
+    "prompt_tokens": 848,
+    "completion_tokens": 512,
+    "total_tokens": 1360,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 464
+  }
+}

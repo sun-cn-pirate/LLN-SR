@@ -1,0 +1,22 @@
+{
+  "sample_order": 6021,
+  "round": 1506,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    General form represents:\n    a = -ω₀²x - βx³ - γv - δ|v|v + F₀·cos(ωt + φ)\n    \n    Where the driving force phase is captured through x and v combinations:\n    cos(ωt) ≈ cos(ω₀t) ≈ x/r (for small oscillations)\n    sin(ωt) ≈ sin(ω₀t) ≈ v/(ω₀·r) \n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Optimizable parameters\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - accounts for nonlinear stiffness)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction)  \n    damping_linear = -params[2] * v\n    \n    # Quadratic damping (velocity-squared drag, common in fluid dynamics)\n    damping_quadratic = -params[3] * v * np.abs(v)",
+  "raw_response": "Looking at the physical system of a damped nonlinear oscillator with driving force, I need to think carefully about the mathematical structure that captures all the essential physics.\n\nThe key physical components are:\n1. **Restoring force** (linear spring term): -ω₀²x\n2. **Nonlinear stiffness** (Duffing term): -βx³  \n3. **Damping** (velocity-dependent): Various forms including linear (-γv), quadratic (-δ|v|v), and cubic terms\n4. **Driving force**: Time-dependent sinusoidal forcing\n\nThe main challenge is that we only have access to x and v at each instant, not explicit time. However, in a well-behaved oscillator, the phase of the driving force can be captured through combinations of x and v.\n\nHere's my improved version:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator\n    \n    General form represents:\n    a = -ω₀²x - βx³ - γv - δ|v|v + F₀·cos(ωt + φ)\n    \n    Where the driving force phase is captured through x and v combinations:\n    cos(ωt) ≈ cos(ω₀t) ≈ x/r (for small oscillations)\n    sin(ωt) ≈ sin(ω₀t) ≈ v/(ω₀·r) \n    \n    Args:\n        x: Position observations\n        v: Velocity observations  \n        params: Optimizable parameters\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²)\n    spring_linear = -params[0] * x\n    \n    # Cubic nonlinearity (Duffing term - accounts for nonlinear stiffness)\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous friction)  \n    damping_linear = -params[2] * v\n    \n    # Quadratic damping (velocity-squared drag, common in fluid dynamics)\n    damping_quadratic = -params[3] * v * np.abs(v)\n    \n    # Driving force - using phase approximation\n    # The driving force can be decomposed into components along x and v\n    # For a harmonic oscillator, the response to cos(ωt) has both in-phase (x) \n    # and quadrature",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.327664213255048,
+  "evaluate_time_seconds": 0.07600021362304688,
+  "usage": {
+    "prompt_tokens": 1003,
+    "completion_tokens": 512,
+    "total_tokens": 1515,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1003
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "sample_order": 5713,
+  "round": 1429,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model:\n    - Monod kinetics for substrate limitation: s/(Ks + s)\n    - Logistic growth for population density: (1 - b/K)\n    - Temperature: Gaussian with optimal temperature\n    - pH: Gaussian with optimal pH\n    - Combined multiplicative effects\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    Ks = max(params[0], 1e-6)  # Avoid division by zero\n    monod = s / (Ks + s)\n    \n    # Logistic growth term for population density\n    # params[1] = carrying capacity (K)\n    K = max(params[1], 1e-6)\n    logistic = np.maximum(0, 1 - b / K)\n    \n    # Temperature effect - Gaussian curve\n    # params[2] = optimal temperature (Topt)\n    # params[3] = temperature sensitivity (sigma_T)\n    Topt = params[2]\n    sigma_T = max(params[3], 1e-6)\n    temp_effect = np.exp(-((temp - Topt)**2) / (2 * sigma_T**2))\n    \n    # pH effect - Gaussian curve\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity (sigma_pH)\n    pH_opt = params[4]\n    sigma_pH = max(params[5], 1e-6)\n    ph_effect = np",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate with physical constraints:\n\n1. **Population density (b)**: Growth should be proportional to biomass, possibly with logistic constraints\n2. **Substrate concentration (s)**: Monod kinetics (substrate limitation)\n3. **Temperature (temp)**: Should have an optimal temperature with decline on both sides (Gaussian or similar)\n4. **pH level**: Should have an optimal pH with decline on both sides\n\nKey physical considerations:\n- Growth cannot be negative\n- At zero substrate, growth should be zero\n- At very high population density, growth should be limited (logistic term)\n- Temperature and pH have optimal ranges\n\nHere's my implementation:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate\n    \n    Physical model:\n    - Monod kinetics for substrate limitation: s/(Ks + s)\n    - Logistic growth for population density: (1 - b/K)\n    - Temperature: Gaussian with optimal temperature\n    - pH: Gaussian with optimal pH\n    - Combined multiplicative effects\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    Ks = max(params[0], 1e-6)  # Avoid division by zero\n    monod = s / (Ks + s)\n    \n    # Logistic growth term for population density\n    # params[1] = carrying capacity (K)\n    K = max(params[1], 1e-6)\n    logistic = np.maximum(0, 1 - b / K)\n    \n    # Temperature effect - Gaussian curve\n    # params[2] = optimal temperature (Topt)\n    # params[3] = temperature sensitivity (sigma_T)\n    Topt = params[2]\n    sigma_T = max(params[3], 1e-6)\n    temp_effect = np.exp(-((temp - Topt)**2) / (2 * sigma_T**2))\n    \n    # pH effect - Gaussian curve\n    # params[4] = optimal pH\n    # params[5] = pH sensitivity (sigma_pH)\n    pH_opt = params[4]\n    sigma_pH = max(params[5], 1e-6)\n    ph_effect = np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 4.599721966311336,
+  "evaluate_time_seconds": 0.0707399845123291,
+  "usage": {
+    "prompt_tokens": 983,
+    "completion_tokens": 512,
+    "total_tokens": 1495,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 471
+  }
+}

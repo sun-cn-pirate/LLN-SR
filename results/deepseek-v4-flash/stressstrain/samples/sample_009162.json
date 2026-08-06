@@ -1,0 +1,22 @@
+{
+  "sample_order": 9162,
+  "round": 2291,
+  "island_id": 3,
+  "function": "def equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for stress in Aluminium rod\n\n    Args:\n        strain: A numpy array representing observations of strain.\n        temp: A numpy array representing observations of temperature.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing stress as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for stress in Aluminium rod with improved temperature coupling.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at 0°C (GPa)\n    alpha_E = params[1]     # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    sigma_y0 = params[3]    # Yield stress at reference temperature (MPa)\n    K = params[4]           # Strength coefficient (MPa)\n    n = params[5]           # Strain hardening exponent\n    beta = params[6]        # Temperature softening coefficient for yield\n    \n    # Temperature-dependent properties\n    # Young's modulus decreases with temperature\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 0.05 * E0)  # Prevent negative values\n    \n    # Yield stress decreases with temperature (Arrhenius-like behavior)\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Calculate yield strain (temperature dependent)\n    strain_yield = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region: σ = E·ε\n    elastic",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function that represents stress in an Aluminium rod under varying strain and temperature conditions. The key physical relationships are:\n\n1. **Elastic region**: Stress follows Hooke's law (σ = E·ε) where E is temperature-dependent\n2. **Plastic region**: Stress follows power-law hardening beyond yield point\n3. **Temperature effects**: Both Young's modulus and yield strength decrease with temperature\n4. **Transition**: Smooth transition between elastic and plastic regions\n\nLet me analyze the physics more carefully:\n\n- Young's modulus decreases with temperature: E(T) = E₀(1 - α(T - T₀))\n- Yield stress also decreases with temperature\n- The transition point depends on temperature\n\nLooking at the existing implementations, they all capture these features but could be improved. Let me create a better version that:\n\n1. Uses a more physically accurate temperature dependence\n2. Has smoother transitions\n3. Better captures the aluminum behavior\n\n```python\ndef equation(strain: np.ndarray, temp: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for stress in Aluminium rod with improved temperature coupling.\"\"\"\n    \n    # Extract parameters with physical meaning\n    E0 = params[0]          # Young's modulus at 0°C (GPa)\n    alpha_E = params[1]     # Temperature coefficient for modulus (1/°C)\n    T_ref = params[2]       # Reference temperature (°C)\n    sigma_y0 = params[3]    # Yield stress at reference temperature (MPa)\n    K = params[4]           # Strength coefficient (MPa)\n    n = params[5]           # Strain hardening exponent\n    beta = params[6]        # Temperature softening coefficient for yield\n    \n    # Temperature-dependent properties\n    # Young's modulus decreases with temperature\n    E = E0 * (1 - alpha_E * (temp - T_ref))\n    E = np.maximum(E, 0.05 * E0)  # Prevent negative values\n    \n    # Yield stress decreases with temperature (Arrhenius-like behavior)\n    sigma_y = sigma_y0 * np.exp(-beta * (temp - T_ref))\n    \n    # Calculate yield strain (temperature dependent)\n    strain_yield = sigma_y / E\n    \n    # Initialize stress array\n    stress = np.zeros_like(strain)\n    \n    # Elastic region: σ = E·ε\n    elastic",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'elastic' is not defined",
+  "sample_time_seconds": 5.707260645925999,
+  "evaluate_time_seconds": 0.07269978523254395,
+  "usage": {
+    "prompt_tokens": 1025,
+    "completion_tokens": 512,
+    "total_tokens": 1537,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 1
+  }
+}

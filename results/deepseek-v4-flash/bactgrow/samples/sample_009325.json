@@ -1,0 +1,22 @@
+{
+  "sample_order": 9325,
+  "round": 2332,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Parameters:\n    # params[0] = maximum specific growth rate (mu_max)\n    # params[1] = half-saturation constant for substrate (Ks)\n    # params[2] = carrying capacity (K)\n    # params[3] = optimal temperature\n    # params[4] = temperature sensitivity width\n    # params[5] = optimal pH\n    # params[6] = pH sensitivity width\n    \n    # Monod kinetics for substrate limitation (ensures non-negative)\n    monod_term = np.maximum(s, 0) / (params[1] + np.maximum(s, 0))\n    \n    # Logistic growth term for population density\n    # Using a smooth logistic function to avoid division by zero\n    logistic_term = 1 / (1 + np.exp((b - params[2]) / (params[2] * 0.1)))\n    \n    # Temperature effect using asymmetric Gaussian\n    # E. coli grows better above optimal than below\n    temp_diff = temp - params[3]\n    temp_term = np.where(temp_diff < 0, \n                        np.exp(-(temp_diff**2) / (2 * params[4]**2)),\n                        np.exp(-(temp_diff**2) / (2 * (params[4] * 1.5)**2)))\n    \n    # pH effect using symmetric Gaussian\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))",
+  "raw_response": "Looking at the problem, I need to create a mathematical function that models E. coli bacterial growth rate based on:\n- Population density (b)\n- Substrate concentration (s)  \n- Temperature (temp)\n- pH level (pH)\n\nThe physical relationships to consider:\n1. **Substrate limitation**: Monod kinetics - growth increases with substrate but saturates\n2. **Population density**: Logistic growth - growth decreases as population approaches carrying capacity\n3. **Temperature**: E. coli grows optimally around 37°C with a bell-shaped response\n4. **pH**: E. coli grows optimally around pH 7 with a bell-shaped response\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with more realistic biological constraints.\"\"\"\n    \n    # Parameters:\n    # params[0] = maximum specific growth rate (mu_max)\n    # params[1] = half-saturation constant for substrate (Ks)\n    # params[2] = carrying capacity (K)\n    # params[3] = optimal temperature\n    # params[4] = temperature sensitivity width\n    # params[5] = optimal pH\n    # params[6] = pH sensitivity width\n    \n    # Monod kinetics for substrate limitation (ensures non-negative)\n    monod_term = np.maximum(s, 0) / (params[1] + np.maximum(s, 0))\n    \n    # Logistic growth term for population density\n    # Using a smooth logistic function to avoid division by zero\n    logistic_term = 1 / (1 + np.exp((b - params[2]) / (params[2] * 0.1)))\n    \n    # Temperature effect using asymmetric Gaussian\n    # E. coli grows better above optimal than below\n    temp_diff = temp - params[3]\n    temp_term = np.where(temp_diff < 0, \n                        np.exp(-(temp_diff**2) / (2 * params[4]**2)),\n                        np.exp(-(temp_diff**2) / (2 * (params[4] * 1.5)**2)))\n    \n    # pH effect using symmetric Gaussian\n    ph_term = np.exp(-((pH - params[5])**2) / (2 * params[6]**2))\n    \n    #",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 5.071394422091544,
+  "evaluate_time_seconds": 0.07282090187072754,
+  "usage": {
+    "prompt_tokens": 941,
+    "completion_tokens": 512,
+    "total_tokens": 1453,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 429
+  }
+}

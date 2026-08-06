@@ -1,0 +1,22 @@
+{
+  "sample_order": 8728,
+  "round": 2182,
+  "island_id": 8,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    The physical model represents:\n    a = -ω₀²x - βx³ - γv + F₀·sin(ω_d·t)\n    \n    where time is reconstructed from position and velocity using phase relationships.\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term) - F = -αx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous) - F = -cv\n    damping_linear = -params[2] * v\n    \n    # Driving force - periodic forcing\n    # For a harmonic oscillator, we can reconstruct phase: \n    # If x = A·cos(ωt), then v = -A·ω·sin(ωt)\n    # So: tan(ωt) = -v/(ω·x), giving us phase without explicit time\n    # Using atan2 to handle all quadrants properly\n    \n    # Estimate natural frequency from parameters (ω₀ = sqrt(k))\n    omega_0 = np.sqrt(params[0]) if params[0] > 0 else 1.0",
+  "raw_response": "Looking at this problem, I need to discover the mathematical function structure for acceleration in a damped nonlinear oscillator with driving force. Let me analyze the physical relationships:\n\n1. **Damped oscillator**: The acceleration should depend on position (restoring force) and velocity (damping)\n2. **Nonlinear**: Should include nonlinear terms like x³\n3. **Driving force**: External periodic forcing\n\nThe key insight is that for a driven oscillator, the driving force typically depends on time explicitly. Since we don't have time as an input, I need to find an alternative representation.\n\nLooking at the given inputs (position x and velocity v), for a harmonic oscillator, we can relate these to phase: \n- x = A·cos(ωt)\n- v = -A·ω·sin(ωt)\n- Therefore, ωt ≈ atan2(-v, x) or atan2(v, x) depending on convention\n\nHere's my improved version:\n\n```python\ndef equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for acceleration in a damped nonlinear oscillator with driving force.\n    \n    The physical model represents:\n    a = -ω₀²x - βx³ - γv + F₀·sin(ω_d·t)\n    \n    where time is reconstructed from position and velocity using phase relationships.\n    \"\"\"\n    \n    # Linear restoring force (spring constant ω₀²) - F = -kx\n    spring_linear = -params[0] * x\n    \n    # Nonlinear restoring force (Duffing term) - F = -αx³\n    spring_cubic = -params[1] * x**3\n    \n    # Linear damping (viscous) - F = -cv\n    damping_linear = -params[2] * v\n    \n    # Driving force - periodic forcing\n    # For a harmonic oscillator, we can reconstruct phase: \n    # If x = A·cos(ωt), then v = -A·ω·sin(ωt)\n    # So: tan(ωt) = -v/(ω·x), giving us phase without explicit time\n    # Using atan2 to handle all quadrants properly\n    \n    # Estimate natural frequency from parameters (ω₀ = sqrt(k))\n    omega_0 = np.sqrt(params[0]) if params[0] > 0 else 1.0\n    \n",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 8.447299346327782,
+  "evaluate_time_seconds": 0.07441020011901855,
+  "usage": {
+    "prompt_tokens": 812,
+    "completion_tokens": 512,
+    "total_tokens": 1324,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 812
+  }
+}

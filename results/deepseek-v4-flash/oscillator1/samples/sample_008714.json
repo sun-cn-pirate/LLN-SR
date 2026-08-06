@@ -1,0 +1,22 @@
+{
+  "sample_order": 8714,
+  "round": 2179,
+  "island_id": 0,
+  "function": "def equation(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for acceleration in a damped nonlinear oscillator\n\n    Args:\n        x: A numpy array representing observations of current position.\n        v: A numpy array representing observations of velocity.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing acceleration as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version handling the driving force more physically.\n    \n    For a damped nonlinear oscillator with driving force, the acceleration is:\n    a = -ω₀²x - βx³ - γv + F₀·sin(ωt + φ)\n    \n    Since we don't have explicit time, we'll need to infer the driving phase\n    from the state. A reasonable approach is to use the position as a proxy\n    for the phase when the system is near resonance.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [ω₀², β, γ, F₀, ω, φ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Extract physical parameters\n    omega_sq = params[0]  # squared natural frequency (stiffness/mass)\n    beta = params[1]      # nonlinear stiffness coefficient\n    gamma = params[2]     # damping coefficient\n    F0 = params[3]        # driving force amplitude\n    omega = params[4]     # driving frequency\n    phi = params[5]       # phase offset\n    \n    # Linear restoring force (Hooke's law)\n    linear_force = -omega_sq * x\n    \n    # Nonlinear restoring force (cubic term - Duffing nonlinearity)\n    nonlinear_force = -beta * x**3\n    \n    # Damping force (proportional to velocity)\n    damping_force = -gamma * v",
+  "raw_response": "Looking at this problem, I need to model the acceleration of a damped nonlinear oscillator with driving force. The standard physical model is the Duffing oscillator:\n\na = -ω₀²x - βx³ - γv + F₀cos(ωt)\n\nwhere:\n- ω₀ is the natural frequency\n- β is the nonlinearity coefficient\n- γ is the damping coefficient\n- F₀ is the driving force amplitude\n- ω is the driving frequency\n\nSince we don't have explicit time information, I'll need to handle the driving force carefully. Let me create a robust implementation:\n\n```python\ndef equation_v2(x: np.ndarray, v: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version handling the driving force more physically.\n    \n    For a damped nonlinear oscillator with driving force, the acceleration is:\n    a = -ω₀²x - βx³ - γv + F₀·sin(ωt + φ)\n    \n    Since we don't have explicit time, we'll need to infer the driving phase\n    from the state. A reasonable approach is to use the position as a proxy\n    for the phase when the system is near resonance.\n    \n    Args:\n        x: Position observations\n        v: Velocity observations\n        params: [ω₀², β, γ, F₀, ω, φ]\n        \n    Returns:\n        Acceleration array\n    \"\"\"\n    # Extract physical parameters\n    omega_sq = params[0]  # squared natural frequency (stiffness/mass)\n    beta = params[1]      # nonlinear stiffness coefficient\n    gamma = params[2]     # damping coefficient\n    F0 = params[3]        # driving force amplitude\n    omega = params[4]     # driving frequency\n    phi = params[5]       # phase offset\n    \n    # Linear restoring force (Hooke's law)\n    linear_force = -omega_sq * x\n    \n    # Nonlinear restoring force (cubic term - Duffing nonlinearity)\n    nonlinear_force = -beta * x**3\n    \n    # Damping force (proportional to velocity)\n    damping_force = -gamma * v\n    \n    # Driving force - since we don't have time, we approximate the phase\n    # Using the state space to estimate phase: phase ≈ atan2(ωx, v)\n    # This gives a reasonable estimate when the system",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.537289278116077,
+  "evaluate_time_seconds": 0.07789731025695801,
+  "usage": {
+    "prompt_tokens": 875,
+    "completion_tokens": 512,
+    "total_tokens": 1387,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 875
+  }
+}

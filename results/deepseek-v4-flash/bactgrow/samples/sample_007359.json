@@ -1,0 +1,22 @@
+{
+  "sample_order": 7359,
+  "round": 1840,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with better physical modeling of E. coli growth.\"\"\"\n    \n    # Unpack parameters\n    # params[0] = maximum growth rate (mu_max)\n    # params[1] = half-saturation constant for substrate (Ks)\n    # params[2] = carrying capacity for population density\n    # params[3] = optimal temperature (T_opt)\n    # params[4] = temperature width parameter\n    # params[5] = temperature asymmetry parameter\n    # params[6] = optimal pH\n    # params[7] = pH width parameter\n    \n    # Monod kinetics for substrate limitation\n    # mu_s = s / (Ks + s) - approaches 1 as s → ∞\n    substrate_factor = s / (params[1] + s)\n    \n    # Logistic growth term for population density\n    # As b approaches carrying capacity, growth slows down\n    logistic_factor = (1 - b/params[2]) if params[2] > 0 else 1.0\n    \n    # Temperature effect using asymmetric bell curve (Ratkowsky-like model)\n    # Use a more physical temperature response\n    temp_diff = temp - params[3]\n    # Asymmetric: faster decline above optimal than below\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[4]**2))",
+  "raw_response": "Looking at this problem, I need to discover a mathematical function that models E. coli bacterial growth rate based on population density, substrate concentration, temperature, and pH level.\n\nLet me think about the physical relationships:\n\n1. **Population density (b)**: Growth typically follows logistic dynamics - slows down as population approaches carrying capacity\n2. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n3. **Temperature (temp)**: Has an optimal temperature with decline on both sides (thermal inactivation)\n4. **pH level (pH)**: Also has an optimal pH with decline on both sides\n\nThe key insight is that these effects are typically **multiplicative** in bacterial growth models, not additive.\n\nLet me create a more physically accurate version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version with better physical modeling of E. coli growth.\"\"\"\n    \n    # Unpack parameters\n    # params[0] = maximum growth rate (mu_max)\n    # params[1] = half-saturation constant for substrate (Ks)\n    # params[2] = carrying capacity for population density\n    # params[3] = optimal temperature (T_opt)\n    # params[4] = temperature width parameter\n    # params[5] = temperature asymmetry parameter\n    # params[6] = optimal pH\n    # params[7] = pH width parameter\n    \n    # Monod kinetics for substrate limitation\n    # mu_s = s / (Ks + s) - approaches 1 as s → ∞\n    substrate_factor = s / (params[1] + s)\n    \n    # Logistic growth term for population density\n    # As b approaches carrying capacity, growth slows down\n    logistic_factor = (1 - b/params[2]) if params[2] > 0 else 1.0\n    \n    # Temperature effect using asymmetric bell curve (Ratkowsky-like model)\n    # Use a more physical temperature response\n    temp_diff = temp - params[3]\n    # Asymmetric: faster decline above optimal than below\n    temp_effect = np.exp(-(temp_diff**2) / (2 * params[4]**2))\n    # Add asymmetry\n    temp_effect = temp_effect * np.exp(-params[5] * np",
+  "score": null,
+  "valid": false,
+  "error_reason": "TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'",
+  "sample_time_seconds": 6.123347946908325,
+  "evaluate_time_seconds": 0.06958508491516113,
+  "usage": {
+    "prompt_tokens": 984,
+    "completion_tokens": 512,
+    "total_tokens": 1496,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 88
+  }
+}

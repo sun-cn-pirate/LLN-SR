@@ -1,0 +1,22 @@
+{
+  "sample_order": 5655,
+  "round": 1414,
+  "island_id": 8,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate with physical constraints.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response with optimal around 37°C\n    - pH response with optimal around 7\n    - Logistic growth term for population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density saturation\n    # params[1] = carrying capacity\n    # params[2] = logistic steepness\n    logistic = 1 / (1 + np.exp(-(b - params[1]) / params[2]))\n    \n    # Temperature effect - asymmetric bell curve\n    # params[3] = optimal temperature (~37°C)\n    # params[4] = lower temperature width\n    # params[5] = upper temperature width\n    temp_low = np.exp(-((temp - params[3])**2) / (2 * params[4]**2)) * (temp <= params[3])\n    temp_high = np.exp(-((temp - params[3])**2) / (2 * params[5]**2)) * (temp > params[3])\n    temp_effect = temp_low + temp_high\n    \n    # pH effect - asymmetric bell curve\n    # params[6] = optimal pH (~7)\n    # params[7] = lower pH width\n    # params[8] = upper pH width\n    ph_low",
+  "raw_response": "Looking at the problem, I need to model E. coli bacterial growth rate considering population density, substrate concentration, temperature, and pH. The physical relationships are:\n\n1. **Substrate concentration (s)**: Follows Monod kinetics - growth increases with substrate but saturates\n2. **Temperature (temp)**: E. coli has an optimal temperature (~37°C) with reduced growth above/below\n3. **pH**: E. coli prefers near-neutral pH (~7) with reduced growth at extremes\n4. **Population density (b)**: Growth is typically proportional to biomass, but may show logistic-like saturation\n\nThe best approach combines these physically meaningful components:\n\n```python\ndef equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for E. coli bacterial growth rate with physical constraints.\n    \n    Uses:\n    - Monod kinetics for substrate limitation\n    - Asymmetric temperature response with optimal around 37°C\n    - pH response with optimal around 7\n    - Logistic growth term for population density\n    \"\"\"\n    \n    # Monod kinetics for substrate limitation\n    # params[0] = half-saturation constant (Ks)\n    monod = s / (params[0] + s)\n    \n    # Logistic growth for population density saturation\n    # params[1] = carrying capacity\n    # params[2] = logistic steepness\n    logistic = 1 / (1 + np.exp(-(b - params[1]) / params[2]))\n    \n    # Temperature effect - asymmetric bell curve\n    # params[3] = optimal temperature (~37°C)\n    # params[4] = lower temperature width\n    # params[5] = upper temperature width\n    temp_low = np.exp(-((temp - params[3])**2) / (2 * params[4]**2)) * (temp <= params[3])\n    temp_high = np.exp(-((temp - params[3])**2) / (2 * params[5]**2)) * (temp > params[3])\n    temp_effect = temp_low + temp_high\n    \n    # pH effect - asymmetric bell curve\n    # params[6] = optimal pH (~7)\n    # params[7] = lower pH width\n    # params[8] = upper pH width\n    ph_low",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'ph_low' is not defined",
+  "sample_time_seconds": 4.5181822050362825,
+  "evaluate_time_seconds": 0.07287287712097168,
+  "usage": {
+    "prompt_tokens": 864,
+    "completion_tokens": 512,
+    "total_tokens": 1376,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 352
+  }
+}

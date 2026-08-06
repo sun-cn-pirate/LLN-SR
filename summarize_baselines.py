@@ -84,7 +84,8 @@ def deepseek_rows(repository: Path) -> list[dict]:
             "problem": problem,
             "seed": 1,
             "status": "completed" if summary else "missing",
-            "best_expression": summary.get("best_function"),
+            "best_expression": " ".join(
+                line.strip() for line in summary.get("best_function", "").splitlines()),
             "complexity": None,
             "train_mse": metric(summary, "train", "mse"),
             "train_nmse": metric(summary, "train", "nmse"),
@@ -95,7 +96,8 @@ def deepseek_rows(repository: Path) -> list[dict]:
             "elapsed_seconds": summary.get("elapsed_seconds"),
             "configured_search_budget": summary.get("candidates"),
             "actual_search_quantity": summary.get("candidates"),
-            "stop_reason": "1000 rounds completed" if summary else None,
+            "stop_reason": (
+                f"{summary.get('rounds')} rounds completed" if summary else None),
             "paper_id_nmse": None,
             "paper_ood_nmse": None,
             "error": None,
@@ -270,7 +272,7 @@ def write_report(path: Path, rows: list[dict], root: Path) -> None:
         "",
         "## 解释限制",
         "",
-        "- LLM-SR 的 1000 轮/4000 个 LLM 候选、PySR 的表达式评估数和 uDSR 的采样表达式数不是同一种计算单位。收敛图横轴只表示各方法自身预算完成比例，不能解释为等计算量。",
+        "- LLM-SR 的 2500 轮/10000 个 LLM 候选、PySR 的表达式评估数和 uDSR 的采样表达式数不是同一种计算单位。收敛图横轴只表示各方法自身预算完成比例，不能解释为等计算量。",
         "- uDSR 的 801,328 是原生累计 `nevals`；PySR 0.18.4 未在结果对象中暴露最终评估计数，表中 800,000 对 PySR 表示传入的 `max_evals` 上限，不声称精确实际值。",
         "- uDSR 曲线由原生每轮 `r_best` 按其 `1/(1+sqrt(NMSE))` 定义还原；PySR 0.18.4 未保留完整原生评估轨迹，因此只标最终点，不把原生 `iteration` 直接对齐。",
         "- uDSR 使用官方 DSO v3.0.0 的 TensorFlow 1.x CPU 路径；若环境不兼容，失败状态和日志保留在结果目录，不用其他重构版替代。",

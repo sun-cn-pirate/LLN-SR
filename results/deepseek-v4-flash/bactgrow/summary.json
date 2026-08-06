@@ -1,20 +1,23 @@
 {
   "problem": "bactgrow",
-  "rounds": 1000,
-  "candidates": 4000,
-  "valid_candidates": 575,
-  "valid_ratio": 0.14375,
+  "rounds": 2500,
+  "candidates": 10000,
+  "valid_candidates": 1148,
+  "valid_ratio": 0.1148,
   "extended": true,
   "extension_reason": "extended: forced_max_rounds_by_user",
-  "elapsed_seconds": 5660.560176326893,
-  "best_sample_order": 1286,
-  "best_function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for E. coli bacterial growth rate\n    \n    Combines:\n    - Logistic growth for population density\n    - Monod kinetics for substrate limitation\n    - Gaussian temperature response (optimal ~37°C)\n    - Gaussian pH response (optimal ~7)\n    \n    All factors are multiplicative since they represent independent constraints.\n    \"\"\"\n    \n    # Logistic growth term: limits growth as population approaches carrying capacity\n    # params[0] = intrinsic growth rate, params[1] = carrying capacity\n    logistic = params[0] * b * (1 - b / params[1])\n    \n    # Monod kinetics: substrate limitation with saturation\n    # params[2] = half-saturation constant for substrate\n    monod = s / (params[2] + s)\n    \n    # Temperature response (Gaussian, optimal at 37°C)\n    # params[3] = temperature sensitivity (width of optimal range)\n    temp_opt = 37.0\n    temp_resp = np.exp(-((temp - temp_opt) ** 2) / (2 * params[3] ** 2))\n    \n    # pH response (Gaussian, optimal at 7)\n    # params[4] = pH sensitivity\n    pH_opt = 7.0\n    pH_resp = np.exp(-((pH - pH_opt) ** 2) / (2 * params[4] ** 2))\n    \n    # Combine all factors multiplicatively\n    growth_rate = logistic * monod * temp_resp * pH_resp\n    \n    return growth_rate",
+  "elapsed_seconds": 15129.466198510956,
+  "best_sample_order": 6413,
+  "best_function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version with realistic biological growth model.\n    \n    Structure:\n    - Logistic growth with carrying capacity\n    - Monod substrate kinetics\n    - Temperature response with optimal temperature\n    - pH response with optimal pH\n    - All factors multiplied together\n    \"\"\"\n    \n    # Logistic growth term for population density\n    # params[0] = maximum growth rate\n    # params[1] = carrying capacity\n    logistic_term = params[0] * b / (1 + b/params[1])\n    \n    # Monod kinetics for substrate\n    # params[2] = half-saturation constant\n    substrate_term = s / (params[2] + s)\n    \n    # Temperature response (optimal ~37°C for E. coli)\n    # params[3] = temperature sensitivity (width of Gaussian)\n    temp_opt = 37.0\n    temp_term = np.exp(-((temp - temp_opt) ** 2) / (2 * params[3] ** 2))\n    \n    # pH response (optimal ~7.0 for E. coli)\n    # params[4] = pH sensitivity (width of Gaussian)\n    pH_opt = 7.0\n    pH_term = np.exp(-((pH - pH_opt) ** 2) / (2 * params[4] ** 2))\n    \n    # Combined multiplicative model\n    growth_rate = logistic_term * substrate_term * temp_term * pH_term\n    \n    return growth_rate",
+  "best_train_mse_at_round_1000": 0.002065569547817594,
+  "best_train_mse_final": 0.0020626859276517313,
+  "relative_train_improvement_after_round_1000": 0.0013960411882085347,
   "optimized_params": [
-    0.3566516074581543,
-    -5986.802105225296,
-    1.1342134195080062,
-    4.85179121934769,
-    0.8439369988251801,
+    0.39190152930027156,
+    40.70840007140759,
+    1.1580719133479105,
+    4.850713951788952,
+    0.841809388790907,
     1.0,
     1.0,
     1.0,
@@ -25,28 +28,28 @@
   "optimizer_message": "Optimization terminated successfully.",
   "metrics": {
     "train": {
-      "mse": 0.002065569547817594,
-      "nmse": 0.10649689234294912,
+      "mse": 0.0020626859276517313,
+      "nmse": 0.10634821829482216,
       "samples": 7500
     },
     "id": {
-      "mse": 0.0018550534883614454,
-      "nmse": 0.09320815712096894,
+      "mse": 0.001910800981769005,
+      "nmse": 0.09600921981659055,
       "samples": 2500
     },
     "ood": {
-      "mse": 0.011341720429155301,
-      "nmse": 0.23525636988101353,
+      "mse": 0.010593750664562534,
+      "nmse": 0.21974155864069134,
       "samples": 15000
     }
   },
   "usage": {
-    "prompt_tokens": 3382684,
-    "prompt_cache_hit_tokens": 1598720,
-    "prompt_cache_miss_tokens": 1783964,
-    "completion_tokens": 2043502,
-    "total_tokens": 5426186,
-    "estimated_cost_usd": 0.8264119360000001
+    "prompt_tokens": 8805540,
+    "prompt_cache_hit_tokens": 4585472,
+    "prompt_cache_miss_tokens": 4220068,
+    "completion_tokens": 5112721,
+    "total_tokens": 13918261,
+    "estimated_cost_usd": 2.0352107216
   },
   "paper": {
     "mixtral_id": 0.0026,

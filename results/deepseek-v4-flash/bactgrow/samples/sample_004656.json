@@ -1,0 +1,22 @@
+{
+  "sample_order": 4656,
+  "round": 1164,
+  "island_id": 7,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Improved version of `equation_v1` with combined effects.\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Population density term (logistic growth with carrying capacity)\n    K_b = params[2]  # carrying capacity\n    population_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature effect (Gaussian with optimal temperature)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian with optimal pH)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all terms\n    growth_rate = mu_max * monod_term * population_term * temp_term * ph_term\n    \n    # Ensure non-negative growth\n    return np.maximum(0, growth_rate)",
+  "raw_response": "Looking at this problem, I need to model bacterial growth rate considering:\n1. **Population density (b)** - likely logistic/density-dependent effects\n2. **Substrate concentration (s)** - Monod kinetics for nutrient limitation\n3. **Temperature (temp)** - typically has optimal range\n4. **pH level** - also has optimal range\n\nThe existing versions have good structure but could be improved. Let me consider:\n- Monod kinetics for substrate limitation\n- Logistic term for population density\n- Temperature and pH effects as bell-shaped curves (optimal conditions)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Improved version of `equation_v1` with combined effects.\"\"\"\n    \n    # Monod kinetics for substrate\n    mu_max = params[0]\n    K_s = params[1]\n    monod_term = s / (K_s + s)\n    \n    # Population density term (logistic growth with carrying capacity)\n    K_b = params[2]  # carrying capacity\n    population_term = np.maximum(0, 1 - b / K_b)\n    \n    # Temperature effect (Gaussian with optimal temperature)\n    T_opt = params[3]\n    T_width = params[4]\n    temp_term = np.exp(-((temp - T_opt) ** 2) / (2 * T_width ** 2))\n    \n    # pH effect (Gaussian with optimal pH)\n    pH_opt = params[5]\n    pH_width = params[6]\n    ph_term = np.exp(-((pH - pH_opt) ** 2) / (2 * pH_width ** 2))\n    \n    # Combine all terms\n    growth_rate = mu_max * monod_term * population_term * temp_term * ph_term\n    \n    # Ensure non-negative growth\n    return np.maximum(0, growth_rate)\n```\n\nThis version:\n1. Uses **Monod kinetics** for substrate limitation (standard in microbial growth)\n2. Includes **logistic growth** for population density effects\n3. Uses **Gaussian functions** for temperature and pH effects (common for optimal conditions)\n4. Ensures non-negative growth rates\n5. Captures the multiplicative nature of environmental factors\n\nThe parameters have physical meaning:\n- `params[0]`: maximum specific growth rate\n- `",
+  "score": -0.020907561934593682,
+  "valid": true,
+  "error_reason": null,
+  "sample_time_seconds": 5.200830297078937,
+  "evaluate_time_seconds": 0.07339334487915039,
+  "usage": {
+    "prompt_tokens": 741,
+    "completion_tokens": 512,
+    "total_tokens": 1253,
+    "prompt_tokens_details": {
+      "cached_tokens": 384
+    },
+    "prompt_cache_hit_tokens": 384,
+    "prompt_cache_miss_tokens": 357
+  }
+}

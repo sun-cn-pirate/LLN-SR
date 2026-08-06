@@ -1,0 +1,22 @@
+{
+  "sample_order": 4868,
+  "round": 1217,
+  "island_id": 0,
+  "function": "def equation(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\" Mathematical function for bacterial growth rate\n\n    Args:\n        b: A numpy array representing observations of population density of the bacterial species.\n        s: A numpy array representing observations of substrate concentration.\n        temp: A numpy array representing observations of temperature.\n        pH: A numpy array representing observations of pH level.\n        params: Array of numeric constants or parameters to be optimized\n\n    Return:\n        A numpy array representing bacterial growth rate as the result of applying the mathematical function to the inputs.\n    \"\"\"\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints\"\"\"\n    \n    # Ensure non-negative values for biological realism\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Physical parameters:\n    # params[0]: maximum growth rate (μ_max)\n    # params[1]: carrying capacity (K) - must be positive\n    # params[2]: half-saturation constant (K_s) - must be positive\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (σ_T) - must be positive\n    # params[5]: optimal pH (pH_opt)\n    # params[6]: pH sensitivity (σ_pH) - must be positive\n    \n    # Enforce physical constraints with softplus to keep parameters positive\n    K = np.log1p(np.exp(params[1])) + 1e-6  # Carrying capacity\n    K_s = np.log1p(np.exp(params[2])) + 1e-6  # Half-saturation constant\n    sigma_T = np.abs(params[4]) + 1e-6  # Temperature spread\n    sigma_pH = np.abs(params[6]) + 1e-6  # pH spread\n    \n    # Logistic growth term (population density effect)\n    logistic_term = b * (1 - b / K)\n    logistic_term = np.clip(logistic_term, 0, None)  # Prevent negative growth\n    \n    # Monod kinetics for substrate (saturating function)\n    monod",
+  "raw_response": "Looking at the problem, I need to model E. Coli bacterial growth rate considering:\n- Population density (b) - logistic growth typically\n- Substrate concentration (s) - Monod kinetics\n- Temperature (temp) - optimal temperature range\n- pH level - optimal pH range\n\nThe key physical relationships are:\n1. **Logistic growth**: Growth rate decreases as population approaches carrying capacity\n2. **Monod kinetics**: Growth rate increases with substrate but saturates\n3. **Temperature**: Gaussian-like optimal curve (enzymes work best at optimal temp)\n4. **pH**: Gaussian-like optimal curve (proteins have optimal pH)\n\nHere's my improved version:\n\n```python\ndef equation_v2(b: np.ndarray, s: np.ndarray, temp: np.ndarray, pH: np.ndarray, params: np.ndarray) -> np.ndarray:\n    \"\"\"Mathematical function for bacterial growth rate with physical constraints\"\"\"\n    \n    # Ensure non-negative values for biological realism\n    b = np.maximum(b, 0)\n    s = np.maximum(s, 0)\n    \n    # Physical parameters:\n    # params[0]: maximum growth rate (μ_max)\n    # params[1]: carrying capacity (K) - must be positive\n    # params[2]: half-saturation constant (K_s) - must be positive\n    # params[3]: optimal temperature (T_opt)\n    # params[4]: temperature sensitivity (σ_T) - must be positive\n    # params[5]: optimal pH (pH_opt)\n    # params[6]: pH sensitivity (σ_pH) - must be positive\n    \n    # Enforce physical constraints with softplus to keep parameters positive\n    K = np.log1p(np.exp(params[1])) + 1e-6  # Carrying capacity\n    K_s = np.log1p(np.exp(params[2])) + 1e-6  # Half-saturation constant\n    sigma_T = np.abs(params[4]) + 1e-6  # Temperature spread\n    sigma_pH = np.abs(params[6]) + 1e-6  # pH spread\n    \n    # Logistic growth term (population density effect)\n    logistic_term = b * (1 - b / K)\n    logistic_term = np.clip(logistic_term, 0, None)  # Prevent negative growth\n    \n    # Monod kinetics for substrate (saturating function)\n    monod",
+  "score": null,
+  "valid": false,
+  "error_reason": "NameError: name 'monod' is not defined",
+  "sample_time_seconds": 5.003006285987794,
+  "evaluate_time_seconds": 0.06894683837890625,
+  "usage": {
+    "prompt_tokens": 987,
+    "completion_tokens": 512,
+    "total_tokens": 1499,
+    "prompt_tokens_details": {
+      "cached_tokens": 640
+    },
+    "prompt_cache_hit_tokens": 640,
+    "prompt_cache_miss_tokens": 347
+  }
+}
